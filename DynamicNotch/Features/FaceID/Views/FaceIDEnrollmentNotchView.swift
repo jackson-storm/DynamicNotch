@@ -21,26 +21,20 @@ struct FaceIDEnrollmentNotchView: View {
     
     var body: some View {
         VStack {
-            Spacer()
-            stepContent
-        }
-    }
-    
-    @ViewBuilder
-    private var stepContent: some View {
-        switch step {
-        case .intro:
-            introStepView
-                .padding(.horizontal, isNotchlessScreen ? 12 : 40)
-                .padding(.bottom, isNotchlessScreen ? 12 : 12)
-        case .camera:
-            cameraStepView
-                .padding(.horizontal, isNotchlessScreen ? 15 : 38)
-                .padding(.bottom, isNotchlessScreen ? 15 : 10)
-        case .success:
-            successStepView
-                .padding(.horizontal, isNotchlessScreen ? 20 : 36)
-                .padding(.bottom, isNotchlessScreen ? 20 : 10)
+            switch step {
+            case .intro:
+                introStepView
+                    .padding(.top, isNotchlessScreen ? 20 : 20)
+                    .padding(.horizontal, isNotchlessScreen ? 15 : 40)
+            case .camera:
+                cameraStepView
+                    .padding(.top, isNotchlessScreen ? 30 : 45)
+                    .padding(.horizontal, isNotchlessScreen ? 20 : 35)
+            case .success:
+                successStepView
+                    .padding(.top, isNotchlessScreen ? 0 : 30)
+                    .padding(.horizontal, isNotchlessScreen ? 15 : 35)
+            }
         }
     }
     
@@ -176,9 +170,9 @@ struct FaceIDEnrollmentNotchView: View {
                 .font(.system(size: 50, weight: .medium))
                 .foregroundStyle(.green)
             
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(locale.dn("notch.faceId.ready", fallback: "Face ID is Ready"))
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 
@@ -187,6 +181,8 @@ struct FaceIDEnrollmentNotchView: View {
                     .font(.system(size: 12, weight: .medium))
                     .lineLimit(2)
             }
+            .padding(.top, isNotchlessScreen ? 5 : 0)
+            
             Spacer()
         }
         .onAppear {

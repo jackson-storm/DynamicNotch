@@ -39,7 +39,7 @@ enum FaceIDEnrollmentStep: Equatable {
         case .camera:
             baseHeight * 0.2
         case .success:
-            baseHeight * 0.5
+            baseHeight * 0.4
         }
     }
 }

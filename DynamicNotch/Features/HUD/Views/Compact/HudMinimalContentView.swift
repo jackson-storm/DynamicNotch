@@ -18,12 +18,12 @@ struct HudMinimalContentView: View {
             
             AnimatedLevelText(
                 level: clampedLevel,
-                fontSize: isNotchlessScreen ? 14 : 15,
+                fontSize: 14,
                 color: .white
             )
         }
-        .padding(.leading, isNotchlessScreen ? 5.scaled(by: scale) : 14.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 7.scaled(by: scale) : 14.scaled(by: scale))
+        .padding(.leading, isNotchlessScreen ? 5.scaled(by: scale) : 13.scaled(by: scale))
+        .padding(.trailing, isNotchlessScreen ? 7.scaled(by: scale) : 15.scaled(by: scale))
     }
     
     private var clampedLevel: Int {

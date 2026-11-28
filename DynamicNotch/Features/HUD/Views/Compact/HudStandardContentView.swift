@@ -34,16 +34,12 @@ struct HudStandardContentView: View {
     }
     
     private var trailingPadding: CGFloat {
-        let basePadding = indicatorStyle == .circle
-            ? (isNotchlessScreen ? 5 : 16)
-            : (isNotchlessScreen ? 8 : 16)
+        let basePadding = indicatorStyle == .circle ? (isNotchlessScreen ? 5 : 15) : (isNotchlessScreen ? 8 : 17)
         return CGFloat(basePadding)
     }
     
     private var leadingPadding: CGFloat {
-        let basePadding = indicatorStyle == .circle
-            ? (isNotchlessScreen ? 8 : 16)
-            : (isNotchlessScreen ? 8 : 16)
+        let basePadding = indicatorStyle == .circle ? (isNotchlessScreen ? 8 : 16) : (isNotchlessScreen ? 8 : 16)
         return CGFloat(basePadding)
     }
     

@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct HudExpandedCompactContentView: View {
+struct HudExpandedContentView: View {
     @Environment(\.notchScale) private var scale
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     
@@ -10,33 +10,26 @@ struct HudExpandedCompactContentView: View {
     let showsIndicatorGlow: Bool
     
     var body: some View {
-        VStack {
-            ZStack {
+        VStack(alignment: .leading) {
+            HStack(spacing: 16) {
+                Image(systemName: image)
+                    .font(.system(size: isNotchlessScreen ? 28 : 24))
+                    .foregroundColor(.white)
+                    .contentTransition(.symbolEffect)
+                
                 HudLevelIndicatorView(
                     level: clampedLevel,
                     indicatorStyle: .bar,
                     tintStyle: indicatorTintStyle,
                     showsGlow: showsIndicatorGlow,
-                    barWidth: 90.scaled(by: scale),
+                    barWidth: 0,
                     barHeight: 8
                 )
-                
-                HStack {
-                    Image(systemName: image)
-                        .font(.system(size:  16))
-                        .foregroundColor(.white)
-                    
-                    Spacer()
-                    
-                    AnimatedLevelText(
-                        level: clampedLevel,
-                        fontSize: 14
-                    )
-                }
             }
         }
-        .padding(.top, isNotchlessScreen ? 15 : 30)
-        .padding(.horizontal, isNotchlessScreen ? 15 : 30)
+        .padding(.top, isNotchlessScreen ? 0 : 25)
+        .padding(.leading, isNotchlessScreen ? 20 : 30)
+        .padding(.trailing, isNotchlessScreen ? 25 : 40)
     }
     
     private var clampedLevel: Int {

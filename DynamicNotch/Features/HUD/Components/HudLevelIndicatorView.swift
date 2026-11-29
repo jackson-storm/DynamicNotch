@@ -15,7 +15,7 @@ struct HudLevelIndicatorView: View {
         indicatorStyle: HudIndicatorStyle,
         tintStyle: HudIndicatorTintStyle,
         showsGlow: Bool,
-        barWidth: CGFloat,
+        barWidth: CGFloat = 0,
         barHeight: CGFloat,
         circleSize: CGFloat = 16,
         circleLineWidth: CGFloat = 3
@@ -79,16 +79,38 @@ struct HudLevelIndicatorView: View {
         .animation(.snappy(duration: 0.28, extraBounce: 0.12), value: clampedLevel)
     }
 
+    @ViewBuilder
     private var barIndicator: some View {
-        RoundedRectangle(cornerRadius: barHeight / 2, style: .continuous)
-            .fill(Color.white.opacity(0.18))
-            .frame(width: barWidth, height: barHeight)
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: barHeight / 2, style: .continuous)
-                    .fill(barFill)
-                    .frame(width: barWidth * progress, height: barHeight)
-                    .shadow(color: glowColor, radius: glowRadius)
+        if barWidth > 0 {
+            RoundedRectangle(cornerRadius: barHeight / 2, style: .continuous)
+                .fill(Color.white.opacity(0.18))
+                .frame(width: barWidth, height: barHeight)
+                .overlay(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: barHeight / 2, style: .continuous)
+                        .fill(barFill)
+                        .frame(width: barWidth * progress, height: barHeight)
+                        .shadow(color: glowColor, radius: glowRadius)
+                }
+        } else {
+            GeometryReader { proxy in
+                let totalWidth = max(0, proxy.size.width)
+                let filledWidth = totalWidth * progress
+
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: barHeight / 2, style: .continuous)
+                        .fill(Color.white.opacity(0.18))
+                        .frame(width: totalWidth, height: barHeight)
+
+                    RoundedRectangle(cornerRadius: barHeight / 2, style: .continuous)
+                        .fill(barFill)
+                        .frame(width: filledWidth, height: barHeight)
+                        .shadow(color: glowColor, radius: glowRadius)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             }
+            .frame(maxWidth: .infinity)
+            .frame(height: max(barHeight, glowRadius * 2))
+        }
     }
 
     private var circleIndicator: some View {

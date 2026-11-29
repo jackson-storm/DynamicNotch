@@ -28,23 +28,9 @@ struct HudContentView: View {
                 indicatorTintStyle: indicatorTintStyle,
                 showsIndicatorGlow: showsIndicatorGlow
             )
-        case .minimal:
-            HudMinimalContentView(
+        case .expanded:
+            HudExpandedContentView(
                 image: image,
-                level: level,
-                indicatorStyle: indicatorStyle
-            )
-        case .expandedCompact:
-            HudExpandedCompactContentView(
-                image: image,
-                level: level,
-                indicatorTintStyle: indicatorTintStyle,
-                showsIndicatorGlow: showsIndicatorGlow
-            )
-        case .expandedDetailed:
-            HudExpandedDetailedContentView(
-                image: image,
-                text: text,
                 level: level,
                 indicatorTintStyle: indicatorTintStyle,
                 showsIndicatorGlow: showsIndicatorGlow

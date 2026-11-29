@@ -13,7 +13,7 @@ struct HudExpandedContentView: View {
         VStack(alignment: .leading) {
             HStack(spacing: 16) {
                 Image(systemName: image)
-                    .font(.system(size: isNotchlessScreen ? 28 : 24))
+                    .font(.system(size: isNotchlessScreen ? 28 : 26))
                     .foregroundColor(.white)
                     .contentTransition(.symbolEffect)
                 

@@ -36,7 +36,7 @@ struct NowPlayingExpandedNotchView: View {
     
     var body: some View {
         let snapshot = resolvedSnapshot
-
+        
         return TimelineView(.periodic(from: .now, by: progressTick(for: snapshot))) { context in
             timelineContent(snapshot: snapshot, at: context.date)
         }
@@ -53,14 +53,14 @@ struct NowPlayingExpandedNotchView: View {
             )
         }
     }
-
+    
     private func timelineContent(snapshot: NowPlayingSnapshot, at date: Date) -> some View {
         let elapsedTime = nowPlayingViewModel.snapshot != nil ? nowPlayingViewModel.elapsedTime(at: date) : snapshot.elapsedTime
         let progress = progressValue(elapsedTime: elapsedTime, duration: snapshot.duration)
         let displayedProgress = min(max(scrubProgress ?? progress, 0), 1)
         let displayedElapsedTime = snapshot.duration > 0 ? TimeInterval(displayedProgress) * snapshot.duration : elapsedTime
         let appearance = settings.nowPlayingAppearanceOptions
-
+        
         return VStack(spacing: 12) {
             headerSection(snapshot: snapshot, appearance: appearance)
             
@@ -82,7 +82,7 @@ struct NowPlayingExpandedNotchView: View {
         .padding(.top, isNotchlessScreen ? 0 : 15)
         .padding(.horizontal, isNotchlessScreen ? 25 : 55)
     }
-
+    
     @ViewBuilder
     private func headerSection(snapshot: NowPlayingSnapshot, appearance: NowPlayingAppearanceOptions) -> some View {
         HStack(spacing: 15) {
@@ -100,7 +100,7 @@ struct NowPlayingExpandedNotchView: View {
             }
             .buttonStyle(PlaybackSourceButtonStyle())
             .disabled(!nowPlayingViewModel.canOpenPlaybackSource)
-
+            
             HStack(alignment: .top, spacing: 10) {
                 Button(action: {
                     openPlaybackSource()
@@ -115,7 +115,7 @@ struct NowPlayingExpandedNotchView: View {
                             minDuration: 2.0,
                             frameWidth: 170
                         )
-
+                        
                         MarqueeText(
                             .constant(displayArtist(for: snapshot)),
                             font: .system(size: 14, weight: .light),
@@ -130,9 +130,9 @@ struct NowPlayingExpandedNotchView: View {
                 }
                 .buttonStyle(PlaybackSourceButtonStyle())
                 .disabled(!nowPlayingViewModel.canOpenPlaybackSource)
-
+                
                 Spacer()
-
+                
                 LightweightNowPlayingEqualizerView(
                     isPlaying: snapshot.isPlaying,
                     colors: [
@@ -146,43 +146,11 @@ struct NowPlayingExpandedNotchView: View {
             }
         }
     }
-
+    
     @ViewBuilder
     private func controlsSection(snapshot: NowPlayingSnapshot, appearance: NowPlayingAppearanceOptions) -> some View {
         ZStack {
-            HStack(spacing: 25) {
-                PlayerControlButton(
-                    systemImage: "backward.fill",
-                    fontSize: 22,
-                    width: 42,
-                    height: 42,
-                    feedbackStyle: .backward
-                ) {
-                    nowPlayingViewModel.previousTrack()
-                }
-
-                PlayerControlButton(
-                    systemImage: snapshot.isPlaying ? "pause.fill" : "play.fill",
-                    fontSize: 32,
-                    width: 42,
-                    height: 42,
-                    feedbackStyle: .playPause
-                ) {
-                    nowPlayingViewModel.togglePlayPause()
-                }
-
-                PlayerControlButton(
-                    systemImage: "forward.fill",
-                    fontSize: 22,
-                    width: 42,
-                    height: 42,
-                    feedbackStyle: .forward
-                ) {
-                    nowPlayingViewModel.nextTrack()
-                }
-            }
-
-            HStack {
+            HStack(spacing: 15) {
                 if appearance.showsFavoriteButton {
                     FavoriteTrackButton(
                         nowPlayingViewModel: nowPlayingViewModel,
@@ -191,9 +159,37 @@ struct NowPlayingExpandedNotchView: View {
                         fontSize: 21
                     )
                 }
-
-                Spacer()
-
+                HStack(spacing: 25) {
+                    PlayerControlButton(
+                        systemImage: "backward.fill",
+                        fontSize: 22,
+                        width: 42,
+                        height: 42,
+                        feedbackStyle: .backward
+                    ) {
+                        nowPlayingViewModel.previousTrack()
+                    }
+                    
+                    PlayerControlButton(
+                        systemImage: snapshot.isPlaying ? "pause.fill" : "play.fill",
+                        fontSize: 32,
+                        width: 42,
+                        height: 42,
+                        feedbackStyle: .playPause
+                    ) {
+                        nowPlayingViewModel.togglePlayPause()
+                    }
+                    
+                    PlayerControlButton(
+                        systemImage: "forward.fill",
+                        fontSize: 22,
+                        width: 42,
+                        height: 42,
+                        feedbackStyle: .forward
+                    ) {
+                        nowPlayingViewModel.nextTrack()
+                    }
+                }
                 if appearance.showsOutputDeviceButton {
                     AudioOutputRoutePickerButton(
                         nowPlayingViewModel: nowPlayingViewModel,
@@ -203,7 +199,6 @@ struct NowPlayingExpandedNotchView: View {
                     )
                 }
             }
-            .padding(.horizontal, isNotchlessScreen ? 0 : 3)
         }
     }
     
@@ -238,7 +233,7 @@ struct NowPlayingExpandedNotchView: View {
         
         return String(format: "%02d:%02d", minutes, seconds)
     }
-
+    
     private func playbackStatusColor(for snapshot: NowPlayingSnapshot) -> Color {
         if nowPlayingViewModel.snapshot == nil {
             return .white.opacity(0.48)
@@ -248,11 +243,11 @@ struct NowPlayingExpandedNotchView: View {
         Color(red: 0.97, green: 0.73, blue: 0.32) :
             .white.opacity(0.48)
     }
-
+    
     private func progressTick(for snapshot: NowPlayingSnapshot) -> TimeInterval {
         snapshot.isPlaying ? 0.25 : 30.0
     }
-
+    
     private func openPlaybackSource() {
         guard nowPlayingViewModel.canOpenPlaybackSource else { return }
         nowPlayingViewModel.openPlaybackSource()

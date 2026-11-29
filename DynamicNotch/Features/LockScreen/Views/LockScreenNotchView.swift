@@ -59,7 +59,7 @@ struct LockScreenNotchView: View {
                 || !lockScreenManager.isShowingLockPresentation)
                   ? "lock.open.fill" : "lock.fill"
             )
-            .font(.system(size: isNotchlessScreen ? 14 : 16, weight: .semibold))
+            .font(.system(size: isNotchlessScreen ? 14 : 16, weight: .medium))
             .foregroundStyle(.white)
             .scaleEffect(isFaceIDActive ? 1.4 : 1.0)
             

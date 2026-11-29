@@ -1,10 +1,10 @@
 import SwiftUI
 
-struct HudStandardContentView: View {
+struct HudCompactContentView: View {
     @Environment(\.notchScale) private var scale
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     
-    let kind: HudPresentationKind
+    let image: String
     let level: Int
     let indicatorStyle: HudIndicatorStyle
     let indicatorTintStyle: HudIndicatorTintStyle
@@ -12,9 +12,10 @@ struct HudStandardContentView: View {
     
     var body: some View {
         HStack {
-            Text(verbatim: kind.title)
-                .font(.system(size: 14))
+            Image(systemName: image)
+                .font(.system(size: isNotchlessScreen ? 16 : 18))
                 .foregroundColor(.white)
+                .contentTransition(.symbolEffect)
             
             Spacer()
             
@@ -34,12 +35,12 @@ struct HudStandardContentView: View {
     }
     
     private var trailingPadding: CGFloat {
-        let basePadding = indicatorStyle == .circle ? (isNotchlessScreen ? 5 : 15) : (isNotchlessScreen ? 8 : 17)
+        let basePadding = indicatorStyle == .circle ? (isNotchlessScreen ? 6 : 15) : (isNotchlessScreen ? 8 : 17)
         return CGFloat(basePadding)
     }
     
     private var leadingPadding: CGFloat {
-        let basePadding = indicatorStyle == .circle ? (isNotchlessScreen ? 8 : 16) : (isNotchlessScreen ? 8 : 16)
+        let basePadding = indicatorStyle == .circle ? (isNotchlessScreen ? 5 : 14) : (isNotchlessScreen ? 5 : 14)
         return CGFloat(basePadding)
     }
     

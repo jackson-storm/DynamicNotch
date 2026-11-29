@@ -26,6 +26,7 @@ struct PlayerProgressBar: View {
                 .font(.system(size: 10, weight: .medium, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(scaleEffect ? .white : .white.opacity(0.4))
+                .fixedSize(horizontal: true, vertical: false)
             
             GeometryReader { proxy in
                 let resolvedProgress = min(max(progress, 0), 1)
@@ -69,13 +70,16 @@ struct PlayerProgressBar: View {
                         }
                 )
             }
+            .frame(maxWidth: .infinity)
             .frame(height: 18)
             
             Text(duration > 0 ? formattedTime(duration) : "--:--")
                 .font(.system(size: 10, weight: .medium, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(scaleEffect ? .white : .white.opacity(0.4))
+                .fixedSize(horizontal: true, vertical: false)
         }
+        .frame(maxWidth: .infinity)
         .onDisappear {
             onScrubbingChanged(false)
         }

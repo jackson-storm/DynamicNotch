@@ -4,7 +4,7 @@ enum HudEvent: Equatable {
     case display(Int)
     case keyboard(Int)
     case volume(level: Int, deviceName: String?)
-
+    
     static func volume(_ level: Int) -> HudEvent {
         return .volume(level: level, deviceName: nil)
     }
@@ -13,7 +13,7 @@ enum HudEvent: Equatable {
 struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     var id: String { kind.sharedContentID }
     var priority: Int { NotchContentPriority.default }
-
+    
     let kind: HudPresentationKind
     let style: HudStyle
     let indicatorStyle: HudIndicatorStyle
@@ -26,7 +26,7 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     let usesColoredLevelStroke: Bool
     
     var strokeColor: Color { HudLevelStyling.strokeTint(for: level, isEnabled: usesColoredLevelStroke) }
-
+    
     init(
         kind: HudPresentationKind,
         level: Int,
@@ -50,7 +50,7 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     }
     
     func compactCornerRadius(baseRadius: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
-        if isStyleExpanded {
+        if style == .expanded {
             return (top: baseRadius + 6, bottom: baseRadius + 10)
         } else {
             return (top: baseRadius - 4, bottom: baseRadius)
@@ -58,27 +58,23 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     }
     
     func dynamicIslandCornerRadius(baseHeight: CGFloat) -> CGFloat {
-        if style == .expandedDetailed {
-            return baseHeight * 0.3
-        } else {
-            return baseHeight * 0.5
-        }
+        return baseHeight * 0.5
     }
-
+    
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        let width = isStyleExpanded ? baseWidth + 20 : baseWidth + widthOffset
-        let height = isStyleExpanded ? baseHeight + heightOffset : baseHeight
+        let width = baseWidth + widthOffset
+        let height = style == .expanded ? baseHeight + 40 : baseHeight
         
         return .init(width: width, height: height)
     }
     
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        let width = isStyleExpanded ? baseWidth + 130 : baseWidth + dynamicIslandWidthOffset
-        let height = isStyleExpanded ? baseHeight + heightOffset : baseHeight
+        let width = baseWidth + dynamicIslandWidthOffset
+        let height = style == .expanded ? baseHeight + 45 : baseHeight
         
         return .init(width: width, height: height)
     }
-
+    
     @MainActor
     func compactView() -> AnyView {
         AnyView(
@@ -94,11 +90,7 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
             )
         )
     }
-
-    private var isStyleExpanded: Bool {
-        style == .expandedCompact || style == .expandedDetailed
-    }
-
+    
     private var widthOffset: CGFloat {
         switch style {
         case .standard:
@@ -117,13 +109,7 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
                 return 85
             }
             
-        case .minimal:
-            return 80
-            
-        case .expandedCompact:
-            return 85
-            
-        case .expandedDetailed:
+        case .expanded:
             return 85
         }
     }
@@ -146,29 +132,8 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
                 return 60
             }
             
-        case .minimal:
-            return 75
-            
-        case .expandedCompact:
-            return 85
-            
-        case .expandedDetailed:
-            return 85
-        }
-    }
-    
-    private var heightOffset: CGFloat {
-        switch style {
-        case .standard:
-            return 0
-        case .compact:
-            return 0
-        case .minimal:
-            return 0
-        case .expandedCompact:
-            return 35
-        case .expandedDetailed:
-            return 65
+        case .expanded:
+            return 150
         }
     }
 }

@@ -5,23 +5,6 @@ struct HUDSettingsView: View {
     @ObservedObject var applicationSettings: ApplicationSettingsStore
     @Environment(\.locale) private var locale
     
-    private var layoutTypeBinding: Binding<HudLayoutType> {
-        Binding(
-            get: {
-                settings.hudStyle == .expandedCompact || settings.hudStyle == .expandedDetailed ? .expanded : .compact
-            },
-            set: { newType in
-                withAnimation(.easeInOut(duration: 0.15)) {
-                    if newType == .expanded {
-                        settings.hudStyle = .expandedCompact
-                    } else {
-                        settings.hudStyle = .compact
-                    }
-                }
-            }
-        )
-    }
-    
     private var temporaryActivityDurationRange: ClosedRange<Double> {
         Double(SettingsStoreBase.temporaryActivityDurationRange.lowerBound)...Double(SettingsStoreBase.temporaryActivityDurationRange.upperBound)
     }
@@ -133,52 +116,28 @@ struct HUDSettingsView: View {
     
     private var hudStyleCard: some View {
         SettingsCard(title: "settings.hud.card.appearance") {
+            CustomPicker(
+                selection: $settings.hudStyle,
+                options: [.standard, .compact, .expanded],
+                title: { $0.title },
+                itemHeight: 80,
+                lightBackgroundImage: Image("backgroundLight"),
+                darkBackgroundImage: Image("backgroundDark")
+            ) { style, isSelected in
+                hudStylePickerContent(for: style, isSelected: isSelected)
+            }
+            .accessibilityIdentifier("settings.hud.style.title.compact")
+            
+            Divider().opacity(0.6)
+            
             SettingsMenuRow(
-                title: "settings.hud.style.title",
-                description: "settings.hud.style.desc",
-                options: Array(HudLayoutType.allCases),
+                title: "settings.hud.indicatorStyle.title",
+                description: "settings.hud.indicatorStyle.desc",
+                options: Array(HudIndicatorStyle.allCases),
                 optionTitle: { $0.title },
-                accessibilityIdentifier: "settings.hud.layoutType.title",
-                selection: layoutTypeBinding
+                accessibilityIdentifier: "settings.general.hud.indicatorStyle",
+                selection: $settings.indicatorStyle
             )
-            
-            if layoutTypeBinding.wrappedValue == .compact {
-                CustomPicker(
-                    selection: $settings.hudStyle,
-                    options: [.standard, .compact, .minimal],
-                    title: { $0.title },
-                    lightBackgroundImage: Image("backgroundLight"),
-                    darkBackgroundImage: Image("backgroundDark")
-                ) { style, isSelected in
-                    hudStylePickerContent(for: style, isSelected: isSelected)
-                }
-                .accessibilityIdentifier("settings.hud.style.title.compact")
-            } else {
-                CustomPicker(
-                    selection: $settings.hudStyle,
-                    options: [.expandedCompact, .expandedDetailed],
-                    title: { $0.title },
-                    itemHeight: 110,
-                    lightBackgroundImage: Image("backgroundLight"),
-                    darkBackgroundImage: Image("backgroundDark")
-                ) { style, isSelected in
-                    hudStylePickerContent(for: style, isSelected: isSelected)
-                }
-                .accessibilityIdentifier("settings.hud.style.title.expanded")
-            }
-            
-            if layoutTypeBinding.wrappedValue == .compact {
-                Divider().opacity(0.6)
-                
-                SettingsMenuRow(
-                    title: "settings.hud.indicatorStyle.title",
-                    description: "settings.hud.indicatorStyle.desc",
-                    options: Array(HudIndicatorStyle.allCases),
-                    optionTitle: { $0.title },
-                    accessibilityIdentifier: "settings.general.hud.indicatorStyle",
-                    selection: $settings.indicatorStyle
-                )
-            }
             
             Divider().opacity(0.6)
             
@@ -269,29 +228,7 @@ struct HUDSettingsView: View {
             }
             .frame(width: 130, height: 30)
             
-        case .minimal:
-            ZStack {
-                Capsule()
-                    .fill(.black)
-                    .overlay {
-                        Capsule()
-                            .stroke(strokeColor, lineWidth: 1)
-                    }
-                
-                HStack(spacing: 8) {
-                    Image(systemName: "speaker.wave.2.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                    
-                    Spacer()
-                    
-                    Text(verbatim: "72")
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 8)
-            }
-            .frame(width: 130, height: 30)
-            
-        case .expandedCompact:
+        case .expanded:
             ZStack {
                 RoundedRectangle(cornerRadius: 30, style: .continuous)
                     .fill(.black)
@@ -299,64 +236,15 @@ struct HUDSettingsView: View {
                         RoundedRectangle(cornerRadius: 30, style: .continuous)
                             .stroke(strokeColor, lineWidth: 1)
                     }
-                
-                VStack {
-                    Spacer()
+                HStack {
+                    Image(systemName: "speaker.wave.2.fill")
+                        .font(.system(size: 20))
                     
-                    ZStack {
-                        pickerIndicator(for: .expandedCompact, barWidth: 60, barHeight: 6)
-                        
-                        HStack {
-                            Image(systemName: "speaker.wave.2.fill")
-                                .font(.system(size: 14))
-                            
-                            Spacer()
-                            
-                            Text(verbatim: "72")
-                                .font(.system(size: 14, design: .rounded))
-                        }
-                    }
-                    .frame(width: 120)
-                }
-                .padding(.bottom, 8)
-            }
-            .foregroundStyle(.white)
-            .frame(width: 150, height: 50)
-            
-        case .expandedDetailed:
-            ZStack {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(.black)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .stroke(strokeColor, lineWidth: 1)
-                    }
-                
-                VStack {
-                    Spacer()
+                    pickerIndicator(for: .expanded, barWidth: 0, barHeight: 6)
                     
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(locale.dn("notch.hud.volume", fallback: "Volume"))
-                            .font(.system(size: 12))
-                            .padding(.horizontal, 10)
-                        
-                        ZStack {
-                            pickerIndicator(for: .expandedDetailed, barWidth: 65, barHeight: 6)
-                            
-                            HStack {
-                                Image(systemName: "speaker.wave.2.fill")
-                                    .font(.system(size: 14))
-                                
-                                Spacer()
-                                
-                                Text(verbatim: "72")
-                                    .font(.system(size: 14, design: .rounded))
-                            }
-                        }
-                        .padding(.horizontal, 10)
-                    }
+                    Spacer()
                 }
-                .padding(.bottom, 8)
+                .padding(.horizontal, 10)
             }
             .foregroundStyle(.white)
             .frame(width: 150, height: 50)
@@ -364,10 +252,9 @@ struct HUDSettingsView: View {
     }
     
     private func pickerIndicator(for style: HudStyle, barWidth: CGFloat = 30, barHeight: CGFloat = 4) -> some View {
-        let isExpanded = style == .expandedCompact || style == .expandedDetailed
         return HudLevelIndicatorView(
             level: 72,
-            indicatorStyle: isExpanded ? .bar : settings.indicatorStyle,
+            indicatorStyle: style == .expanded ? .bar : settings.indicatorStyle,
             tintStyle: settings.indicatorTintStyle,
             showsGlow: settings.isIndicatorGlowEnabled,
             barWidth: barWidth,

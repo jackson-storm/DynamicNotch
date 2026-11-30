@@ -28,7 +28,10 @@ struct NotchInteractiveBodyView: View {
             notchViewModel: notchViewModel,
             isEnabled: shouldEnableNotchSwipeGestures
         )
-        .offset(y: notchViewModel.isDynamicIsland ? 9 : 1)
+        .offset(
+            x: notchViewModel.horizontalShakeOffset,
+            y: notchViewModel.isDynamicIsland ? 9 : 1
+        )
         .contextMenu {
             NotchContextMenu(settingsViewModel: settingsViewModel)
         }

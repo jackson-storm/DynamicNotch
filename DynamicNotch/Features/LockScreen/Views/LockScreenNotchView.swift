@@ -12,9 +12,21 @@ struct LockScreenNotchView: View {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     @ObservedObject var lockScreenManager: LockScreenManager
     @ObservedObject var faceIDService: FaceIDService = .shared
+    @ObservedObject var settings: FaceIDSettingsStore
     
-    private var isFaceIDActive: Bool {
-        faceIDService.state.isActivelyEvaluating || faceIDService.state.isSuccess || lockScreenManager.didUnlockWithFaceID
+    private var isCompactFaceIDActive: Bool {
+        settings.presentationStyle == .compact
+        && (
+            faceIDService.state.isActivelyEvaluating
+            || faceIDService.state.isSuccess
+            || lockScreenManager.didUnlockWithFaceID
+        )
+    }
+    
+    private var isUnlocked: Bool {
+        lockScreenManager.didUnlockWithFaceID
+        || faceIDService.state.isSuccess
+        || !lockScreenManager.isShowingLockPresentation
     }
     
     private var scanMedia: ScanMedia {
@@ -44,33 +56,28 @@ struct LockScreenNotchView: View {
     }
     
     private var isNotchlessLeadingPadding: CGFloat {
-        isFaceIDActive ? 12 : 8
+        isCompactFaceIDActive ? 12 : 8
     }
     
     private var leadingPadding: CGFloat {
-        isFaceIDActive ? 19 : 14
+        isCompactFaceIDActive ? 19 : 14
     }
     
     var body: some View {
         HStack {
-            Image(systemName: (
-                lockScreenManager.didUnlockWithFaceID
-                || faceIDService.state.isSuccess
-                || !lockScreenManager.isShowingLockPresentation)
-                  ? "lock.open.fill" : "lock.fill"
-            )
-            .font(.system(size: isNotchlessScreen ? 14 : 16, weight: .medium))
-            .foregroundStyle(.white)
-            .scaleEffect(isFaceIDActive ? 1.4 : 1.0)
+            Image(systemName: isUnlocked ? "lock.open.fill" : "lock.fill")
+                .font(.system(size: isNotchlessScreen ? 14 : 16, weight: .medium))
+                .foregroundStyle(.white)
+                .scaleEffect(isCompactFaceIDActive ? 1.4 : 1.0)
             
             Spacer()
             
-            if isFaceIDActive {
+            if isCompactFaceIDActive {
                 ScanAnimationView(media: scanMedia, tintColor: headlineColor)
                     .frame(width: isNotchlessScreen ? 28 : 32, height: isNotchlessScreen ? 28 : 32)
             }
         }
-        .animation(.spring(response: 0.4), value: isFaceIDActive)
+        .animation(.snappy(duration: 0.25), value: [isUnlocked, isCompactFaceIDActive])
         .padding(.leading, isNotchlessScreen ? isNotchlessLeadingPadding.scaled(by: scale) : leadingPadding.scaled(by: scale))
         .padding(.trailing, isNotchlessScreen ? 6.scaled(by: scale) : 14.scaled(by: scale))
     }

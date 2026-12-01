@@ -43,8 +43,7 @@ enum GeneralSettingsStorage {
         static let hudColoredStrokeEnabled = "settings.hud.coloredStroke"
         static let hotspotLiveActivityEnabled = "settings.live.hotspot"
         static let vpnLiveActivityEnabled = "settings.live.vpn"
-        static let focusLiveActivityEnabled = "settings.live.focus"
-        static let focusOnAutoHideEnabled = "settings.live.focus.autoHide"
+        static let isFocusOnTemporaryActivityEnabled = "settings.live.focus"
         static let focusOnTemporaryActivityDuration = "settings.temporary.focusOn.duration"
         static let focusAppearanceStyle = "settings.focus.appearanceStyle"
         static let nowPlayingLiveActivityEnabled = "settings.live.nowPlaying"
@@ -168,8 +167,7 @@ enum GeneralSettingsStorage {
         Keys.hudColoredStrokeEnabled: false,
         Keys.hotspotLiveActivityEnabled: true,
         Keys.vpnLiveActivityEnabled: true,
-        Keys.focusLiveActivityEnabled: true,
-        Keys.focusOnAutoHideEnabled: true,
+        Keys.isFocusOnTemporaryActivityEnabled: true,
         Keys.focusOnTemporaryActivityDuration: 3,
         Keys.focusAppearanceStyle: FocusAppearanceStyle.iconsOnly.rawValue,
         Keys.nowPlayingLiveActivityEnabled: true,

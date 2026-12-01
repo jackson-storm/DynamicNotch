@@ -14,11 +14,8 @@ final class ConnectivitySettingsStore: SettingsStoreBase {
     @StoredDefault(key: GeneralSettingsStorage.Keys.vpnLiveActivityEnabled, defaultValue: true)
     var isVpnLiveActivityEnabled: Bool
 
-    @StoredDefault(key: GeneralSettingsStorage.Keys.focusLiveActivityEnabled, defaultValue: true)
-    var isFocusLiveActivityEnabled: Bool
-
-    @StoredDefault(key: GeneralSettingsStorage.Keys.focusOnAutoHideEnabled, defaultValue: true)
-    var isFocusOnAutoHideEnabled: Bool
+    @StoredDefault(key: GeneralSettingsStorage.Keys.isFocusOnTemporaryActivityEnabled, defaultValue: true)
+    var isFocusOnTemporaryActivityEnabled: Bool
 
     @StoredDefault(
         key: GeneralSettingsStorage.Keys.focusOnTemporaryActivityDuration,
@@ -120,8 +117,7 @@ final class ConnectivitySettingsStore: SettingsStoreBase {
     }
 
     func resetFocus() {
-        isFocusLiveActivityEnabled = defaultBool(for: GeneralSettingsStorage.Keys.focusLiveActivityEnabled)
-        isFocusOnAutoHideEnabled = defaultBool(for: GeneralSettingsStorage.Keys.focusOnAutoHideEnabled)
+        isFocusOnTemporaryActivityEnabled = defaultBool(for: GeneralSettingsStorage.Keys.isFocusOnTemporaryActivityEnabled)
         focusOnTemporaryActivityDuration = defaultInt(for: GeneralSettingsStorage.Keys.focusOnTemporaryActivityDuration)
         focusAppearanceStyle = .iconsOnly
         isFocusOffTemporaryActivityEnabled = defaultBool(for: GeneralSettingsStorage.Keys.focusOffTemporaryActivityEnabled)

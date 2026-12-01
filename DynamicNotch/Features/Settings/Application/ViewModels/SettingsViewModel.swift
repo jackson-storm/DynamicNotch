@@ -28,7 +28,6 @@ final class SettingsViewModel: ObservableObject, NotchSettingsProviding {
     enum LiveActivityPreference {
         case hotspot
         case vpn
-        case focus
         case nowPlaying
         case lockScreen
         case downloads
@@ -258,11 +257,6 @@ final class SettingsViewModel: ObservableObject, NotchSettingsProviding {
 
     @Published var isVpnSettingsTabActive: Bool = false
 
-    var isFocusLiveActivityEnabled: Bool {
-        get { connectivity.isFocusLiveActivityEnabled }
-        set { connectivity.isFocusLiveActivityEnabled = newValue }
-    }
-
     var isNowPlayingLiveActivityEnabled: Bool {
         get { mediaAndFiles.isNowPlayingLiveActivityEnabled }
         set { mediaAndFiles.isNowPlayingLiveActivityEnabled = newValue }
@@ -354,8 +348,6 @@ final class SettingsViewModel: ObservableObject, NotchSettingsProviding {
             return connectivity.isHotspotLiveActivityEnabled
         case .vpn:
             return connectivity.isVpnLiveActivityEnabled
-        case .focus:
-            return connectivity.isFocusLiveActivityEnabled
         case .nowPlaying:
             return mediaAndFiles.isNowPlayingLiveActivityEnabled
         case .lockScreen:
@@ -399,7 +391,7 @@ final class SettingsViewModel: ObservableObject, NotchSettingsProviding {
         case .vpnDisconnected:
             return connectivity.isVpnDisconnectedTemporaryActivityEnabled
         case .focusOn:
-            return connectivity.isFocusOnAutoHideEnabled
+            return connectivity.isFocusOnTemporaryActivityEnabled
         case .focusOff:
             return connectivity.isFocusOffTemporaryActivityEnabled
         case .notchSize:

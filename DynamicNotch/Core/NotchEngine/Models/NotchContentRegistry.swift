@@ -20,10 +20,7 @@ enum NotchContentRegistry {
     }
 
     enum Focus {
-        static let active = NotchContentDescriptor(
-            id: "focus.on",
-            priorityKey: .focus
-        )
+        static let active = NotchContentDescriptor(id: "focus.on")
         static let inactive = NotchContentDescriptor(id: "focus.off")
     }
 

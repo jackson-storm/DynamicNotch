@@ -82,38 +82,22 @@ final class NotchSettingsObserver {
     }
 
     private func observeConnectivitySettings() {
-        settingsViewModel.connectivity.$isFocusLiveActivityEnabled
+        settingsViewModel.connectivity.$isFocusOnTemporaryActivityEnabled
             .removeDuplicates()
             .sink { [weak self] isEnabled in
                 guard let self else { return }
-                if isEnabled {
-                    if DoNotDisturbManager.shared.isDoNotDisturbActive && !self.settingsViewModel.isTemporaryActivityEnabled(.focusOn) {
-                        let modeType = FocusModeType.resolve(
-                            identifier: DoNotDisturbManager.shared.currentFocusModeIdentifier,
-                            name: DoNotDisturbManager.shared.currentFocusModeName
-                        )
-                        self.focusHandler.handleFocus(.FocusOn(modeType))
-                    }
-                } else {
-                    self.notchViewModel.send(.hideLiveActivity(id: NotchContentRegistry.Focus.active.id))
-                }
-            }
-            .store(in: &cancellables)
 
-        settingsViewModel.connectivity.$isFocusOnAutoHideEnabled
-            .removeDuplicates()
-            .sink { [weak self] isAutoHide in
-                guard let self else { return }
-                if isAutoHide {
-                    self.notchViewModel.send(.hideLiveActivity(id: NotchContentRegistry.Focus.active.id))
-                } else {
-                    if self.settingsViewModel.isLiveActivityEnabled(.focus) && DoNotDisturbManager.shared.isDoNotDisturbActive {
-                        let modeType = FocusModeType.resolve(
-                            identifier: DoNotDisturbManager.shared.currentFocusModeIdentifier,
-                            name: DoNotDisturbManager.shared.currentFocusModeName
-                        )
-                        self.focusHandler.handleFocus(.FocusOn(modeType))
-                    }
+                self.notchViewModel.send(.hideLiveActivity(id: NotchContentRegistry.Focus.active.id))
+
+                if isEnabled {
+                    guard DoNotDisturbManager.shared.isDoNotDisturbActive else { return }
+                    let modeType = FocusModeType.resolve(
+                        identifier: DoNotDisturbManager.shared.currentFocusModeIdentifier,
+                        name: DoNotDisturbManager.shared.currentFocusModeName
+                    )
+                    self.focusHandler.refreshActiveFocusPresentation(modeType: modeType)
+                } else if self.notchViewModel.notchModel.temporaryNotificationContent?.id == NotchContentRegistry.Focus.active.id {
+                    self.notchViewModel.hideTemporaryNotification()
                 }
             }
             .store(in: &cancellables)
@@ -122,15 +106,14 @@ final class NotchSettingsObserver {
             .removeDuplicates()
             .sink { [weak self] _ in
                 guard let self else { return }
-                guard self.settingsViewModel.isLiveActivityEnabled(.focus) else { return }
-                guard !self.settingsViewModel.isTemporaryActivityEnabled(.focusOn) else { return }
+                guard self.settingsViewModel.isTemporaryActivityEnabled(.focusOn) else { return }
                 guard DoNotDisturbManager.shared.isDoNotDisturbActive else { return }
 
                 let modeType = FocusModeType.resolve(
                     identifier: DoNotDisturbManager.shared.currentFocusModeIdentifier,
                     name: DoNotDisturbManager.shared.currentFocusModeName
                 )
-                self.focusHandler.handleFocus(.FocusOn(modeType))
+                self.focusHandler.refreshActiveFocusPresentation(modeType: modeType)
             }
             .store(in: &cancellables)
 

@@ -6,53 +6,35 @@ private enum RestorableDismissedContent {
     case temporary(NotchContentProtocol, duration: TimeInterval)
 }
 
-/// Central presentation engine coordinating Live Activities and Dynamic Island presentations.
-///
-/// **Apple LiveActivity & Dynamic Island Lifecycle Management:**
-/// - Maintains the active presentation state model (`NotchModel`).
-/// - Coordinates priority-based scheduling for concurrent Live Activities (`NotchContentProtocol`).
-/// - Handles transient alert / HUD preemption and restoration of background Live Activities.
-/// - Manages interactive transitions between Compact and Expanded presentation modes.
 @MainActor
 final class NotchEngine: ObservableObject {
-    /// Active visual state model representing the Notch / Dynamic Island presentation.
     @Published private(set) var notchModel = NotchModel()
-
-    /// Visibility flag controlling whether the notch surface is visible.
     @Published private(set) var showNotch = false
-
-    /// Cached border stroke color for smooth fade-out animations when content hides.
     @Published private(set) var cachedStrokeColor: Color = .clear
 
     private let animationsProvider: () -> NotchAnimations
     private let configuredHideDelay: TimeInterval?
     private let configuredQueueDelay: TimeInterval?
 
-    /// Priority-ordered stack of currently active Live Activities (Apple: active `Activity<Attributes>` instances).
     private var activeLiveActivities: [NotchContentProtocol] = []
-
-    /// Unique IDs of Live Activities dismissed by the user (swiped away / dismissed from the Dynamic Island).
     private var dismissedLiveActivityIDs: [String] = []
 
     private var temporaryTask: Task<Void, Never>?
     private var temporaryTimerID = UUID()
 
-    /// Live Activity temporarily preempted/suspended while a transient alert is active.
+    private var queueTask: Task<Void, Never>?
+    private var transitionTask: Task<Void, Never>?
+    private(set) var isTransitioning = false
+
     private var suspendedActivity: NotchContentProtocol?
-
-    /// Last dismissed activity or alert saved for user restoration.
     private var lastDismissedContent: RestorableDismissedContent?
-
     private(set) var preferredLiveActivityID: String?
+    private var currentTemporaryNotificationDuration: TimeInterval?
+    private var eventQueue: [NotchState] = []
 
     func setPreferredLiveActivity(id: String?) {
         preferredLiveActivityID = id
     }
-
-    private var currentTemporaryNotificationDuration: TimeInterval?
-    private var eventQueue: [NotchState] = []
-    private var isProcessingQueue = false
-    private var isTransitioning = false
 
     init(
         animations: @escaping () -> NotchAnimations,
@@ -80,41 +62,31 @@ final class NotchEngine: ObservableObject {
         max(0, hideDelay + 0.01)
     }
 
-    /// Checks whether the active Live Activity can expand from compact into expanded presentation mode.
     var canExpandActiveLiveActivity: Bool {
         guard let content = notchModel.content else { return false }
-
-        return !notchModel.isExpanded &&
-        content.isExpandable &&
-        content.expandsOnTap
+        return !notchModel.isExpanded && content.isExpandable && content.expandsOnTap
     }
 
-    /// Apple LiveActivity equivalent: Whether current presentation can expand.
     var canExpand: Bool {
         canExpandActiveLiveActivity
     }
 
-    /// Checks whether there is a previously dismissed Live Activity or notification that can be restored.
     var canRestoreDismissedContent: Bool {
         lastDismissedContent != nil || !dismissedLiveActivityIDs.isEmpty
     }
 
-    /// Apple LiveActivity equivalent: Whether dismissed content can be restored.
     var canRestore: Bool {
         canRestoreDismissedContent
     }
 
-    /// Checks whether the currently presented content provides a deep link / app window action.
     var canOpenActiveWindowLink: Bool {
         notchModel.content?.windowLink != nil || notchModel.content?.widgetURL != nil
     }
 
-    /// Apple LiveActivity equivalent: Whether active content provides a widgetURL / deep-link.
     var canOpenWidgetURL: Bool {
         canOpenActiveWindowLink
     }
 
-    /// Updates the hardware geometry metrics (Notch bezel vs Dynamic Island floating pill).
     func updateBaseGeometry(width: CGFloat, height: CGFloat, scale: CGFloat, isDynamicIsland: Bool) {
         guard notchModel.baseWidth != width ||
               notchModel.baseHeight != height ||
@@ -129,9 +101,6 @@ final class NotchEngine: ObservableObject {
         notchModel.updateToken = UUID()
     }
 
-    /// Dispatches a state transition event driving the Live Activity / Alert lifecycle.
-    ///
-    /// Corresponds to Apple's `ActivityKit` lifecycle management (`Activity.request`, `update`, `end`, and Dynamic Island dismissal).
     func send(_ notchState: NotchState) {
         switch notchState {
         case .showTemporaryNotification(let content, let duration):
@@ -213,7 +182,6 @@ final class NotchEngine: ObservableObject {
         processQueue()
     }
 
-    /// Hides the active transient alert/notification and restores the highest-priority suspended Live Activity.
     func hideTemporaryNotification() {
         guard notchModel.temporaryNotificationContent != nil,
               !notchModel.isLiveActivityExpanded else { return }
@@ -221,14 +189,16 @@ final class NotchEngine: ObservableObject {
         cancelTemporary()
         let contentToRestore = highestPriorityVisibleActivity
 
-        transition(
-            hide: {
+        performTransition(
+            hide: { [weak self] in
+                guard let self else { return }
                 withAnimation(self.animations.hideContent) {
                     self.notchModel.temporaryNotificationContent = nil
                     self.currentTemporaryNotificationDuration = nil
                 }
             },
-            show: {
+            show: { [weak self] in
+                guard let self else { return }
                 withAnimation(self.animations.showContent) {
                     self.notchModel.liveActivityContent = contentToRestore
                     self.suspendedActivity = nil
@@ -237,8 +207,6 @@ final class NotchEngine: ObservableObject {
         )
     }
 
-    /// Dismisses the currently presented activity or notification (swiped away / user dismissed).
-    /// If restorable, saves the content to the dismissed stack for subsequent restoration.
     func dismissActiveContent() {
         if let temporaryContent = notchModel.temporaryNotificationContent {
             if temporaryContent.isRestorable {
@@ -261,7 +229,6 @@ final class NotchEngine: ObservableObject {
         }
     }
 
-    /// Restores the most recently dismissed Live Activity or notification to the Dynamic Island presentation.
     func restoreDismissedContent() {
         notchModel.isLiveActivityExpanded = false
         if let lastDismissedContent {
@@ -280,8 +247,6 @@ final class NotchEngine: ObservableObject {
         restoreDismissedLiveActivity()
     }
 
-    /// Re-evaluates priorities among registered active Live Activities and presents the highest-priority one.
-    /// Maps to Apple's multi-activity scheduling in the Dynamic Island.
     func refreshLiveActivityPriorities() {
         sortActiveLiveActivitiesByPriority()
 
@@ -302,7 +267,6 @@ final class NotchEngine: ObservableObject {
         processQueue()
     }
 
-    /// Triggers the deep-link / window action of the active content to open the host application.
     func openActiveWindowLink() {
         if let widgetURL = notchModel.content?.widgetURL {
             widgetURL()
@@ -311,7 +275,6 @@ final class NotchEngine: ObservableObject {
         }
     }
 
-    /// Handles user tap to expand the Dynamic Island from Compact mode to Expanded presentation mode.
     func handleActiveContentTap() {
         guard canExpandActiveLiveActivity else { return }
 
@@ -324,7 +287,6 @@ final class NotchEngine: ObservableObject {
         }
     }
 
-    /// Handles user clicks outside the expanded island to collapse it back to Compact presentation mode.
     func handleOutsideClick() {
         if UserDefaults.standard.bool(forKey: "isNotchLocked") {
             return
@@ -334,14 +296,16 @@ final class NotchEngine: ObservableObject {
 
         if let temporaryContent = notchModel.temporaryNotificationContent {
             let duration = currentTemporaryNotificationDuration
-            transition(
-                hide: {
+            performTransition(
+                hide: { [weak self] in
+                    guard let self else { return }
                     withAnimation(self.animations.collapseLiveActivity) {
                         self.notchModel.isLiveActivityExpanded = false
                         self.notchModel.temporaryNotificationContent = nil
                     }
                 },
-                show: {
+                show: { [weak self] in
+                    guard let self else { return }
                     withAnimation(self.animations.showContent) {
                         self.notchModel.temporaryNotificationContent = temporaryContent
                     }
@@ -355,15 +319,16 @@ final class NotchEngine: ObservableObject {
 
         guard let liveActivityContent = notchModel.liveActivityContent else { return }
 
-        transition(
-            hide: {
+        performTransition(
+            hide: { [weak self] in
+                guard let self else { return }
                 withAnimation(self.animations.collapseLiveActivity) {
                     self.notchModel.isLiveActivityExpanded = false
                     self.notchModel.liveActivityContent = nil
-                    //
                 }
             },
-            show: {
+            show: { [weak self] in
+                guard let self else { return }
                 withAnimation(self.animations.showContent) {
                     self.notchModel.liveActivityContent = liveActivityContent
                 }
@@ -419,38 +384,46 @@ final class NotchEngine: ObservableObject {
     }
 
     private func processQueue() {
-        guard !isProcessingQueue, !eventQueue.isEmpty else { return }
+        guard queueTask == nil, !eventQueue.isEmpty else { return }
 
-        isProcessingQueue = true
-        let state = eventQueue.removeFirst()
+        queueTask = Task { [weak self] in
+            defer { self?.queueTask = nil }
+            guard let self else { return }
 
-        Task {
-            await executeState(state)
+            while !Task.isCancelled && !self.eventQueue.isEmpty {
+                let state = self.eventQueue.removeFirst()
+                await self.executeState(state)
 
-            if !eventQueue.isEmpty {
-                try? await Task.sleep(nanoseconds: UInt64(queueDelay * 1_000_000_000))
+                guard !Task.isCancelled, !self.eventQueue.isEmpty else { break }
+
+                if self.queueDelay > 0 {
+                    try? await Task.sleep(for: .seconds(self.queueDelay))
+                }
             }
-
-            isProcessingQueue = false
-            processQueue()
         }
     }
 
     private func executeState(_ state: NotchState) async {
-        while isTransitioning {
-            try? await Task.sleep(nanoseconds: 10_000_000)
+        if case .hide = state {
+            transitionTask?.cancel()
+            await transitionTask?.value
+        } else if let currentTransition = transitionTask {
+            await currentTransition.value
         }
+
+        guard !Task.isCancelled else { return }
 
         switch state {
         case .showLiveActivity(let content):
             dismissedLiveActivityIDs.removeAll(where: { $0 == content.id })
-
             let bestVisible = highestPriorityVisibleActivity
 
             if bestVisible?.id == notchModel.liveActivityContent?.id {
                 if let bestVisible {
-                    notchModel.liveActivityContent = bestVisible
-                    notchModel.updateToken = UUID()
+                    withAnimation(animations.updateContent) {
+                        notchModel.liveActivityContent = bestVisible
+                        notchModel.updateToken = UUID()
+                    }
                 }
                 return
             }
@@ -462,11 +435,7 @@ final class NotchEngine: ObservableObject {
                 suspendedActivity = nil
             }
             if notchModel.liveActivityContent?.id == id {
-                if let nextBest = highestPriorityVisibleActivity {
-                    await showLiveContentTransition(nextBest)
-                } else {
-                    await showLiveContentTransition(nil)
-                }
+                await showLiveContentTransition(highestPriorityVisibleActivity)
             }
 
         case .dismissLiveActivity(let id):
@@ -492,6 +461,33 @@ final class NotchEngine: ObservableObject {
         }
     }
 
+    private func performTransition(
+        customDelay: TimeInterval? = nil,
+        hide: @escaping @MainActor () -> Void,
+        show: @escaping @MainActor () -> Void
+    ) {
+        transitionTask?.cancel()
+        let delay = max(0, customDelay ?? hideDelay)
+
+        transitionTask = Task { [weak self] in
+            guard let self else { return }
+            defer {
+                self.isTransitioning = false
+                self.transitionTask = nil
+            }
+
+            self.isTransitioning = true
+            hide()
+
+            if delay > 0 {
+                try? await Task.sleep(for: .seconds(delay))
+            }
+
+            guard !Task.isCancelled else { return }
+            show()
+        }
+    }
+
     private func showLiveContentTransition(_ content: NotchContentProtocol?) async {
         if notchModel.temporaryNotificationContent != nil {
             suspendedActivity = content
@@ -502,84 +498,79 @@ final class NotchEngine: ObservableObject {
             return
         }
 
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            let didStart = transition(
-                customDelay: (notchModel.content == nil) ? 0.0 : nil,
-                hide: {
-                    withAnimation(self.animations.collapseLiveActivity) {
-                        self.notchModel.isLiveActivityExpanded = false
-                        self.notchModel.liveActivityContent = nil
-                    }
-                },
-                show: {
-                    withAnimation(self.animations.showContent) {
-                        self.notchModel.liveActivityContent = content
-                    }
-                    continuation.resume()
+        performTransition(
+            customDelay: (notchModel.content == nil) ? 0.0 : nil,
+            hide: { [weak self] in
+                guard let self else { return }
+                withAnimation(self.animations.collapseLiveActivity) {
+                    self.notchModel.isLiveActivityExpanded = false
+                    self.notchModel.liveActivityContent = nil
                 }
-            )
-            if !didStart {
-                continuation.resume()
+            },
+            show: { [weak self] in
+                guard let self else { return }
+                withAnimation(self.animations.showContent) {
+                    self.notchModel.liveActivityContent = content
+                }
             }
-        }
+        )
+        await transitionTask?.value
     }
 
     private func showTemporaryTransition(_ content: NotchContentProtocol, duration: TimeInterval) async {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            let didStart = transition(
-                customDelay: (notchModel.content == nil) ? 0.0 : nil,
-                hide: {
-                    self.cancelTemporary()
+        performTransition(
+            customDelay: (notchModel.content == nil) ? 0.0 : nil,
+            hide: { [weak self] in
+                guard let self else { return }
+                self.cancelTemporary()
 
-                    withAnimation(self.notchModel.isLiveActivityExpanded ? self.animations.collapseLiveActivity : self.animations.hideContent) {
-                        if self.notchModel.liveActivityContent != nil {
-                            self.suspendedActivity = self.notchModel.liveActivityContent
-                            self.notchModel.isLiveActivityExpanded = false
-                            self.notchModel.liveActivityContent = nil
-                        }
+                let anim = self.notchModel.isLiveActivityExpanded
+                    ? self.animations.collapseLiveActivity
+                    : self.animations.hideContent
 
-                        self.notchModel.temporaryNotificationContent = nil
+                withAnimation(anim) {
+                    if self.notchModel.liveActivityContent != nil {
+                        self.suspendedActivity = self.notchModel.liveActivityContent
+                        self.notchModel.isLiveActivityExpanded = false
+                        self.notchModel.liveActivityContent = nil
                     }
-                },
-                show: {
-                    withAnimation(self.animations.showContent) {
-                        self.notchModel.temporaryNotificationContent = content
-                    }
-                    self.currentTemporaryNotificationDuration = duration
-
-                    if !duration.isInfinite {
-                        self.restartTemporaryTimer(duration: duration)
-                    }
-
-                    continuation.resume()
+                    self.notchModel.temporaryNotificationContent = nil
                 }
-            )
-            if !didStart {
-                continuation.resume()
+            },
+            show: { [weak self] in
+                guard let self else { return }
+                withAnimation(self.animations.showContent) {
+                    self.notchModel.temporaryNotificationContent = content
+                }
+                self.currentTemporaryNotificationDuration = duration
+
+                if !duration.isInfinite {
+                    self.restartTemporaryTimer(duration: duration)
+                }
             }
-        }
+        )
+        await transitionTask?.value
     }
 
     private func hideAllTransition() async {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            let didStart = transition(
-                hide: {
-                    withAnimation(self.notchModel.isLiveActivityExpanded ? self.animations.collapseLiveActivity : self.animations.hideContent) {
-                        self.notchModel.isLiveActivityExpanded = false
-                        self.notchModel.temporaryNotificationContent = nil
-                        self.notchModel.liveActivityContent = nil
-                        self.suspendedActivity = nil
-                        self.currentTemporaryNotificationDuration = nil
-                    }
-                },
-                show: {
-                    continuation.resume()
+        performTransition(
+            hide: { [weak self] in
+                guard let self else { return }
+                let anim = self.notchModel.isLiveActivityExpanded
+                    ? self.animations.collapseLiveActivity
+                    : self.animations.hideContent
+
+                withAnimation(anim) {
+                    self.notchModel.isLiveActivityExpanded = false
+                    self.notchModel.temporaryNotificationContent = nil
+                    self.notchModel.liveActivityContent = nil
+                    self.suspendedActivity = nil
+                    self.currentTemporaryNotificationDuration = nil
                 }
-            )
-            if !didStart {
-                continuation.resume()
-            }
-        }
+            },
+            show: {}
+        )
+        await transitionTask?.value
     }
 
     private func updateLiveActivityStack(with content: NotchContentProtocol) {
@@ -597,27 +588,8 @@ final class NotchEngine: ObservableObject {
             if lhs.priority == rhs.priority {
                 return lhs.id < rhs.id
             }
-
             return lhs.priority > rhs.priority
         }
-    }
-
-    @discardableResult
-    private func transition(customDelay: TimeInterval? = nil, hide: @escaping () -> Void, show: @escaping () -> Void) -> Bool {
-        guard !isTransitioning else { return false }
-
-        isTransitioning = true
-        let currentDelay = customDelay ?? hideDelay
-
-        DispatchQueue.main.async {
-            hide()
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + currentDelay) {
-                show()
-                self.isTransitioning = false
-            }
-        }
-        return true
     }
 
     private func cancelTemporary() {
@@ -634,15 +606,12 @@ final class NotchEngine: ObservableObject {
         let timerID = UUID()
         temporaryTimerID = timerID
 
-        temporaryTask = Task {
-            try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
-            guard !Task.isCancelled else { return }
-
-            await MainActor.run {
-                guard self.temporaryTimerID == timerID,
-                      !self.notchModel.isLiveActivityExpanded else { return }
-                self.hideTemporaryNotification()
-            }
+        temporaryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(duration))
+            guard !Task.isCancelled, let self else { return }
+            guard self.temporaryTimerID == timerID,
+                  !self.notchModel.isLiveActivityExpanded else { return }
+            self.hideTemporaryNotification()
         }
     }
 }

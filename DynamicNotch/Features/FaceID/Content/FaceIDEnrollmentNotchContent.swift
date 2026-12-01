@@ -32,6 +32,17 @@ enum FaceIDEnrollmentStep: Equatable {
         }
     }
     
+    func compactCornerRadius(baseRadius: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
+        switch self {
+        case .intro:
+            return (top: 24, bottom: 44)
+        case .camera:
+            return (top: 34, bottom: 54)
+        case .success:
+            return (top: 24, bottom: 44)
+        }
+    }
+    
     func dynamicIslandCornerRadius(baseHeight: CGFloat) -> CGFloat {
         switch self {
         case .intro:
@@ -62,7 +73,7 @@ struct FaceIDEnrollmentNotchContent: NotchContentProtocol, DynamicIslandCustomiz
     }
 
     func compactCornerRadius(baseRadius: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
-        (top: 24, bottom: 44)
+        step.compactCornerRadius(baseRadius: baseRadius)
     }
 
     func dynamicIslandCornerRadius(baseHeight: CGFloat) -> CGFloat {

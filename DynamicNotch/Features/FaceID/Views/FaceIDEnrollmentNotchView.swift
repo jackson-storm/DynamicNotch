@@ -6,6 +6,7 @@
 internal import AppKit
 @preconcurrency import AVFoundation
 import SwiftUI
+@preconcurrency internal import Vision
 
 struct FaceIDEnrollmentNotchView: View {
     let step: FaceIDEnrollmentStep
@@ -24,12 +25,12 @@ struct FaceIDEnrollmentNotchView: View {
             switch step {
             case .intro:
                 introStepView
-                    .padding(.top, isNotchlessScreen ? 20 : 20)
+                    .padding(.top, isNotchlessScreen ? 20 : 25)
                     .padding(.horizontal, isNotchlessScreen ? 15 : 40)
             case .camera:
                 cameraStepView
-                    .padding(.top, isNotchlessScreen ? 30 : 45)
-                    .padding(.horizontal, isNotchlessScreen ? 20 : 35)
+                    .padding(.top, isNotchlessScreen ? 30 : 40)
+                    .padding(.horizontal, isNotchlessScreen ? 12 : 45)
             case .success:
                 successStepView
                     .padding(.top, isNotchlessScreen ? 0 : 30)
@@ -41,9 +42,8 @@ struct FaceIDEnrollmentNotchView: View {
     private var introStepView: some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
-                Image(systemName: "faceid")
-                    .font(.system(size: 50, weight: .medium))
-                    .foregroundStyle(.green)
+                ScanAnimationView(media: .searching, tintColor: .green)
+                    .frame(width: 60, height: 60)
                 
                 VStack(alignment: .leading, spacing: 5) {
                     Text(locale.dn("notch.faceId.setupTitle", fallback: "Set Up Face ID"))
@@ -72,6 +72,7 @@ struct FaceIDEnrollmentNotchView: View {
                 Spacer()
                 
                 Button(action: {
+                    scanCompleted = false
                     cameraService.startEnrollment()
                     notchViewModel.send(
                         .showTemporaryNotification(
@@ -101,25 +102,34 @@ struct FaceIDEnrollmentNotchView: View {
                 FaceIDNotchTickMarksView(
                     progress: cameraService.enrollmentProgress,
                     isCompleted: scanCompleted || cameraService.isCompleted,
-                    radius: 105,
-                    tickCount: 36,
-                    tickLength: 12,
-                    tickWidth: 3
+                    radius: 95,
+                    tickCount: 100,
+                    tickLength: 15,
+                    tickWidth: 2
                 )
-                .transition(.opacity)
             }
             
             ZStack {
-                RoundedRectangle(cornerRadius: isScanning ? 100 : 30)
+                RoundedRectangle(cornerRadius: isScanning ? 100 : 40)
                     .fill(Color.black)
                     .frame(width: isScanning ? 180 : nil, height: isScanning ? 180 : 220)
                 
                 switch cameraService.cameraState {
                 case .running:
-                    NotchFaceCameraPreviewRepresentable(previewLayer: cameraService.previewLayer)
-                        .scaleEffect(x: -1, y: 1)
-                        .clipShape(RoundedRectangle(cornerRadius: isScanning ? 100 : 30))
-                        .frame(width: isScanning ? 180 : nil, height: isScanning ? 180 : 220)
+                    ZStack {
+                        NotchFaceCameraPreviewRepresentable(previewLayer: cameraService.previewLayer)
+                            .scaleEffect(x: -1, y: 1)
+                        
+                        FaceVisionOverlayView(
+                            face: cameraService.detectedFace,
+                            progress: cameraService.enrollmentProgress,
+                            isCompleted: scanCompleted || cameraService.isCompleted,
+                            isMirrored: true,
+                            sourceAspectRatio: currentCameraAspectRatio()
+                        )
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: isScanning ? 100 : 40))
+                    .frame(width: isScanning ? 180 : nil, height: isScanning ? 180 : 220)
                     
                 case .starting:
                     ProgressView()
@@ -143,6 +153,7 @@ struct FaceIDEnrollmentNotchView: View {
         }
         .frame(height: isScanning ? 180 : 220)
         .padding(.bottom, isScanning ? 25 : 0)
+        .padding(.top, isNotchlessScreen ? (isScanning ? 5 : 0) : (isScanning ? 10 : 0))
         .onChange(of: cameraService.isCompleted) { _, completed in
             guard completed, !scanCompleted else { return }
             scanCompleted = true
@@ -166,9 +177,8 @@ struct FaceIDEnrollmentNotchView: View {
     
     private var successStepView: some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 50, weight: .medium))
-                .foregroundStyle(.green)
+            ScanAnimationView(media: .success, tintColor: .green)
+                .frame(width: 65, height: 65)
             
             VStack(alignment: .leading, spacing: 3) {
                 Text(locale.dn("notch.faceId.ready", fallback: "Face ID is Ready"))
@@ -194,32 +204,14 @@ struct FaceIDEnrollmentNotchView: View {
             }
         }
     }
-}
-
-struct FaceIDNotchTickMarksView: View {
-    var progress: Double = 0.0
-    var isCompleted: Bool = false
     
-    var radius: CGFloat = 56
-    var tickCount: Int = 36
-    var tickLength: CGFloat = 8
-    var tickWidth: CGFloat = 2.8
-    
-    var body: some View {
-        ZStack {
-            ForEach(0..<tickCount, id: \.self) { index in
-                let tickFraction = Double(index) / Double(tickCount)
-                let isActive = isCompleted || (tickFraction <= progress)
-                RoundedRectangle(cornerRadius: 30)
-                    .fill(isActive ? Color.green : Color.white.opacity(0.2))
-                    .frame(width: tickWidth, height: tickLength)
-                    .offset(y: -radius)
-                    .rotationEffect(.degrees(tickFraction * 360.0))
-            }
+    private func currentCameraAspectRatio() -> CGFloat {
+        guard let input = cameraService.previewLayer.session?.inputs.first as? AVCaptureDeviceInput else {
+            return 16.0 / 9.0
         }
-        .animation(.easeInOut(duration: 0.2), value: progress)
-        .animation(.easeInOut(duration: 0.3), value: isCompleted)
-        .frame(width: (radius + tickLength) * 2, height: (radius + tickLength) * 2)
+        let dims = CMVideoFormatDescriptionGetDimensions(input.device.activeFormat.formatDescription)
+        guard dims.height > 0 else { return 16.0 / 9.0 }
+        return CGFloat(dims.width) / CGFloat(dims.height)
     }
 }
 

@@ -20,11 +20,11 @@ struct FocusSettingsView: View {
     private var focusActivity: some View {
         SettingsCard(title: "settings.focus.card.activity") {
             SettingsToggleRow(
-                title: "settings.focus.liveActivity.title",
-                description: "settings.focus.liveActivity.desc",
+                title: "settings.focus.onActivity.title",
+                description: "settings.focus.onActivity.desc",
                 systemImage: "moon.fill",
                 color: .indigo,
-                isOn: $connectivitySettings.isFocusLiveActivityEnabled,
+                isOn: $connectivitySettings.isFocusOnTemporaryActivityEnabled,
                 accessibilityIdentifier: "settings.activities.live.focus"
             )
 
@@ -36,27 +36,11 @@ struct FocusSettingsView: View {
             SettingsToggleRow(
                 title: "settings.focus.offActivity.title",
                 description: "settings.focus.offActivity.desc",
-                systemImage: "moon.stars.fill",
-                color: .indigo,
+                systemImage: "moon.fill",
+                color: .gray.opacity(0.6),
                 isOn: $connectivitySettings.isFocusOffTemporaryActivityEnabled,
                 accessibilityIdentifier: "settings.activities.temporary.focusOff"
             )
-            
-            Divider()
-                .opacity(0.6)
-                .padding(.leading, 43)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-
-            SettingsToggleRow(
-                title: "settings.focus.autoHide.title",
-                description: "settings.focus.autoHide.desc",
-                systemImage: "moon.zzz.fill",
-                color: .red,
-                isOn: $connectivitySettings.isFocusOnAutoHideEnabled,
-                accessibilityIdentifier: "settings.activities.live.focus.autoHide"
-            )
-            .disabled(!connectivitySettings.isFocusLiveActivityEnabled)
-            .opacity(connectivitySettings.isFocusLiveActivityEnabled ? 1 : 0.5)
         }
     }
     
@@ -75,8 +59,6 @@ struct FocusSettingsView: View {
                     set: { connectivitySettings.focusOnTemporaryActivityDuration = Int($0.rounded()) }
                 )
             )
-            .disabled(!connectivitySettings.isFocusOnAutoHideEnabled || !connectivitySettings.isFocusLiveActivityEnabled)
-            .opacity(connectivitySettings.isFocusOnAutoHideEnabled && connectivitySettings.isFocusLiveActivityEnabled ? 1 : 0.5)
 
             Divider().opacity(0.6)
 

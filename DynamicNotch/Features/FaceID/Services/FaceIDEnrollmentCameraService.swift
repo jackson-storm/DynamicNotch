@@ -22,6 +22,7 @@ enum FaceCameraState: Equatable {
 final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
     @Published var cameraState: FaceCameraState = .uninitialized
     @Published var isFaceInFrame: Bool = false
+    @Published var detectedFace: VNFaceObservation?
     @Published var enrollmentProgress: Double = 0.0
     @Published var instructionText: String = L10n.app("faceid.camera.instruction.placeFace", fallback: "Position your face within the frame")
     @Published var isCompleted: Bool = false
@@ -59,6 +60,7 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
     func startEnrollment() {
         isCompleted = false
         enrollmentProgress = 0.0
+        detectedFace = nil
         updateInstruction("faceid.camera.instruction.placeFace", fallback: "Position your face within the frame")
         isFaceInFrame = false
 
@@ -68,6 +70,7 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
     func stopEnrollment() {
         simulatedTimer?.cancel()
         simulatedTimer = nil
+        detectedFace = nil
         stopCameraSession()
     }
 
@@ -208,6 +211,8 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
     private func handleDetectedFace(_ face: VNFaceObservation) {
         guard !isCompleted else { return }
 
+        detectedFace = face
+
         let box = face.boundingBox
         let isCentered = (0.15...0.85).contains(box.midX) && (0.15...0.85).contains(box.midY)
         let isReasonableSize = box.width >= 0.14 && box.width <= 0.88
@@ -302,6 +307,7 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
         guard !isCompleted else { return }
         if Date().timeIntervalSince(lastSuccessfulObservationTime) > 0.4 {
             isFaceInFrame = false
+            detectedFace = nil
             updateInstruction("faceid.camera.instruction.placeFace", fallback: "Position your face within the frame")
         }
     }

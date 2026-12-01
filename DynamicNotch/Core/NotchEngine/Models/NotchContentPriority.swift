@@ -3,7 +3,6 @@ import SwiftUI
 
 enum NotchContentPriority {
     enum Key: String, CaseIterable, Identifiable {
-        case focus
         case hotspot
         case download
         case trayActive
@@ -18,8 +17,6 @@ enum NotchContentPriority {
 
         var defaultValue: Int {
             switch self {
-            case .focus:
-                NotchContentPriority.focus
             case .hotspot:
                 NotchContentPriority.hotspot
             case .download:
@@ -43,8 +40,6 @@ enum NotchContentPriority {
         
         var titleKey: LocalizedStringKey {
             switch self {
-            case .focus:
-                "settings.notch.priorities.row.focus"
             case .hotspot:
                 "settings.notch.priorities.row.hotspot"
             case .download:
@@ -68,8 +63,6 @@ enum NotchContentPriority {
         
         var image: String {
             switch self {
-            case .focus:
-                return "moon.fill"
             case .hotspot:
                 return "personalhotspot"
             case .download:
@@ -93,8 +86,6 @@ enum NotchContentPriority {
         
         var color: Color {
             switch self {
-            case .focus:
-                    .indigo
             case .hotspot:
                     .green
             case .download:
@@ -120,7 +111,6 @@ enum NotchContentPriority {
     static let overrideStorageKey = "settings.notch.priorityOverrides"
     static let priorityRange: ClosedRange<Int> = 0...20
     static let configurableKeys: [Key] = [
-        .focus,
         .hotspot,
         .vpn,
         .timer,
@@ -133,16 +123,15 @@ enum NotchContentPriority {
     ]
 
     static let `default` = 0
-    static let focus = 1
-    static let hotspot = 2
-    static let vpn = 3
-    static let timer = 4
-    static let download = 5
-    static let trayActive = 6
-    static let airDropTransferActive = 7
-    static let nowPlaying = 8
-    static let calendar = 9
-    static let screenRecording = 10
+    static let hotspot = 1
+    static let vpn = 2
+    static let timer = 3
+    static let download = 4
+    static let trayActive = 5
+    static let airDropTransferActive = 6
+    static let nowPlaying = 7
+    static let calendar = 8
+    static let screenRecording = 9
 
     static let dragAndDrop = 10001
     static let softwareUpdate = 10002

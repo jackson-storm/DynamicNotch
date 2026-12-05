@@ -374,7 +374,8 @@ struct SettingsRootView: View {
             detailContainer(for: section) {
                 NowPlayingSettingsView(
                     settings: settingsViewModel.mediaAndFiles,
-                    applicationSettings: settingsViewModel.application
+                    applicationSettings: settingsViewModel.application,
+                    nowPlayingViewModel: nowPlayingViewModel
                 )
             }
 

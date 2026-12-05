@@ -3,6 +3,22 @@ import SwiftUI
 struct NowPlayingSettingsView: View {
     @ObservedObject var settings: MediaAndFilesSettingsStore
     @ObservedObject var applicationSettings: ApplicationSettingsStore
+    @ObservedObject var nowPlayingViewModel: NowPlayingViewModel
+
+    private var savedSourceFilters: [NowPlayingSourceFilter] {
+        var filters: [NowPlayingSourceFilter] = []
+
+        if let activeBundleID = nowPlayingViewModel.currentPlaybackSource?.preferredBundleIdentifier {
+            filters.append(.specific(bundleIdentifier: activeBundleID))
+        }
+
+        if case .specific = settings.nowPlayingSourceFilter,
+           !filters.contains(settings.nowPlayingSourceFilter) {
+            filters.append(settings.nowPlayingSourceFilter)
+        }
+
+        return filters
+    }
     
     private var temporaryActivityDurationRange: ClosedRange<Double> {
         Double(SettingsStoreBase.temporaryActivityDurationRange.lowerBound)...Double(SettingsStoreBase.temporaryActivityDurationRange.upperBound)
@@ -36,17 +52,60 @@ struct NowPlayingSettingsView: View {
             
             Divider().opacity(0.6)
             
-            SettingsMenuRow(
-                title: "settings.nowPlaying.playbackSource.title",
-                description: "settings.nowPlaying.playbackSource.desc",
-                options: Array(NowPlayingSourceFilter.allCases),
-                optionTitle: { $0.title },
-                accessibilityIdentifier: "settings.activities.live.nowPlaying.sourceFilter",
-                selection: $settings.nowPlayingSourceFilter
-            )
+            playbackSourceRow
         }
     }
     
+    private var playbackSourceRow: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("settings.nowPlaying.playbackSource.title")
+                Text("settings.nowPlaying.playbackSource.desc")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 12)
+
+            Menu {
+                sourceFilterButton(for: .any)
+
+                Divider()
+
+                if savedSourceFilters.isEmpty {
+                    Button {} label: {
+                        Text("settings.nowPlaying.sourceFilter.empty")
+                    }
+                    .disabled(true)
+                } else {
+                    ForEach(savedSourceFilters, id: \.self) { filter in
+                        sourceFilterButton(for: filter)
+                    }
+                }
+            } label: {
+                Text(settings.nowPlayingSourceFilter.title)
+                    .lineLimit(1)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+        }
+        .modifier(SettingsAccessibilityModifier(identifier: "settings.activities.live.nowPlaying.sourceFilter"))
+    }
+
+    private func sourceFilterButton(for filter: NowPlayingSourceFilter) -> some View {
+        Button {
+            settings.nowPlayingSourceFilter = filter
+        } label: {
+            HStack {
+                Text(filter.title)
+                if filter == settings.nowPlayingSourceFilter {
+                    Spacer()
+                    Image(systemName: "checkmark")
+                }
+            }
+        }
+    }
+
     private var pausedPlaybackBehavior: some View {
         SettingsCard(title: "settings.nowPlaying.card.paused") {
             SettingsToggleRow(

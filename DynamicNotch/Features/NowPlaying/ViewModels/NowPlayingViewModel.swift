@@ -15,6 +15,7 @@ final class NowPlayingViewModel: ObservableObject {
     @Published private(set) var currentAudioOutputRoute: AudioOutputRoute?
     @Published private(set) var isCurrentTrackFavorite = false
     @Published private(set) var lyricsState: NowPlayingLyricsState = .idle
+    @Published private(set) var currentPlaybackSource: NowPlayingPlaybackSource?
     /// Backoff between lyrics lookup attempts. Transient network or server errors are common right
     /// after launch or wake, so a failed lookup is retried before the track is marked as failed.
     var lyricsRetryDelays: [TimeInterval] = [1.5, 4, 8]
@@ -124,6 +125,7 @@ final class NowPlayingViewModel: ObservableObject {
         cancelPendingArtworkPresentation()
         cancelLyricsLookup()
         latestServiceSnapshot = nil
+        currentPlaybackSource = nil
         lastValidFilteredSnapshot = nil
         recentPlaybackToggleTargetIsPlaying = nil
         recentPlaybackToggleDate = nil
@@ -443,6 +445,7 @@ private extension NowPlayingViewModel {
         }
 
         latestServiceSnapshot = resolvedSnapshot
+        currentPlaybackSource = resolvedSnapshot?.playbackSource
 
         if let resolvedSnapshot {
             applyServiceSnapshotIfAllowed(resolvedSnapshot)

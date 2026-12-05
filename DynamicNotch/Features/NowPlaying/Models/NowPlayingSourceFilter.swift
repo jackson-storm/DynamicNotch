@@ -1,21 +1,43 @@
+internal import AppKit
 import SwiftUI
 
-enum NowPlayingSourceFilter: String, CaseIterable {
+nonisolated enum NowPlayingSourceFilter: RawRepresentable, Hashable, Sendable {
     case any
-    case appleMusic
-    case spotify
-    case youtubeMusic
+    case specific(bundleIdentifier: String)
+
+    var rawValue: String {
+        switch self {
+        case .any:
+            return "any"
+        case .specific(let bundleIdentifier):
+            return bundleIdentifier
+        }
+    }
+
+    init?(rawValue: String) {
+        let trimmed = rawValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+
+        switch trimmed {
+        case "any":
+            self = .any
+        case "appleMusic":
+            self = .specific(bundleIdentifier: "com.apple.Music")
+        case "spotify":
+            self = .specific(bundleIdentifier: "com.spotify.client")
+        case "youtubeMusic":
+            self = .specific(bundleIdentifier: "com.github.th-ch.youtube-music")
+        default:
+            self = .specific(bundleIdentifier: trimmed)
+        }
+    }
 
     var title: LocalizedStringKey {
         switch self {
         case .any:
             return "settings.nowPlaying.sourceFilter.all"
-        case .appleMusic:
-            return "settings.nowPlaying.sourceFilter.appleMusic"
-        case .spotify:
-            return "settings.nowPlaying.sourceFilter.spotify"
-        case .youtubeMusic:
-            return "settings.nowPlaying.sourceFilter.youtubeMusic"
+        case .specific(let bundleIdentifier):
+            return LocalizedStringKey(Self.displayName(for: bundleIdentifier))
         }
     }
 
@@ -23,8 +45,8 @@ enum NowPlayingSourceFilter: String, CaseIterable {
         switch self {
         case .any:
             return true
-        case .appleMusic, .spotify, .youtubeMusic:
-            return sourceBundleIdentifiers(from: source).contains { bundleIdentifiers.contains($0) }
+        case .specific(let bundleIdentifier):
+            return sourceBundleIdentifiers(from: source).contains(bundleIdentifier)
         }
     }
 
@@ -32,17 +54,22 @@ enum NowPlayingSourceFilter: String, CaseIterable {
         rawValue.flatMap(Self.init(rawValue:)) ?? .any
     }
 
-    private var bundleIdentifiers: Set<String> {
-        switch self {
-        case .any:
-            return []
-        case .appleMusic:
-            return ["com.apple.Music", "com.apple.iTunes"]
-        case .spotify:
-            return ["com.spotify.client"]
-        case .youtubeMusic:
-            return ["com.github.th-ch.youtube-music"]
+    @MainActor private static func displayName(for bundleIdentifier: String) -> String {
+        if let runningApp = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first,
+           let localizedName = runningApp.localizedName?.trimmed,
+           !localizedName.isEmpty {
+            return localizedName
         }
+
+        if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) {
+            let fileDisplayName = FileManager.default.displayName(atPath: appURL.path)
+            if !fileDisplayName.isEmpty {
+                return fileDisplayName
+            }
+            return appURL.deletingPathExtension().lastPathComponent
+        }
+
+        return bundleIdentifier
     }
 
     private func sourceBundleIdentifiers(from source: NowPlayingPlaybackSource?) -> [String] {

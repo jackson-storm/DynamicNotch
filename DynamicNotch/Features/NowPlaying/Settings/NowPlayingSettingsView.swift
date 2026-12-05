@@ -3,6 +3,24 @@ import SwiftUI
 struct NowPlayingSettingsView: View {
     @ObservedObject var settings: MediaAndFilesSettingsStore
     @ObservedObject var applicationSettings: ApplicationSettingsStore
+    @ObservedObject var nowPlayingViewModel: NowPlayingViewModel
+
+    private var availableSourceFilters: [NowPlayingSourceFilter] {
+        var options: [NowPlayingSourceFilter] = [.any]
+
+        if let activeBundleID = nowPlayingViewModel.currentPlaybackSource?.preferredBundleIdentifier {
+            let activeFilter = NowPlayingSourceFilter.specific(bundleIdentifier: activeBundleID)
+            if !options.contains(activeFilter) {
+                options.append(activeFilter)
+            }
+        }
+
+        if !options.contains(settings.nowPlayingSourceFilter) {
+            options.append(settings.nowPlayingSourceFilter)
+        }
+
+        return options
+    }
     
     private var temporaryActivityDurationRange: ClosedRange<Double> {
         Double(SettingsStoreBase.temporaryActivityDurationRange.lowerBound)...Double(SettingsStoreBase.temporaryActivityDurationRange.upperBound)
@@ -39,7 +57,7 @@ struct NowPlayingSettingsView: View {
             SettingsMenuRow(
                 title: "settings.nowPlaying.playbackSource.title",
                 description: "settings.nowPlaying.playbackSource.desc",
-                options: Array(NowPlayingSourceFilter.allCases),
+                options: availableSourceFilters,
                 optionTitle: { $0.title },
                 accessibilityIdentifier: "settings.activities.live.nowPlaying.sourceFilter",
                 selection: $settings.nowPlayingSourceFilter

@@ -54,9 +54,9 @@ nonisolated enum NowPlayingSourceFilter: RawRepresentable, Hashable, Sendable {
         rawValue.flatMap(Self.init(rawValue:)) ?? .any
     }
 
-    @MainActor private static func displayName(for bundleIdentifier: String) -> String {
+    private static func displayName(for bundleIdentifier: String) -> String {
         if let runningApp = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first,
-           let localizedName = runningApp.localizedName?.trimmed,
+           let localizedName = runningApp.localizedName?.trimmingCharacters(in: .whitespacesAndNewlines),
            !localizedName.isEmpty {
             return localizedName
         }
@@ -74,8 +74,8 @@ nonisolated enum NowPlayingSourceFilter: RawRepresentable, Hashable, Sendable {
 
     private func sourceBundleIdentifiers(from source: NowPlayingPlaybackSource?) -> [String] {
         [
-            source?.parentBundleIdentifier?.trimmed,
-            source?.bundleIdentifier?.trimmed
+            source?.parentBundleIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines),
+            source?.bundleIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines)
         ]
             .compactMap { $0 }
             .filter { !$0.isEmpty }

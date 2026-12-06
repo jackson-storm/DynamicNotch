@@ -13,6 +13,7 @@ struct NotchAnimations {
     let hideContent: Animation
     /// Animation used when expanding/showing notch content from collapsed state.
     let showContent: Animation
+    let showLiveActivtyMinimal: Animation
 
     // MARK: - Live Activity
     /// Geometry animation when expanding Live Activity from compact to expanded state.
@@ -41,42 +42,22 @@ struct NotchAnimations {
     let queuePacingDelay: TimeInterval
 
     static let animations: Self = {
-        // Dynamic Island physics (System Aperture / Apple SpringBoard curves)
-        // Expansion: snappy with slight elastic momentum
-        let expandResponse: Double = 0.46
-        let expandDamping: Double = 0.76
-
-        // Collapse / Dismiss: slightly faster and more damped
-        let collapseResponse: Double = 0.52
-        let collapseDamping: Double = 0.76
-
-        // Quick content updates & notifications
-        let contentResponse: Double = 0.48
-        let contentDamping: Double = 0.76
-
-        // Rubber-band gesture snap-back
-        let gestureResponse: Double = 0.42
-        let gestureDamping: Double = 0.76
-        
-        let blendDuration: Double = 0.3
-        let transitionDelay: Double = 0.3
-        let queuePacingDelay: Double = 0.3
-        
         return Self(
-            hideContent: .spring(response: collapseResponse, dampingFraction: collapseDamping, blendDuration: blendDuration),
-            showContent: .spring(response: contentResponse, dampingFraction: contentDamping, blendDuration: blendDuration),
+            hideContent: .spring(response: 0.52, dampingFraction: 0.76, blendDuration: 0.3),
+            showContent: .spring(response: 0.48, dampingFraction: 0.76, blendDuration: 0.3),
+            showLiveActivtyMinimal: .spring(response: 0.55, dampingFraction: 0.65, blendDuration: 0.3),
             
-            expandLiveActivity: .spring(response: expandResponse, dampingFraction: expandDamping, blendDuration: blendDuration),
-            collapseLiveActivity: .spring(response: collapseResponse, dampingFraction: collapseDamping, blendDuration: blendDuration),
+            expandLiveActivity: .spring(response: 0.46, dampingFraction: 0.76, blendDuration: 0.3),
+            collapseLiveActivity: .spring(response: 0.52, dampingFraction: 0.76, blendDuration: 0.3),
             
-            updateContent: .spring(response: contentResponse, dampingFraction: contentDamping),
-            stretchReset: .spring(response: gestureResponse, dampingFraction: gestureDamping),
-            focusDismissBounce: .spring(response: gestureResponse, dampingFraction: gestureDamping),
-            strokeVisibility: .spring(response: contentResponse, dampingFraction: contentDamping),
-            notchVisibility: .spring(response: contentResponse, dampingFraction: contentDamping),
+            updateContent: .spring(response: 0.48),
+            stretchReset: .spring(response: 0.42),
+            focusDismissBounce: .spring(response: 0.42),
+            strokeVisibility: .spring(response: 0.48),
+            notchVisibility: .spring(response: 0.48),
             
-            transitionDelay: transitionDelay,
-            queuePacingDelay: queuePacingDelay
+            transitionDelay: 0.3,
+            queuePacingDelay: 0.3
         )
     }()
 }

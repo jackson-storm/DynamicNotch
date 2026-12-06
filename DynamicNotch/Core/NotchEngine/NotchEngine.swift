@@ -36,6 +36,32 @@ final class NotchEngine: ObservableObject {
         preferredLiveActivityID = id
     }
 
+    func activateLiveActivity(id: String, expand: Bool = false) {
+        preferredLiveActivityID = id
+        dismissedLiveActivityIDs.removeAll(where: { $0 == id })
+
+        guard let target = activeLiveActivities.first(where: { $0.id == id }) else {
+            return
+        }
+
+        if expand, target.isExpandable {
+            if notchModel.temporaryNotificationContent != nil {
+                cancelTemporary()
+                notchModel.temporaryNotificationContent = nil
+                currentTemporaryNotificationDuration = nil
+            }
+            if notchModel.liveActivityContent?.id != target.id {
+                notchModel.liveActivityContent = target
+                syncSecondaryLiveActivity()
+            }
+            withAnimation(animations.expandLiveActivity) {
+                notchModel.isExpanded = true
+            }
+        } else {
+            refreshLiveActivityPriorities()
+        }
+    }
+
     init(
         animations: @escaping () -> NotchAnimations,
         hideDelay: TimeInterval? = nil,
@@ -140,6 +166,7 @@ final class NotchEngine: ObservableObject {
                 withAnimation(animations.updateContent) {
                     notchModel.liveActivityContent = content
                     notchModel.updateToken = UUID()
+                    syncSecondaryLiveActivity()
                 }
                 return
             }
@@ -167,6 +194,7 @@ final class NotchEngine: ObservableObject {
             }
 
             if !wasVisible {
+                syncSecondaryLiveActivity()
                 return
             }
 
@@ -202,6 +230,7 @@ final class NotchEngine: ObservableObject {
                 withAnimation(self.animations.showContent) {
                     self.notchModel.liveActivityContent = contentToRestore
                     self.suspendedActivity = nil
+                    self.syncSecondaryLiveActivity()
                 }
             }
         )
@@ -423,6 +452,7 @@ final class NotchEngine: ObservableObject {
                     withAnimation(animations.updateContent) {
                         notchModel.liveActivityContent = bestVisible
                         notchModel.updateToken = UUID()
+                        syncSecondaryLiveActivity()
                     }
                 }
                 return
@@ -505,12 +535,14 @@ final class NotchEngine: ObservableObject {
                 withAnimation(self.animations.collapseLiveActivity) {
                     self.notchModel.isLiveActivityExpanded = false
                     self.notchModel.liveActivityContent = nil
+                    self.notchModel.secondaryLiveActivityContent = nil
                 }
             },
             show: { [weak self] in
                 guard let self else { return }
                 withAnimation(self.animations.showContent) {
                     self.notchModel.liveActivityContent = content
+                    self.syncSecondaryLiveActivity()
                 }
             }
         )
@@ -534,6 +566,7 @@ final class NotchEngine: ObservableObject {
                         self.notchModel.isLiveActivityExpanded = false
                         self.notchModel.liveActivityContent = nil
                     }
+                    self.notchModel.secondaryLiveActivityContent = nil
                     self.notchModel.temporaryNotificationContent = nil
                 }
             },
@@ -564,6 +597,7 @@ final class NotchEngine: ObservableObject {
                     self.notchModel.isLiveActivityExpanded = false
                     self.notchModel.temporaryNotificationContent = nil
                     self.notchModel.liveActivityContent = nil
+                    self.notchModel.secondaryLiveActivityContent = nil
                     self.suspendedActivity = nil
                     self.currentTemporaryNotificationDuration = nil
                 }
@@ -581,6 +615,19 @@ final class NotchEngine: ObservableObject {
         }
 
         sortActiveLiveActivitiesByPriority()
+        syncSecondaryLiveActivity()
+    }
+
+    private func syncSecondaryLiveActivity() {
+        guard notchModel.temporaryNotificationContent == nil,
+              let primaryID = notchModel.liveActivityContent?.id else {
+            notchModel.secondaryLiveActivityContent = nil
+            return
+        }
+
+        notchModel.secondaryLiveActivityContent = activeLiveActivities.first {
+            $0.id != primaryID && !dismissedLiveActivityIDs.contains($0.id)
+        }
     }
 
     private func sortActiveLiveActivitiesByPriority() {

@@ -44,7 +44,7 @@ struct NotchSwipeDismissModifier: ViewModifier {
     }
 }
 
-private struct NotchSwipeDismissMonitorRepresentable: NSViewRepresentable {
+struct NotchSwipeDismissMonitorRepresentable: NSViewRepresentable {
     let canSwipeUp: Bool
     let canSwipeDown: Bool
     let canSwipeHorizontal: Bool
@@ -102,7 +102,7 @@ private struct NotchSwipeDismissMonitorRepresentable: NSViewRepresentable {
     }
 }
 
-private final class NotchSwipeDismissMonitorView: NSView {
+final class NotchSwipeDismissMonitorView: NSView {
     private enum SwipeMetrics {
         static let verticalThreshold: CGFloat = 60
         static let horizontalThreshold: CGFloat = 60

@@ -70,6 +70,9 @@ protocol NotchContentProtocol: DynamicIslandCustomizable {
     /// View builder for the compact presentation mode (Apple Dynamic Island: `compactLeading` / `compactTrailing`).
     @MainActor @ViewBuilder func compactView() -> AnyView
 
+    /// View builder for the detached minimal presentation mode on notchless screens (Apple Dynamic Island: `minimal`).
+    @MainActor @ViewBuilder func minimalView() -> AnyView
+
     /// Frame size for compact presentation mode (Apple Dynamic Island: `compact` mode size).
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize
 
@@ -105,6 +108,11 @@ extension NotchContentProtocol {
     var windowLink: (@MainActor () -> Void)? { nil }
 
     // MARK: - View Builders
+
+    @MainActor
+    func minimalView() -> AnyView {
+        compactView()
+    }
 
     @MainActor
     func expandedView() -> AnyView {

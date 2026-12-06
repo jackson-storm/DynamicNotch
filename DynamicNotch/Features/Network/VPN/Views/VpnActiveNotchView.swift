@@ -5,42 +5,44 @@
 
 import SwiftUI
 
-struct VpnActiveNotchView: View {
-    @Environment(\.notchScale) var scale
+struct VpnActiveNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) var isNotchlessScreen
     @ObservedObject var vpnViewModel: VpnViewModel
 
-    var body: some View {
-        HStack {
-            if let bandleVpn = vpnViewModel.vpnBundleID, let nsImage = getAppIcon(for: bandleVpn) {
-                Image(nsImage: nsImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: isNotchlessScreen ? 24 : 26, height: isNotchlessScreen ? 24 : 26)
-                    .cornerRadius(8)
-            }
-            
-            Spacer()
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 12 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 14 }
 
-            if let startDate = vpnViewModel.vpnConnectedAt {
-                TimelineView(.periodic(from: scheduleStart(startDate: startDate), by: 1)) { context in
-                    timeText(at: context.date, startDate: startDate)
-                }
-            } else {
-                Text("0:00")
-                    .font(.system(size: 14, design: .rounded))
-                    .foregroundStyle(.orange.gradient)
-                    .monospacedDigit()
+    var compactLeading: some View {
+        if let bandleVpn = vpnViewModel.vpnBundleID, let nsImage = getAppIcon(for: bandleVpn) {
+            Image(nsImage: nsImage)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: isNotchlessScreen ? 24 : 26, height: isNotchlessScreen ? 24 : 26)
+                .cornerRadius(8)
+        }
+    }
+
+    var compactTrailing: some View {
+        if let startDate = vpnViewModel.vpnConnectedAt {
+            TimelineView(.periodic(from: scheduleStart(startDate: startDate), by: 1)) { context in
+                timeText(at: context.date, startDate: startDate)
             }
+        } else {
+            Text("0:00")
+                .font(.system(size: 14, design: .rounded))
+                .foregroundStyle(.orange.gradient)
+                .monospacedDigit()
         }
-        .padding(.leading, isNotchlessScreen ? 5.scaled(by: scale) : 12.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 7.scaled(by: scale) : 14.scaled(by: scale))
-        .onAppear {
-            vpnViewModel.startMonitoring()
-        }
-        .onDisappear {
-            vpnViewModel.stopMonitoring()
-        }
+    }
+
+    var body: some View {
+        compactBody
+            .onAppear {
+                vpnViewModel.startMonitoring()
+            }
+            .onDisappear {
+                vpnViewModel.stopMonitoring()
+            }
     }
 
     private func scheduleStart(startDate: Date) -> Date {

@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-struct NowPlayingMinimalNotchView: View {
-    @Environment(\.notchScale) var scale
+struct NowPlayingMinimalNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) var isNotchlessScreen
     
     @ObservedObject var nowPlayingViewModel: NowPlayingViewModel
@@ -27,31 +26,26 @@ struct NowPlayingMinimalNotchView: View {
         )
     }
     
-    var body: some View {
-        let snapshot = resolvedSnapshot
-        HStack {
-            ArtworkView(
-                nowPlayingViewModel: nowPlayingViewModel,
-                width: isNotchlessScreen ? 20 : 22,
-                height: isNotchlessScreen ? 20 : 22,
-                cornerRadius: 5,
-                usesFlipAnimation: true
-            )
-            
-            Spacer()
-            
-            LightweightNowPlayingEqualizerView(
-                isPlaying: snapshot.isPlaying,
-                colors: [
-                    nowPlayingViewModel.artworkPalette.equalizerHighlightColor,
-                    nowPlayingViewModel.artworkPalette.equalizerBaseColor
-                ],
-                barHeight: isNotchlessScreen ? 16 : 18,
-                barWidth: 2.1
-            )
-            .frame(width: 18, height: 18)
-        }
-        .padding(.leading, isNotchlessScreen ? 7.scaled(by: scale) : 14.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 9.scaled(by: scale) : 16.scaled(by: scale))
+    var compactLeading: some View {
+        ArtworkView(
+            nowPlayingViewModel: nowPlayingViewModel,
+            width: isNotchlessScreen ? 20 : 22,
+            height: isNotchlessScreen ? 20 : 22,
+            cornerRadius: 5,
+            usesFlipAnimation: true
+        )
+    }
+    
+    var compactTrailing: some View {
+        LightweightNowPlayingEqualizerView(
+            isPlaying: resolvedSnapshot.isPlaying,
+            colors: [
+                nowPlayingViewModel.artworkPalette.equalizerHighlightColor,
+                nowPlayingViewModel.artworkPalette.equalizerBaseColor
+            ],
+            barHeight: isNotchlessScreen ? 16 : 18,
+            barWidth: 2.1
+        )
+        .frame(width: 18, height: 18)
     }
 }

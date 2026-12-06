@@ -24,20 +24,20 @@ struct TimerNotchView: View {
     }
 }
 
-private struct TimerMinimalNotchViewInternal<VM: ObservableObject>: View {
+private struct TimerMinimalNotchViewInternal<VM: ObservableObject>: NotchCompactView {
     let source: TimerSource
     
-    @Environment(\.notchScale) private var scale
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     @ObservedObject var viewModel: VM
 
-    var body: some View {
-        HStack {
-            TimerCompactIndicatorView(source: source, size: isNotchlessScreen ? 16 : 18, lineWidth: isNotchlessScreen ? 2.2 : 2.4)
-            Spacer()
-            TimerCountdownText(source: source)
-        }
-        .padding(.leading, isNotchlessScreen ? 7.scaled(by: scale) : 15.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 7.scaled(by: scale) : 15.scaled(by: scale))
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 15 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 15 }
+
+    var compactLeading: some View {
+        TimerCompactIndicatorView(source: source, size: isNotchlessScreen ? 16 : 18, lineWidth: isNotchlessScreen ? 2.2 : 2.4)
+    }
+
+    var compactTrailing: some View {
+        TimerCountdownText(source: source)
     }
 }

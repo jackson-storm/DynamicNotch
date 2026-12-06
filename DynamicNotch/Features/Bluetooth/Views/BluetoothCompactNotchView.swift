@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-struct BluetoothCompactNotchView: View {
-    @Environment(\.notchScale) var scale
+struct BluetoothCompactNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) var isNotchlessScreen
     
     @ObservedObject var bluetoothViewModel: BluetoothViewModel
@@ -31,38 +30,37 @@ struct BluetoothCompactNotchView: View {
         if level < 50 { return .yellow }
         return .green
     }
+
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 4 : 13 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? compactTrailingBasePadding : 14 }
     
-    var body: some View {
-        HStack {
-            Image(systemName: bluetoothViewModel.deviceType.sfSymbol)
-                .font(.system(size: 18))
+    var compactLeading: some View {
+        Image(systemName: bluetoothViewModel.deviceType.sfSymbol)
+            .font(.system(size: 18))
+    }
+
+    var compactTrailing: some View {
+        switch batteryIndicatorStyle {
+        case .circle:
+            BluetoothBatteryIndicatorView(
+                batteryLevel: bluetoothViewModel.batteryLevel,
+                circleSize: 18,
+                circleLineWidth: 3,
+                usesTintedTrackStroke: isBatteryStrokeActive
+            )
             
-            Spacer()
-            
-            switch batteryIndicatorStyle {
-            case .circle:
-                BluetoothBatteryIndicatorView(
-                    batteryLevel: bluetoothViewModel.batteryLevel,
-                    circleSize: 18,
-                    circleLineWidth: 3,
-                    usesTintedTrackStroke: isBatteryStrokeActive
-                )
-                
-            case .percent:
-                if let clampedLevel {
-                    Text("\(String(describing: clampedLevel))%")
-                        .foregroundStyle(tint(for: clampedLevel).gradient)
-                } else {
-                    Text("---")
-                        .foregroundStyle(.white.opacity(0.6))
-                }
+        case .percent:
+            if let clampedLevel {
+                Text("\(String(describing: clampedLevel))%")
+                    .foregroundStyle(tint(for: clampedLevel).gradient)
+            } else {
+                Text("---")
+                    .foregroundStyle(.white.opacity(0.6))
             }
         }
-        .padding(.leading, isNotchlessScreen ? 4.scaled(by: scale) : 13.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? compactLeadingPadding.scaled(by: scale) : 14.scaled(by: scale))
     }
     
-    private var compactLeadingPadding: CGFloat {
+    private var compactTrailingBasePadding: CGFloat {
         switch settings.bluetoothBatteryIndicatorStyle {
         case .circle:
             5

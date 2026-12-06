@@ -5,30 +5,28 @@
 
 import SwiftUI
 
-struct NotchStrokeOpacityNotchView: View {
+struct NotchStrokeOpacityNotchView: NotchCompactView {
     @ObservedObject var settingsViewModel: SettingsViewModel
-    @Environment(\.notchScale) private var scale
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
 
     private var opacityPercentage: Int {
         Int(((settingsViewModel.application.notchStrokeOpacity / ApplicationSettingsStore.maxNotchStrokeOpacity) * 100).rounded())
     }
 
-    var body: some View {
-        HStack {
-            Image(systemName: "inset.filled.capsule")
-                .font(.system(size: isNotchlessScreen ? 16 : 18))
-                .foregroundColor(.white)
-            
-            Spacer()
-            
-            AnimatedLevelText(
-                level: opacityPercentage,
-                fontSize: isNotchlessScreen ? 13 : 14,
-                suffix: "%"
-            )
-        }
-        .padding(.leading, isNotchlessScreen ? 4.scaled(by: scale) : 14.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 6.scaled(by: scale) : 14.scaled(by: scale))
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 4 : 14 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 6 : 14 }
+
+    var compactLeading: some View {
+        Image(systemName: "inset.filled.capsule")
+            .font(.system(size: isNotchlessScreen ? 16 : 18))
+            .foregroundColor(.white)
+    }
+
+    var compactTrailing: some View {
+        AnimatedLevelText(
+            level: opacityPercentage,
+            fontSize: isNotchlessScreen ? 13 : 14,
+            suffix: "%"
+        )
     }
 }

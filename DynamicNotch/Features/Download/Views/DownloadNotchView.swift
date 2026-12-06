@@ -7,21 +7,21 @@
 
 import SwiftUI
 
-struct DownloadNotchView: View {
-    @Environment(\.notchScale) private var scale
+struct DownloadNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     
     @ObservedObject var downloadViewModel: DownloadViewModel
     @ObservedObject var settings: MediaAndFilesSettingsStore
+
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 12 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? trailingPadding : 14 }
     
-    var body: some View {
-        HStack {
-            image
-            Spacer()
-            indicator
-        }
-        .padding(.leading, isNotchlessScreen ? 7.scaled(by: scale) : 12.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? trailingPadding.scaled(by: scale) : 14.scaled(by: scale))
+    var compactLeading: some View {
+        image
+    }
+
+    var compactTrailing: some View {
+        indicator
     }
     
     @ViewBuilder

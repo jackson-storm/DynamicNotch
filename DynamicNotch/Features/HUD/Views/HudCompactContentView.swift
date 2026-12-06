@@ -1,7 +1,6 @@
 import SwiftUI
 
-struct HudCompactContentView: View {
-    @Environment(\.notchScale) private var scale
+struct HudCompactContentView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     
     let image: String
@@ -9,29 +8,28 @@ struct HudCompactContentView: View {
     let indicatorStyle: HudIndicatorStyle
     let indicatorTintStyle: HudIndicatorTintStyle
     let showsIndicatorGlow: Bool
+
+    var compactLeadingPadding: CGFloat? { leadingPadding }
+    var compactTrailingPadding: CGFloat? { trailingPadding }
     
-    var body: some View {
-        HStack {
-            Image(systemName: image)
-                .font(.system(size: isNotchlessScreen ? 16 : 18))
-                .foregroundColor(.white)
-                .contentTransition(.symbolEffect)
-            
-            Spacer()
-            
-            HudLevelIndicatorView(
-                level: clampedLevel,
-                indicatorStyle: indicatorStyle,
-                tintStyle: indicatorTintStyle,
-                showsGlow: showsIndicatorGlow,
-                barWidth: 50,
-                barHeight: 6,
-                circleSize: isNotchlessScreen ? 18 : 19,
-                circleLineWidth: 3
-            )
-        }
-        .padding(.leading, leadingPadding.scaled(by: scale))
-        .padding(.trailing, trailingPadding.scaled(by: scale))
+    var compactLeading: some View {
+        Image(systemName: image)
+            .font(.system(size: isNotchlessScreen ? 16 : 18))
+            .foregroundColor(.white)
+            .contentTransition(.symbolEffect)
+    }
+
+    var compactTrailing: some View {
+        HudLevelIndicatorView(
+            level: clampedLevel,
+            indicatorStyle: indicatorStyle,
+            tintStyle: indicatorTintStyle,
+            showsGlow: showsIndicatorGlow,
+            barWidth: 50,
+            barHeight: 6,
+            circleSize: isNotchlessScreen ? 18 : 19,
+            circleLineWidth: 3
+        )
     }
     
     private var trailingPadding: CGFloat {

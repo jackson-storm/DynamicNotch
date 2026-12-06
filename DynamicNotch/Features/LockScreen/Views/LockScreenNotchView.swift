@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-struct LockScreenNotchView: View {
-    @Environment(\.notchScale) private var scale
+struct LockScreenNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     @ObservedObject var lockScreenManager: LockScreenManager
     @ObservedObject var faceIDService: FaceIDService = .shared
@@ -63,23 +62,31 @@ struct LockScreenNotchView: View {
         isCompactFaceIDActive ? 19 : 14
     }
     
-    var body: some View {
-        HStack {
-            Image(systemName: isUnlocked ? "lock.open.fill" : "lock.fill")
-                .font(.system(size: isNotchlessScreen ? 14 : 16, weight: .medium))
-                .foregroundStyle(.white)
-                .scaleEffect(isCompactFaceIDActive ? 1.4 : 1.0)
-            
-            Spacer()
-            
-            if isCompactFaceIDActive {
-                ScanAnimationView(media: scanMedia, tintColor: headlineColor)
-                    .frame(width: isNotchlessScreen ? 28 : 32, height: isNotchlessScreen ? 28 : 32)
-            }
+    var compactLeadingPadding: CGFloat? {
+        isNotchlessScreen ? isNotchlessLeadingPadding : leadingPadding
+    }
+
+    var compactTrailingPadding: CGFloat? {
+        isNotchlessScreen ? 6 : 14
+    }
+
+    var compactLeading: some View {
+        Image(systemName: isUnlocked ? "lock.open.fill" : "lock.fill")
+            .font(.system(size: isNotchlessScreen ? 14 : 16, weight: .medium))
+            .foregroundStyle(.white)
+            .scaleEffect(isCompactFaceIDActive ? 1.4 : 1.0)
+    }
+
+    var compactTrailing: some View {
+        if isCompactFaceIDActive {
+            ScanAnimationView(media: scanMedia, tintColor: headlineColor)
+                .frame(width: isNotchlessScreen ? 28 : 32, height: isNotchlessScreen ? 28 : 32)
         }
-        .animation(.snappy(duration: 0.25), value: [isUnlocked, isCompactFaceIDActive])
-        .padding(.leading, isNotchlessScreen ? isNotchlessLeadingPadding.scaled(by: scale) : leadingPadding.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 6.scaled(by: scale) : 14.scaled(by: scale))
+    }
+
+    var body: some View {
+        compactBody
+            .animation(.snappy(duration: 0.25), value: [isUnlocked, isCompactFaceIDActive])
     }
 }
 

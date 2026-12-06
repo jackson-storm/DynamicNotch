@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-struct HotspotActiveNotchView: View {
-    @Environment(\.notchScale) var scale
+struct HotspotActiveNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) var isNotchlessScreen
     @Environment(\.locale) var locale
     
@@ -35,58 +34,31 @@ struct HotspotActiveNotchView: View {
         if level < 50 { return .yellow }
         return .green
     }
-    
-    var body: some View {
-        HStack {
-            switch style {
-            case .minimal:
-                minimal
-                
-            case .detailed:
-                detailed
 
-            case .battery:
-                batteryView
-            }
-        }
-        .font(.system(size: isNotchlessScreen ? 13 : 14))
-        .padding(.leading, isNotchlessScreen ? 5.scaled(by: scale) : 14.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 7.scaled(by: scale) : 14.scaled(by: scale))
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 14 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 14 }
+
+    var compactLeading: some View {
+        Image(systemName: "personalhotspot")
+            .font(.system(size: 16, weight: .bold))
+            .foregroundStyle(.green)
     }
-    
-    private var minimal: some View {
-        HStack {
-            Image(systemName: "personalhotspot")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(.green)
-            
-            Spacer()
-        }
-    }
-    
-    private var detailed: some View {
-        HStack {
-            Image(systemName: "personalhotspot")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(.green)
-            
-            Spacer()
-            
+
+    var compactTrailing: some View {
+        switch style {
+        case .minimal:
+            EmptyView()
+        case .detailed:
             Text(locale.dn("notch.focus.on", fallback: "On."))
                 .foregroundStyle(.green)
-        }
-    }
-
-    private var batteryView: some View {
-        HStack {
-            Image(systemName: "personalhotspot")
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(.green)
-            
-            Spacer()
-            
+        case .battery:
             Text("\(displayBatteryLevel)%")
                 .foregroundStyle(tint(for: displayBatteryLevel).gradient)
         }
+    }
+
+    var body: some View {
+        compactBody
+            .font(.system(size: isNotchlessScreen ? 13 : 14))
     }
 }

@@ -7,19 +7,24 @@
 
 import SwiftUI
 
-struct NotchSizeHeightNotchView: View {
+struct NotchSizeHeightNotchView: NotchCompactView {
     @ObservedObject var settingsViewModel: SettingsViewModel
-    @Environment(\.notchScale) private var scale
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
-    
+
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 16 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 6 : 16 }
+
+    var compactLeading: some View {
+        Image(systemName: "chevron.up.chevron.down")
+    }
+
+    var compactTrailing: some View {
+        AnimatedLevelText(level: settingsViewModel.notchHeight, fontSize: isNotchlessScreen ? 16 : 18)
+    }
+
     var body: some View {
-        HStack {
-            Image(systemName: "chevron.up.chevron.down")
-            Spacer()
-            AnimatedLevelText(level: settingsViewModel.notchHeight, fontSize: isNotchlessScreen ? 16 : 18)
-        }
-        .font(.system(size: isNotchlessScreen ? 16 : 18))
-        .foregroundColor(.white)
-        .padding(.horizontal, isNotchlessScreen ? 6.scaled(by: scale) : 16.scaled(by: scale))
+        compactBody
+            .font(.system(size: isNotchlessScreen ? 16 : 18))
+            .foregroundColor(.white)
     }
 }

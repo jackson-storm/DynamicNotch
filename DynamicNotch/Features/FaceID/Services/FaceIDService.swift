@@ -203,6 +203,9 @@ final class FaceIDService: NSObject, ObservableObject {
     }
 
     private func simulateFallbackScan() {
+        // [disable-faceid] No camera means no verification.
+        state = .idle
+        return
         // Fallback for environments without physical camera (tests/CI)
         state = .scanning(progress: 0.3)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in

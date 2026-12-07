@@ -26,6 +26,12 @@ enum FaceIDKeychainService {
     }
 
     static func savePassword(_ password: String) -> Bool {
+        // [disable-faceid] Never store the macOS login password.
+        deletePassword()
+        return false
+    }
+
+    private static func _unusedSavePassword(_ password: String) -> Bool {
         guard !password.isEmpty, let data = password.data(using: .utf8) else {
             return false
         }
@@ -46,6 +52,12 @@ enum FaceIDKeychainService {
     }
 
     static func getPassword() -> String? {
+        // [disable-faceid] Wipe any password saved by an earlier version and never return it.
+        deletePassword()
+        return nil
+    }
+
+    private static func _unusedGetPassword() -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: serviceName,

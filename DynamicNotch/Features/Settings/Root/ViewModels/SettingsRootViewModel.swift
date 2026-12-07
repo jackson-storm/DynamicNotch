@@ -49,11 +49,13 @@ final class SettingsRootViewModel {
     }
 
     var sections: [Section] {
-        Section.allCases
+        // [disable-faceid] Face ID page hidden
+        Section.allCases.filter { $0 != .faceID }
     }
 
     func initialSelection() -> Section {
-        Section.initialSelection(storedValue: defaults.string(forKey: Self.selectionKey))
+        let selection = Section.initialSelection(storedValue: defaults.string(forKey: Self.selectionKey))
+        return selection == .faceID ? .general : selection
     }
 
     func persistSelection(_ selection: Section) {

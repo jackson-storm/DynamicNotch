@@ -1,0 +1,40 @@
+name: Build DynamicNotch (no Face ID)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [disable-faceid]
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -resolvePackageDependencies -project DynamicNotch.xcodeproj -scheme DynamicNotch
+          xcodebuild -project DynamicNotch.xcodeproj -scheme DynamicNotch \
+            -configuration Release -destination 'platform=macOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+
+      - name: Ad-hoc sign and zip
+        run: |
+          APP=build/Build/Products/Release/DynamicNotch.app
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep "$APP"
+          ditto -c -k --keepParent "$APP" DynamicNotch-no-faceid.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DynamicNotch-no-faceid
+          path: DynamicNotch-no-faceid.zip
+          retention-days: 14

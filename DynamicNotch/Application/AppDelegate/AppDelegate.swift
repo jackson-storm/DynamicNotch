@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             observeOutsideClickDismissal()
             _ = lockScreenPanelManager
             _ = lockScreenLiveActivityWindowManager
-            _ = lockScreenFaceIDWindowManager
+            // [disable-faceid] lock-screen Face ID window not started
             hardwareHUDMonitor.startMonitoring()
             container.notchlessWindowConstrainer.start()
 
@@ -121,7 +121,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !isRunningUITests {
             container.lockScreenPanelManager.invalidate()
             container.lockScreenLiveActivityWindowManager.invalidate()
-            container.lockScreenFaceIDWindowManager.invalidate()
         }
         stopOutsideClickMonitoring()
         hideWindowWorkItem?.cancel()

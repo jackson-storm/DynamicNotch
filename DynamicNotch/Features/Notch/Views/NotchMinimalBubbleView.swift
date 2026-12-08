@@ -311,17 +311,23 @@ struct NotchMinimalBubbleView: View {
     }
 
     private func updateSwipeStretch(interaction: SwipeInteraction, progress: CGFloat) {
-        guard !isExpanding, !isDuplicateOfMainNotch else { return }
-        withAnimation(.interactiveSpring(response: 0.14, dampingFraction: 0.88)) {
-            swipeInteraction = interaction
-            swipeProgress = max(0, min(progress, 1))
+        let boundedProgress = max(0, min(progress, 1))
+        DispatchQueue.main.async {
+            guard !isExpanding, !isDuplicateOfMainNotch else { return }
+            withAnimation(.interactiveSpring(response: 0.14, dampingFraction: 0.88)) {
+                swipeInteraction = interaction
+                swipeProgress = boundedProgress
+            }
         }
     }
 
     private func resetSwipeStretch() {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) {
-            swipeInteraction = nil
-            swipeProgress = 0
+        DispatchQueue.main.async {
+            guard swipeInteraction != nil || swipeProgress != 0 else { return }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) {
+                swipeInteraction = nil
+                swipeProgress = 0
+            }
         }
     }
 

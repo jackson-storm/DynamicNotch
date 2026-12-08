@@ -469,12 +469,20 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
             return
         }
 
-        if notchModel.isLiveActivityExpanded {
-            engine.handleOutsideClick()
+        if notchModel.isLiveActivityExpanded || notchModel.isExpanded {
+            collapseExpandedContent()
             return
         }
 
         engine.dismissActiveContent()
+    }
+
+    func collapseExpandedContent() {
+        if isLocked {
+            resetSwipeStretch()
+            return
+        }
+        engine.collapseExpandedContent()
     }
 
     func restoreDismissedContent() {

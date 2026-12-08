@@ -6,6 +6,13 @@ private enum RestorableDismissedContent {
     case temporary(NotchContentProtocol, duration: TimeInterval)
 }
 
+private struct MinimalBubbleExpansionSnapshot {
+    let previousLiveActivityID: String?
+    let previousPreferredLiveActivityID: String?
+    let previousTemporaryNotification: NotchContentProtocol?
+    let previousTemporaryDuration: TimeInterval?
+}
+
 @MainActor
 final class NotchEngine: ObservableObject {
     @Published private(set) var notchModel = NotchModel()
@@ -28,6 +35,7 @@ final class NotchEngine: ObservableObject {
 
     private var suspendedActivity: NotchContentProtocol?
     private var lastDismissedContent: RestorableDismissedContent?
+    private var minimalBubbleExpansionSnapshot: MinimalBubbleExpansionSnapshot?
     private(set) var preferredLiveActivityID: String?
     private var currentTemporaryNotificationDuration: TimeInterval?
     private var eventQueue: [NotchState] = []
@@ -37,7 +45,6 @@ final class NotchEngine: ObservableObject {
     }
 
     func activateLiveActivity(id: String, expand: Bool = false) {
-        preferredLiveActivityID = id
         dismissedLiveActivityIDs.removeAll(where: { $0 == id })
 
         guard let target = activeLiveActivities.first(where: { $0.id == id }) else {
@@ -45,6 +52,21 @@ final class NotchEngine: ObservableObject {
         }
 
         if expand, target.isExpandable {
+            let isExpandingFromSecondaryOrHidden =
+                notchModel.liveActivityContent?.id != target.id ||
+                notchModel.temporaryNotificationContent != nil
+
+            if isExpandingFromSecondaryOrHidden, minimalBubbleExpansionSnapshot == nil {
+                minimalBubbleExpansionSnapshot = MinimalBubbleExpansionSnapshot(
+                    previousLiveActivityID: notchModel.liveActivityContent?.id,
+                    previousPreferredLiveActivityID: preferredLiveActivityID,
+                    previousTemporaryNotification: notchModel.temporaryNotificationContent,
+                    previousTemporaryDuration: currentTemporaryNotificationDuration
+                )
+            }
+
+            preferredLiveActivityID = id
+
             if notchModel.temporaryNotificationContent != nil {
                 cancelTemporary()
                 notchModel.temporaryNotificationContent = nil
@@ -58,7 +80,50 @@ final class NotchEngine: ObservableObject {
                 notchModel.isExpanded = true
             }
         } else {
+            preferredLiveActivityID = id
             refreshLiveActivityPriorities()
+        }
+    }
+
+    func collapseExpandedContent() {
+        guard notchModel.isExpanded || notchModel.isLiveActivityExpanded else { return }
+
+        if let snapshot = minimalBubbleExpansionSnapshot {
+            minimalBubbleExpansionSnapshot = nil
+            preferredLiveActivityID = snapshot.previousPreferredLiveActivityID
+
+            let previousLiveActivity = snapshot.previousLiveActivityID.flatMap { prevID in
+                activeLiveActivities.first(where: { $0.id == prevID })
+            }
+
+            withAnimation(animations.collapseLiveActivity) {
+                notchModel.isExpanded = false
+                notchModel.isLiveActivityExpanded = false
+
+                if let previousLiveActivity {
+                    notchModel.liveActivityContent = previousLiveActivity
+                } else if snapshot.previousLiveActivityID == nil {
+                    notchModel.liveActivityContent = nil
+                }
+
+                if let previousTemp = snapshot.previousTemporaryNotification {
+                    notchModel.temporaryNotificationContent = previousTemp
+                    currentTemporaryNotificationDuration = snapshot.previousTemporaryDuration
+                }
+
+                syncSecondaryLiveActivity()
+            }
+
+            if let duration = snapshot.previousTemporaryDuration, !duration.isInfinite {
+                restartTemporaryTimer(duration: duration)
+            }
+            return
+        }
+
+        withAnimation(animations.collapseLiveActivity) {
+            notchModel.isExpanded = false
+            notchModel.isLiveActivityExpanded = false
+            syncSecondaryLiveActivity()
         }
     }
 
@@ -172,6 +237,9 @@ final class NotchEngine: ObservableObject {
             }
 
         case .hideLiveActivity(let id):
+            if minimalBubbleExpansionSnapshot?.previousLiveActivityID == id {
+                minimalBubbleExpansionSnapshot = nil
+            }
             if preferredLiveActivityID == id {
                 preferredLiveActivityID = nil
             }
@@ -199,6 +267,7 @@ final class NotchEngine: ObservableObject {
             }
 
         case .hide:
+            minimalBubbleExpansionSnapshot = nil
             preferredLiveActivityID = nil
             eventQueue.removeAll()
 
@@ -321,7 +390,17 @@ final class NotchEngine: ObservableObject {
             return
         }
 
+        if notchModel.isExpanded && !notchModel.isLiveActivityExpanded {
+            collapseExpandedContent()
+            return
+        }
+
         guard notchModel.isLiveActivityExpanded else { return }
+
+        if minimalBubbleExpansionSnapshot != nil {
+            collapseExpandedContent()
+            return
+        }
 
         if let temporaryContent = notchModel.temporaryNotificationContent {
             let duration = currentTemporaryNotificationDuration

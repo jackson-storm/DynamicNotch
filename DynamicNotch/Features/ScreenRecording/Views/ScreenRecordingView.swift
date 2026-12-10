@@ -7,38 +7,41 @@
 
 import SwiftUI
 
-struct ScreenRecordingView: View {
+struct ScreenRecordingView: NotchCompactView {
     var style: ScreenRecordingStyle = .detailed
     
     @ObservedObject var viewModel: ScreenRecordingViewModel
-    @Environment(\.notchScale) private var scale
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     @State private var isBlinking = false
 
-    var body: some View {
-        HStack {
-            Circle()
-                .fill(Color.red)
-                .frame(width: isNotchlessScreen ? 14 : 14, height: isNotchlessScreen ? 14 : 14)
-                .opacity(isBlinking ? 0.5 : 1)
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
 
-            Spacer()
-            
-            if style == .detailed {
-                Text(viewModel.formattedDuration)
-                    .font(.system(size: 14, design: .rounded))
-                    .foregroundStyle(.red)
-                    .monospacedDigit()
+    var compactLeading: some View {
+        Circle()
+            .fill(Color.red)
+            .frame(width: 14, height: 14)
+            .opacity(isBlinking ? 0.5 : 1)
+    }
+
+    var compactTrailing: some View {
+        if style == .detailed {
+            Text(viewModel.formattedDuration)
+                .font(.system(size: 14, design: .rounded))
+                .foregroundStyle(.red)
+                .monospacedDigit()
+        }
+    }
+
+    var body: some View {
+        compactBody
+            .onAppear {
+                withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
+                    isBlinking = true
+                }
             }
-        }
-        .padding(.horizontal, isNotchlessScreen ? 7.scaled(by: scale) : 16.scaled(by: scale))
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
-                isBlinking = true
+            .onDisappear {
+                isBlinking = false
             }
-        }
-        .onDisappear {
-            isBlinking = false
-        }
     }
 }

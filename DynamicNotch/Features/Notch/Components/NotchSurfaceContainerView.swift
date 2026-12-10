@@ -15,7 +15,8 @@ struct NotchSurfaceContainerView: View {
                    notchViewModel.notchModel.baseHeight > 0 {
                     DynamicIslandShape(cornerRadius: notchViewModel.notchModel.baseHeight * 0.5)
                         .fill(.black)
-                        .frame(width: notchViewModel.notchModel.baseWidth, height: notchViewModel.notchModel.baseHeight)
+                        .frame(width: notchViewModel.notchModel.baseWidth - 2, height: notchViewModel.notchModel.baseHeight - 2)
+                        .offset(x: -notchViewModel.splitLeadingOffsetX, y: 1)
                         .allowsHitTesting(false)
                 }
             }
@@ -146,6 +147,10 @@ struct NotchSurfaceContainerView: View {
             }
         }
         .id(content.id)
+        .environment(
+            \.notchCompactPresentationStyle,
+            notchViewModel.isSplitMinimalLeadingActive ? .splitLeading : .compact
+        )
         .environment(\.onScrubbingChanged) { [weak notchViewModel] isScrubbing in
             notchViewModel?.isScrubbingContent = isScrubbing
             notchViewModel?.isHoveringScrollableContent = isScrubbing

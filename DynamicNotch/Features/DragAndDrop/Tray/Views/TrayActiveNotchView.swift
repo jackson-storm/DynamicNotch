@@ -7,24 +7,22 @@
 
 import SwiftUI
 
-struct TrayActiveNotchView: View {
-    @Environment(\.notchScale) private var scale
+struct TrayActiveNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     @ObservedObject var fileTrayViewModel: FileTrayViewModel
+
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 14 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 8 : 15 }
     
-    var body: some View {
-        HStack {
-            Image(systemName: "tray.full.fill")
-                .font(.system(size: isNotchlessScreen ? 16 : 18, weight: .semibold))
-                .foregroundStyle(.white)
-            
-            Spacer()
-            
-            Text("\(fileTrayViewModel.count)")
-                .font(.system(size: 16, design: .rounded))
-                .foregroundStyle(.white)
-        }
-        .padding(.leading, isNotchlessScreen ? 5.scaled(by: scale) : 14.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 8.scaled(by: scale) : 15.scaled(by: scale))
+    var compactLeading: some View {
+        Image(systemName: "tray.full.fill")
+            .font(.system(size: isNotchlessScreen ? 16 : 18, weight: .semibold))
+            .foregroundStyle(.white)
+    }
+
+    var compactTrailing: some View {
+        Text("\(fileTrayViewModel.count)")
+            .font(.system(size: 16, design: .rounded))
+            .foregroundStyle(.white)
     }
 }

@@ -741,6 +741,11 @@ struct DebugSequenceNotchContent: NotchContentProtocol, DynamicIslandCustomizabl
     func compactView() -> AnyView {
         base.compactView()
     }
+
+    @MainActor
+    func minimalView() -> AnyView {
+        base.minimalView()
+    }
     
     @MainActor
     func expandedView() -> AnyView {

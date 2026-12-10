@@ -28,8 +28,24 @@ struct NotchInteractiveBodyView: View {
             notchViewModel: notchViewModel,
             isEnabled: shouldEnableNotchSwipeGestures
         )
+        .background(alignment: .trailing) {
+            if notchViewModel.presentedNotchSize.height <= notchViewModel.notchModel.baseHeight {
+                if let secondaryContent = notchViewModel.displayedSecondaryLiveActivityContent {
+                    let circleSize = notchViewModel.notchModel.baseHeight
+                    NotchMinimalBubbleView(
+                        notchViewModel: notchViewModel,
+                        settingsViewModel: settingsViewModel,
+                        content: secondaryContent,
+                        baseSize: circleSize,
+                        strokeColor: minimalStrokeColor(for: secondaryContent)
+                    )
+                    .offset(x: circleSize + 8)
+                    .transition(.scale.combined(with: .opacity).animation(notchViewModel.animations.showLiveActivtyMinimal))
+                }
+            }
+        }
         .offset(
-            x: notchViewModel.horizontalShakeOffset,
+            x: notchViewModel.splitLeadingOffsetX + notchViewModel.horizontalShakeOffset,
             y: notchViewModel.isDynamicIsland ? 9 : 1
         )
         .contextMenu {
@@ -38,6 +54,13 @@ struct NotchInteractiveBodyView: View {
         .environment(\.colorScheme, .dark)
         .animation(notchViewModel.animations.strokeVisibility, value: notchViewModel.shouldRenderStroke)
         .animation(notchViewModel.animations.strokeVisibility, value: settingsViewModel.isShowNotchStrokeEnabled)
+    }
+    
+    private func minimalStrokeColor(for content: NotchContentProtocol) -> Color {
+        guard settingsViewModel.application.isShowNotchStrokeEnabled else {
+            return .clear
+        }
+        return content.strokeColor.opacity(settingsViewModel.application.notchStrokeOpacity)
     }
     
     private var isVisiblyHiddenInFullscreen: Bool {

@@ -64,6 +64,34 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
         displayedNotchModel.content
     }
 
+    var displayedSecondaryLiveActivityContent: NotchContentProtocol? {
+        guard isDynamicIsland,
+              hasDisplayedContent,
+              !isActivityPresentationHidden,
+              !isDisplayingExpandedLiveActivity,
+              notchModel.temporaryNotificationContent == nil else {
+            return nil
+        }
+        return notchModel.secondaryLiveActivityContent
+    }
+
+    var isSplitMinimalLeadingActive: Bool {
+        displayedSecondaryLiveActivityContent != nil
+    }
+
+    var splitLeadingOffsetX: CGFloat {
+        guard isSplitMinimalLeadingActive,
+              let content = displayedContent else {
+            return 0
+        }
+        let fullSize = content.compactDynamicIslandSize(
+            baseWidth: notchModel.baseWidth,
+            baseHeight: notchModel.baseHeight
+        )
+        let extraWidth = max(0, fullSize.width - notchModel.baseWidth)
+        return -(extraWidth * 0.25)
+    }
+
     var displayedPresentationID: String? {
         displayedNotchModel.presentationID
     }
@@ -441,12 +469,20 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
             return
         }
 
-        if notchModel.isLiveActivityExpanded {
-            engine.handleOutsideClick()
+        if notchModel.isLiveActivityExpanded || notchModel.isExpanded {
+            collapseExpandedContent()
             return
         }
 
         engine.dismissActiveContent()
+    }
+
+    func collapseExpandedContent() {
+        if isLocked {
+            resetSwipeStretch()
+            return
+        }
+        engine.collapseExpandedContent()
     }
 
     func restoreDismissedContent() {
@@ -512,6 +548,16 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
 
     func setPreferredLiveActivity(id: String?) {
         engine.setPreferredLiveActivity(id: id)
+    }
+
+    func activateLiveActivity(id: String, expand: Bool = false) {
+        if expand {
+            expansionCoordinator.performExpansion { [weak self] in
+                self?.engine.activateLiveActivity(id: id, expand: true)
+            }
+        } else {
+            engine.activateLiveActivity(id: id, expand: false)
+        }
     }
 
     var isHoldingStrokeAfterContentHide: Bool {

@@ -7,27 +7,25 @@
 
 import SwiftUI
 
-struct SoftwareUpdateNotchView: View {
-    @Environment(\.notchScale) private var scale
+struct SoftwareUpdateNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
+
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 13 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 4 : 11 }
     
-    var body: some View {
-        HStack {
-            Image("logo")
-                .resizable()
-                .interpolation(.high)
-                .antialiased(true)
-                .scaledToFill()
-                .frame(width: isNotchlessScreen ? 20 : 24, height: isNotchlessScreen ? 20 : 24)
-                .cornerRadius(6)
-            
-            Spacer()
-            
-            Image(systemName: "arrow.down.circle.dotted")
-                .font(.system(size: isNotchlessScreen ? 18 : 21, weight: .semibold))
-                .foregroundStyle(.blue)
-        }
-        .padding(.leading, isNotchlessScreen ? 6.scaled(by: scale) : 13.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 4.scaled(by: scale) : 11.scaled(by: scale))
+    var compactLeading: some View {
+        Image("logo")
+            .resizable()
+            .interpolation(.high)
+            .antialiased(true)
+            .scaledToFill()
+            .frame(width: isNotchlessScreen ? 20 : 24, height: isNotchlessScreen ? 20 : 24)
+            .cornerRadius(6)
+    }
+
+    var compactTrailing: some View {
+        Image(systemName: "arrow.down.circle.dotted")
+            .font(.system(size: isNotchlessScreen ? 18 : 21, weight: .semibold))
+            .foregroundStyle(.blue)
     }
 }

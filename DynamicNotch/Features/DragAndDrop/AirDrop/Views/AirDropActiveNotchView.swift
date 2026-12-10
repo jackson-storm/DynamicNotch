@@ -5,26 +5,30 @@
 
 import SwiftUI
 
-struct AirDropActiveNotchView: View {
+struct AirDropActiveNotchView: NotchCompactView {
     @ObservedObject var airDropViewModel: AirDropNotchViewModel
-    @Environment(\.notchScale) private var scale
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     
     @State private var isPulsing = false
+
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 3 : 13 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 3 : 12 }
+
+    var compactLeading: some View {
+        airDropIcon
+    }
+
+    var compactTrailing: some View {
+        statusIndicator
+    }
     
     var body: some View {
-        HStack {
-            airDropIcon
-            Spacer()
-            statusIndicator
-        }
-        .padding(.leading, isNotchlessScreen ? 3.scaled(by: scale) : 13.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 3.scaled(by: scale) : 12.scaled(by: scale))
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                isPulsing = true
+        compactBody
+            .onAppear {
+                withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+                    isPulsing = true
+                }
             }
-        }
     }
     
     private var airDropIcon: some View {

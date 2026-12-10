@@ -8,8 +8,7 @@
 import SwiftUI
 internal import AppKit
 
-struct FocusStatusNotchView: View {
-    @Environment(\.notchScale) var scale
+struct FocusStatusNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) var isNotchlessScreen
 
     let title: String
@@ -24,40 +23,24 @@ struct FocusStatusNotchView: View {
         return "moon.fill"
     }
 
-    var body: some View {
-        Group {
-            switch style {
-            case .iconsOnly:
-                iconsOnly
-                
-            case .standard:
-                standard
-            }
-        }
-        .foregroundStyle(tint)
-        .padding(.leading, isNotchlessScreen ? 5.scaled(by: scale) : 14.scaled(by: scale))
-        .padding(.trailing, isNotchlessScreen ? 7.scaled(by: scale) : 14.scaled(by: scale))
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 14 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 14 }
+
+    var compactLeading: some View {
+        Image(systemName: resolvedIcon)
+            .font(.system(size: 16, weight: .semibold))
     }
-    
-    private var iconsOnly: some View {
-        HStack {
-            Image(systemName: resolvedIcon)
-                .font(.system(size: 16, weight: .semibold))
 
-            Spacer()
-        }
-    }
-    
-    private var standard: some View {
-        HStack {
-            Image(systemName: resolvedIcon)
-                .font(.system(size: 16, weight: .semibold))
-
-            Spacer()
-
+    var compactTrailing: some View {
+        if style == .standard {
             Text(verbatim: title)
                 .font(.system(size: isNotchlessScreen ? 13 : 14))
                 .padding(.bottom, isNotchlessScreen ? 2 : 0)
         }
+    }
+
+    var body: some View {
+        compactBody
+            .foregroundStyle(tint)
     }
 }

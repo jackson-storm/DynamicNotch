@@ -913,6 +913,50 @@ final class NotchViewModelIntegrationTests: XCTestCase {
     }
 
     @MainActor
+    func testDismissActiveContentHidesExpandedLiveActivityThenRestoresCollapsedPresentation() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.05,
+            queueDelay: 0
+        )
+        TestLifetime.retain(viewModel)
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "expandable",
+                    priority: 10,
+                    isExpandable: true,
+                    expandedWidthOffset: 140,
+                    expandedHeightOffset: 80
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "expandable" }
+        }
+
+        viewModel.handleActiveContentTap()
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.isLiveActivityExpanded }
+        }
+
+        viewModel.dismissActiveContent()
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent == nil }
+        }
+
+        await assertEventually {
+            await MainActor.run {
+                viewModel.notchModel.liveActivityContent?.id == "expandable" &&
+                !viewModel.notchModel.isLiveActivityExpanded
+            }
+        }
+    }
+
+    @MainActor
     func testOutsideClickDoesNotDismissTemporaryNotification() async {
         let viewModel = NotchViewModel(
             settings: TestNotchSettings(),

@@ -32,6 +32,7 @@ struct ScreenRecordingContent: NotchContentProtocol, DynamicIslandCustomizable {
 
     var priority: Int { NotchContentRegistry.ScreenRecording.active.priority }
     var isExpandable: Bool { true }
+    var supportsMinimalPresentation: Bool { true }
     var strokeColor: Color { .red.opacity(0.3) }
 
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {

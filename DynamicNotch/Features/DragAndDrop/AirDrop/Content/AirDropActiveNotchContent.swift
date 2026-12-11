@@ -12,6 +12,7 @@ struct AirDropActiveNotchContent: NotchContentProtocol, DynamicIslandCustomizabl
 
     var priority: Int { NotchContentRegistry.DragAndDrop.airDropTransferActive.priority }
     var isExpandable: Bool { true }
+    var supportsMinimalPresentation: Bool { true }
 
     var strokeColor: Color {
         Color.blue.opacity(0.3)

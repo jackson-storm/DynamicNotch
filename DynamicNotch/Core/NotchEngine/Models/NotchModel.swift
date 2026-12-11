@@ -85,7 +85,9 @@ struct NotchModel: Equatable {
 
         if isDynamicIsland {
             let fullSize = content.compactDynamicIslandSize(baseWidth: baseWidth, baseHeight: baseHeight)
-            if secondaryLiveActivityContent != nil && alertContent == nil {
+            if secondaryLiveActivityContent != nil &&
+               alertContent == nil &&
+               fullSize.height <= baseHeight {
                 let extraWidth = max(0, fullSize.width - baseWidth)
                 return CGSize(width: baseWidth + extraWidth * 0.5, height: fullSize.height)
             }

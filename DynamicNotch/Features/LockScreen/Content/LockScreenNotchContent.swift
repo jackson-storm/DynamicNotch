@@ -12,6 +12,7 @@ struct LockScreenNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     var faceIDService: FaceIDService = .shared
     
     var priority: Int { NotchContentRegistry.LockScreen.activity.priority }
+    var supportsMinimalPresentation: Bool { true }
     
     private var isCompactFaceIDActive: Bool {
         guard let faceIDSettings, faceIDSettings.presentationStyle == .compact else { return false }

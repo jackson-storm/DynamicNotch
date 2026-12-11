@@ -7,6 +7,7 @@ struct CalendarNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     
     var priority: Int { NotchContentRegistry.Calendar.upcoming.priority }
     var isExpandable: Bool { true }
+    var supportsMinimalPresentation: Bool { true }
     
     var windowLink: (@MainActor () -> Void)? {
         return {

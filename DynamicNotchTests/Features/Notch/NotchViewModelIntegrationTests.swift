@@ -1877,4 +1877,99 @@ final class NotchViewModelIntegrationTests: XCTestCase {
         }
         XCTAssertFalse(viewModel.shouldApplyPressScale)
     }
+
+    @MainActor
+    func testSecondaryLiveActivityExcludesContentWithoutMinimalSupport() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.01,
+            queueDelay: 0,
+            screenMetricsProvider: { _ in
+                (width: 1440, topInset: 0, notchSize: nil)
+            }
+        )
+        TestLifetime.retain(viewModel)
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "noMinimal",
+                    priority: 10,
+                    supportsMinimalPresentation: false
+                )
+            )
+        )
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "primary",
+                    priority: 50,
+                    supportsMinimalPresentation: true
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "primary" }
+        }
+
+        let secondaryID = await MainActor.run { viewModel.notchModel.secondaryLiveActivityContent?.id }
+        XCTAssertNil(secondaryID)
+    }
+
+    @MainActor
+    func testTallLiveActivityOpensFullWidthWithoutSplitLeadingWhenMinimalBubbleExists() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.01,
+            queueDelay: 0,
+            screenMetricsProvider: { _ in
+                (width: 1440, topInset: 0, notchSize: nil)
+            }
+        )
+        TestLifetime.retain(viewModel)
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "minimalSupported",
+                    priority: 10,
+                    collapsedWidthOffset: 65,
+                    supportsMinimalPresentation: true
+                )
+            )
+        )
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "tallLive",
+                    priority: 50,
+                    collapsedWidthOffset: 220,
+                    collapsedHeightOffset: 135,
+                    supportsMinimalPresentation: false
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "tallLive" }
+        }
+
+        let state = await MainActor.run {
+            (
+                size: viewModel.notchModel.size,
+                baseWidth: viewModel.notchModel.baseWidth,
+                baseHeight: viewModel.notchModel.baseHeight,
+                displayedSecondary: viewModel.displayedSecondaryLiveActivityContent?.id,
+                isSplit: viewModel.isSplitMinimalLeadingActive,
+                splitOffsetX: viewModel.splitLeadingOffsetX
+            )
+        }
+
+        XCTAssertEqual(state.size.width, state.baseWidth + 220, accuracy: 0.001)
+        XCTAssertEqual(state.size.height, state.baseHeight + 135, accuracy: 0.001)
+        XCTAssertNil(state.displayedSecondary)
+        XCTAssertFalse(state.isSplit)
+        XCTAssertEqual(state.splitOffsetX, 0, accuracy: 0.001)
+    }
 }

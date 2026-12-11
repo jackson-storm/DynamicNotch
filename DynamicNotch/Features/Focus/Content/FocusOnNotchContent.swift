@@ -15,6 +15,7 @@ struct FocusOnNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
 
     var priority: Int { NotchContentRegistry.Focus.active.priority }
     var isExpandable: Bool { true }
+    var supportsMinimalPresentation: Bool { true }
     var appearanceStyle: FocusAppearanceStyle {
         settingsViewModel.connectivity.focusAppearanceStyle
     }

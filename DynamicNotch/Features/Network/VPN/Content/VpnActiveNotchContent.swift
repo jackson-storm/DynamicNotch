@@ -13,6 +13,7 @@ struct VpnActiveNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
 
     var priority: Int { NotchContentRegistry.Vpn.vpn.priority }
     var isExpandable: Bool { true }
+    var supportsMinimalPresentation: Bool { true }
 
     var minimalTimerSize: CGFloat {
         let formattedTime = formattedConnectedTime

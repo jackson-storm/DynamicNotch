@@ -14,6 +14,7 @@ struct HotspotActiveContent: NotchContentProtocol, DynamicIslandCustomizable {
     
     var appearanceStyle: HotspotAppearanceStyle { settingsViewModel.connectivity.hotspotAppearanceStyle}
     var priority: Int { NotchContentRegistry.Wifi.hotspot.priority }
+    var supportsMinimalPresentation: Bool { true }
     var strokeColor: Color {.green.opacity(0.3)}
     
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {

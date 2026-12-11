@@ -69,7 +69,12 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
               hasDisplayedContent,
               !isActivityPresentationHidden,
               !isDisplayingExpandedLiveActivity,
-              notchModel.temporaryNotificationContent == nil else {
+              notchModel.temporaryNotificationContent == nil,
+              let content = displayedContent,
+              content.compactDynamicIslandSize(
+                  baseWidth: notchModel.baseWidth,
+                  baseHeight: notchModel.baseHeight
+              ).height <= notchModel.baseHeight else {
             return nil
         }
         return notchModel.secondaryLiveActivityContent

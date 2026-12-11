@@ -759,7 +759,9 @@ final class NotchEngine: ObservableObject {
         }
 
         notchModel.secondaryLiveActivityContent = activeLiveActivities.first {
-            $0.id != primaryID && !dismissedLiveActivityIDs.contains($0.id)
+            $0.id != primaryID &&
+            $0.supportsMinimalPresentation &&
+            !dismissedLiveActivityIDs.contains($0.id)
         }
     }
 

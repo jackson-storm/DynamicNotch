@@ -318,6 +318,7 @@ struct TestNotchContent: NotchContentProtocol {
     var expandsOnTap: Bool = true
     var allowsPressScaleEffect: Bool = true
     var allowsCompactPressScaleEffect: Bool = true
+    var supportsMinimalPresentation: Bool = false
     var expandedWidthOffset: CGFloat = 0
     var expandedHeightOffset: CGFloat = 0
 

@@ -703,6 +703,7 @@ struct DebugSequenceNotchContent: NotchContentProtocol, DynamicIslandCustomizabl
     var strokeColor: Color { base.strokeColor }
     var isExpandable: Bool { base.isExpandable }
     var expandsOnTap: Bool { base.expandsOnTap }
+    var supportsMinimalPresentation: Bool { base.supportsMinimalPresentation }
     var windowLink: (@MainActor () -> Void)? { base.windowLink }
     
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {

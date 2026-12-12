@@ -21,6 +21,27 @@ struct AirDropActiveNotchView: NotchCompactView {
     var compactTrailing: some View {
         statusIndicator
     }
+
+    @ViewBuilder
+    var minimal: some View {
+        switch airDropViewModel.activeTransfer?.status {
+        case .completed, .failed:
+            statusIndicator
+        case .transferring, .none:
+            ZStack {
+                Circle()
+                    .fill(Color.blue.opacity(0.3))
+                    .opacity(isPulsing ? 1.0 : 0.65)
+                    .frame(width: 22, height: 22)
+
+                Image("airdrop.white")
+                    .resizable()
+                    .renderingMode(.template)
+                    .foregroundStyle(Color.blue)
+                    .frame(width: 15, height: 15)
+            }
+        }
+    }
     
     var body: some View {
         compactBody

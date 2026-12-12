@@ -24,8 +24,14 @@ struct SoftwareUpdateNotchView: NotchCompactView {
     }
 
     var compactTrailing: some View {
-        Image(systemName: "arrow.down.circle.dotted")
+        Image(systemName: "arrow.down.circle.fill")
             .font(.system(size: isNotchlessScreen ? 18 : 21, weight: .semibold))
+            .foregroundStyle(.blue)
+    }
+
+    var minimal: some View {
+        Image(systemName: "arrow.down.circle.fill")
+            .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(.blue)
     }
 }

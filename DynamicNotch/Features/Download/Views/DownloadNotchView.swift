@@ -23,6 +23,18 @@ struct DownloadNotchView: NotchCompactView {
     var compactTrailing: some View {
         indicator
     }
+
+    var minimal: some View {
+        DownloadProgressIndicatorView(
+            progress: download?.progress ?? 0.08,
+            indicatorStyle: .circle,
+            barWidth: 34,
+            barHeight: 4,
+            circleSize: 18,
+            circleLineWidth: 2.8,
+            percentFontSize: 12
+        )
+    }
     
     @ViewBuilder
     private var image: some View {

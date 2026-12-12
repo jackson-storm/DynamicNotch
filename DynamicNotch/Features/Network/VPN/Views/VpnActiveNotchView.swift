@@ -35,6 +35,21 @@ struct VpnActiveNotchView: NotchCompactView {
         }
     }
 
+    @ViewBuilder
+    var minimal: some View {
+        if let bandleVpn = vpnViewModel.vpnBundleID, let nsImage = getAppIcon(for: bandleVpn) {
+            Image(nsImage: nsImage)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 20, height: 20)
+                .clipShape(Circle())
+        } else {
+            Image(systemName: "network.badge.shield.half.filled")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(.gray)
+        }
+    }
+
     var body: some View {
         compactBody
             .onAppear {

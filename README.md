@@ -69,12 +69,12 @@
     <td width="45%"><img src="assets/DynamicIsland/IslandNowPlaying.png" alt="Expanded Now Playing" width="100%" /></td>
   </tr>
   <tr>
-  <td align="center" width="10%"><b>Folding Gesture</b></td>
+  <td align="center" width="10%"><b>Minimal</b></td>
   <td width="45%">
     <video src="https://github.com/user-attachments/assets/1f5a68a3-f23d-4b8e-8f0b-14f608ee3800" width="100%" controls autoplay loop muted></video>
   </td>
   <td width="45%">
-    <video src="https://github.com/user-attachments/assets/892d95f6-b52b-467c-9a6a-3630f0a0708d" width="100%" controls autoplay loop muted></video>
+    <video src="https://github.com/user-attachments/assets/48737ebb-4c68-4453-8272-83a38e7a716b" width="100%" controls autoplay loop muted></video>
   </td>
 </tr>
 </table>

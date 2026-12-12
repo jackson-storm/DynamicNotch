@@ -20,6 +20,7 @@ struct TimerNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     }
 
     var isExpandable: Bool { true }
+    var supportsMinimalPresentation: Bool { true }
 
     var windowLink: (@MainActor () -> Void)? {
         switch source {

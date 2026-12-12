@@ -69,7 +69,12 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
               hasDisplayedContent,
               !isActivityPresentationHidden,
               !isDisplayingExpandedLiveActivity,
-              notchModel.temporaryNotificationContent == nil else {
+              notchModel.temporaryNotificationContent == nil,
+              let content = displayedContent,
+              content.compactDynamicIslandSize(
+                  baseWidth: notchModel.baseWidth,
+                  baseHeight: notchModel.baseHeight
+              ).height <= notchModel.baseHeight else {
             return nil
         }
         return notchModel.secondaryLiveActivityContent
@@ -80,16 +85,12 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
     }
 
     var splitLeadingOffsetX: CGFloat {
-        guard isSplitMinimalLeadingActive,
-              let content = displayedContent else {
+        guard isSplitMinimalLeadingActive else {
             return 0
         }
-        let fullSize = content.compactDynamicIslandSize(
-            baseWidth: notchModel.baseWidth,
-            baseHeight: notchModel.baseHeight
-        )
-        let extraWidth = max(0, fullSize.width - notchModel.baseWidth)
-        return -(extraWidth * 0.25)
+        let currentWidth = min(interactiveNotchSize.width, displayedBaseNotchSize.width)
+        let extraWidth = max(0, currentWidth - notchModel.baseWidth)
+        return -(extraWidth * 0.5)
     }
 
     var displayedPresentationID: String? {
@@ -654,14 +655,20 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
                     self.notchModel.isExpanded ||
                     self.notchModel.isLiveActivityExpanded
 
+                let wasSecondaryDismissTransition = self.notchModel.secondaryLiveActivityContent != nil &&
+                    newModel.secondaryLiveActivityContent == nil &&
+                    self.notchModel.temporaryNotificationContent == nil &&
+                    newModel.temporaryNotificationContent == nil &&
+                    self.engine.isTransitioning
+
                 let isNowExpanded = newModel.isExpanded ||
                     newModel.isLiveActivityExpanded ||
                     newModel.size.height > newModel.baseHeight + 1
 
-                let hasContentAfter = newModel.content != nil
+                let hasContentAfter = newModel.content != nil || wasSecondaryDismissTransition
 
                 self.geometryCoordinator.handleCollapseTransition(
-                    wasExpanded: wasExpanded,
+                    wasExpanded: wasExpanded || wasSecondaryDismissTransition,
                     isNowExpanded: isNowExpanded,
                     hasContentAfterTransition: hasContentAfter,
                     expandedHeight: self.notchModel.size.height,

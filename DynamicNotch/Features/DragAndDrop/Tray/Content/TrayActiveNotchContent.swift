@@ -14,6 +14,7 @@ struct TrayActiveNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     
     var priority: Int { NotchContentRegistry.DragAndDrop.trayActive.priority }
     var isExpandable: Bool { true }
+    var supportsMinimalPresentation: Bool { true }
     
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
         return .init(width: baseWidth + 75, height: baseHeight)

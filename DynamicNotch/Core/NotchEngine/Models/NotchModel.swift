@@ -76,22 +76,29 @@ struct NotchModel: Equatable {
     var size: CGSize {
         guard let content else { return .init(width: baseWidth, height: baseHeight) }
 
+        let resolvedSize: CGSize
         if isPresentingExpanded {
-            if isDynamicIsland {
-                return content.expandedDynamicIslandSize(baseWidth: baseWidth, baseHeight: baseHeight)
+            resolvedSize = isDynamicIsland
+                ? content.expandedDynamicIslandSize(baseWidth: baseWidth, baseHeight: baseHeight)
+                : content.expandedSize(baseWidth: baseWidth, baseHeight: baseHeight)
+        } else if isDynamicIsland {
+            let fullSize = content.compactDynamicIslandSize(baseWidth: baseWidth, baseHeight: baseHeight)
+            if secondaryLiveActivityContent != nil &&
+               alertContent == nil &&
+               fullSize.height <= baseHeight {
+                let extraWidth = max(0, fullSize.width - baseWidth)
+                resolvedSize = CGSize(width: baseWidth + extraWidth * 0.5, height: fullSize.height)
+            } else {
+                resolvedSize = fullSize
             }
-            return content.expandedSize(baseWidth: baseWidth, baseHeight: baseHeight)
+        } else {
+            resolvedSize = content.compactSize(baseWidth: baseWidth, baseHeight: baseHeight)
         }
 
-        if isDynamicIsland {
-            let fullSize = content.compactDynamicIslandSize(baseWidth: baseWidth, baseHeight: baseHeight)
-            if secondaryLiveActivityContent != nil && alertContent == nil {
-                let extraWidth = max(0, fullSize.width - baseWidth)
-                return CGSize(width: baseWidth + extraWidth * 0.5, height: fullSize.height)
-            }
-            return fullSize
-        }
-        return content.compactSize(baseWidth: baseWidth, baseHeight: baseHeight)
+        return CGSize(
+            width: max(baseWidth, resolvedSize.width),
+            height: resolvedSize.height
+        )
     }
 
     /// Corner radii (top and bottom curves) for current presentation mode and hardware style.

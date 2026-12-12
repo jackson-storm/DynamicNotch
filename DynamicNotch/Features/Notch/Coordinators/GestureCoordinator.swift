@@ -477,7 +477,7 @@ final class GestureCoordinator: ObservableObject {
         }
 
         return CGSize(
-            width: calculatedSize.width + focusCloseStretchWidth + notchPulseWidth,
+            width: max(model.baseWidth, calculatedSize.width + focusCloseStretchWidth + notchPulseWidth),
             height: calculatedSize.height + focusCloseStretchHeight + notchPulseHeight
         )
     }
@@ -537,20 +537,12 @@ final class GestureCoordinator: ObservableObject {
         isDynamicIsland: Bool = false
     ) -> CGFloat {
         let distanceToBase = currentWidth - baseWidth
-        if distanceToBase > 0, progress > 0 {
-            let effectiveCompression = min(nominalCompression, distanceToBase)
-            let actualCompression = effectiveCompression * progress
-            return max(baseWidth, currentWidth - actualCompression)
-        } else if progress > 0 {
-            if isDynamicIsland {
-                let compression = min(nominalCompression, baseWidth * 0.2) * progress
-                return max(baseWidth * 0.7, currentWidth - compression)
-            } else {
-                let compression = min(8.0, nominalCompression * 0.2) * progress
-                return max(baseWidth - 8.0, currentWidth - compression)
-            }
-        } else {
-            return currentWidth
+        guard distanceToBase > 0, progress > 0 else {
+            return max(baseWidth, currentWidth)
         }
+
+        let effectiveCompression = min(nominalCompression, distanceToBase)
+        let actualCompression = effectiveCompression * progress
+        return max(baseWidth, currentWidth - actualCompression)
     }
 }

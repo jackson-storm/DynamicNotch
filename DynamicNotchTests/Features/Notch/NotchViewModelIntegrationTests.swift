@@ -913,6 +913,50 @@ final class NotchViewModelIntegrationTests: XCTestCase {
     }
 
     @MainActor
+    func testDismissActiveContentHidesExpandedLiveActivityThenRestoresCollapsedPresentation() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.05,
+            queueDelay: 0
+        )
+        TestLifetime.retain(viewModel)
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "expandable",
+                    priority: 10,
+                    isExpandable: true,
+                    expandedWidthOffset: 140,
+                    expandedHeightOffset: 80
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "expandable" }
+        }
+
+        viewModel.handleActiveContentTap()
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.isLiveActivityExpanded }
+        }
+
+        viewModel.dismissActiveContent()
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent == nil }
+        }
+
+        await assertEventually {
+            await MainActor.run {
+                viewModel.notchModel.liveActivityContent?.id == "expandable" &&
+                !viewModel.notchModel.isLiveActivityExpanded
+            }
+        }
+    }
+
+    @MainActor
     func testOutsideClickDoesNotDismissTemporaryNotification() async {
         let viewModel = NotchViewModel(
             settings: TestNotchSettings(),
@@ -1832,5 +1876,386 @@ final class NotchViewModelIntegrationTests: XCTestCase {
             await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "liveActivityNoCompactScale" }
         }
         XCTAssertFalse(viewModel.shouldApplyPressScale)
+    }
+
+    @MainActor
+    func testSecondaryLiveActivityExcludesContentWithoutMinimalSupport() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.01,
+            queueDelay: 0,
+            screenMetricsProvider: { _ in
+                (width: 1440, topInset: 0, notchSize: nil)
+            }
+        )
+        TestLifetime.retain(viewModel)
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "noMinimal",
+                    priority: 10,
+                    supportsMinimalPresentation: false
+                )
+            )
+        )
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "primary",
+                    priority: 50,
+                    supportsMinimalPresentation: true
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "primary" }
+        }
+
+        let secondaryID = await MainActor.run { viewModel.notchModel.secondaryLiveActivityContent?.id }
+        XCTAssertNil(secondaryID)
+    }
+
+    @MainActor
+    func testTallLiveActivityOpensFullWidthWithoutSplitLeadingWhenMinimalBubbleExists() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.01,
+            queueDelay: 0,
+            screenMetricsProvider: { _ in
+                (width: 1440, topInset: 0, notchSize: nil)
+            }
+        )
+        TestLifetime.retain(viewModel)
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "minimalSupported",
+                    priority: 10,
+                    collapsedWidthOffset: 65,
+                    supportsMinimalPresentation: true
+                )
+            )
+        )
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "tallLive",
+                    priority: 50,
+                    collapsedWidthOffset: 220,
+                    collapsedHeightOffset: 135,
+                    supportsMinimalPresentation: false
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "tallLive" }
+        }
+
+        let state = await MainActor.run {
+            (
+                size: viewModel.notchModel.size,
+                baseWidth: viewModel.notchModel.baseWidth,
+                baseHeight: viewModel.notchModel.baseHeight,
+                displayedSecondary: viewModel.displayedSecondaryLiveActivityContent?.id,
+                isSplit: viewModel.isSplitMinimalLeadingActive,
+                splitOffsetX: viewModel.splitLeadingOffsetX
+            )
+        }
+
+        XCTAssertEqual(state.size.width, state.baseWidth + 220, accuracy: 0.001)
+        XCTAssertEqual(state.size.height, state.baseHeight + 135, accuracy: 0.001)
+        XCTAssertNil(state.displayedSecondary)
+        XCTAssertFalse(state.isSplit)
+        XCTAssertEqual(state.splitOffsetX, 0, accuracy: 0.001)
+    }
+
+    @MainActor
+    func testDismissAndHorizontalDismissKeepBaseWidthWhenAlreadyAtBaseWidthForPhysicalNotch() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.01,
+            queueDelay: 0,
+            screenMetricsProvider: { _ in
+                (width: 1440, topInset: 74, notchSize: CGSize(width: 190, height: 74))
+            }
+        )
+        TestLifetime.retain(viewModel)
+
+        let baseWidth = await MainActor.run { viewModel.notchModel.baseWidth }
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "baseWidthPhysical",
+                    priority: 10,
+                    collapsedWidthOffset: 0,
+                    collapsedHeightOffset: 0
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "baseWidthPhysical" }
+        }
+
+        viewModel.updateSwipeStretch(for: .dismiss, progress: 1.0)
+        let dismissWidth = await MainActor.run { viewModel.interactiveNotchSize.width }
+        XCTAssertEqual(dismissWidth, baseWidth, accuracy: 0.001)
+
+        viewModel.updateSwipeStretch(for: .horizontalDismiss, progress: 1.0)
+        let horizontalDismissWidth = await MainActor.run { viewModel.interactiveNotchSize.width }
+        XCTAssertEqual(horizontalDismissWidth, baseWidth, accuracy: 0.001)
+
+        viewModel.updateSwipeStretch(
+            for: .simultaneousDismiss(verticalProgress: 1.0, horizontalProgress: 1.0),
+            progress: 1.0
+        )
+        let simultaneousDismissWidth = await MainActor.run { viewModel.interactiveNotchSize.width }
+        XCTAssertEqual(simultaneousDismissWidth, baseWidth, accuracy: 0.001)
+    }
+
+    @MainActor
+    func testDismissAndHorizontalDismissKeepBaseWidthWhenAlreadyAtBaseWidthForDynamicIsland() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.01,
+            queueDelay: 0,
+            screenMetricsProvider: { _ in
+                (width: 1440, topInset: 0, notchSize: nil)
+            }
+        )
+        TestLifetime.retain(viewModel)
+
+        let baseWidth = await MainActor.run { viewModel.notchModel.baseWidth }
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "baseWidthDynamicIsland",
+                    priority: 10,
+                    collapsedWidthOffset: 0,
+                    collapsedHeightOffset: 0
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "baseWidthDynamicIsland" }
+        }
+
+        viewModel.updateSwipeStretch(for: .dismiss, progress: 1.0)
+        let dismissWidth = await MainActor.run { viewModel.interactiveNotchSize.width }
+        XCTAssertEqual(dismissWidth, baseWidth, accuracy: 0.001)
+
+        viewModel.updateSwipeStretch(for: .horizontalDismiss, progress: 1.0)
+        let horizontalDismissWidth = await MainActor.run { viewModel.interactiveNotchSize.width }
+        XCTAssertEqual(horizontalDismissWidth, baseWidth, accuracy: 0.001)
+
+        viewModel.updateSwipeStretch(
+            for: .simultaneousDismiss(verticalProgress: 1.0, horizontalProgress: 1.0),
+            progress: 1.0
+        )
+        let simultaneousDismissWidth = await MainActor.run { viewModel.interactiveNotchSize.width }
+        XCTAssertEqual(simultaneousDismissWidth, baseWidth, accuracy: 0.001)
+    }
+
+    @MainActor
+    func testContentWidthNeverDropsBelowBaseWidthAcrossStatesAndScreenModes() async {
+        let configs: [(name: String, topInset: CGFloat, notchSize: CGSize?)] = [
+            ("physicalNotch", 74, CGSize(width: 190, height: 74)),
+            ("dynamicIsland", 0, nil)
+        ]
+
+        for config in configs {
+            let viewModel = NotchViewModel(
+                settings: TestNotchSettings(),
+                hideDelay: 0.01,
+                queueDelay: 0,
+                screenMetricsProvider: { _ in
+                    (width: 1440, topInset: config.topInset, notchSize: config.notchSize)
+                }
+            )
+            TestLifetime.retain(viewModel)
+
+            let baseWidth = await MainActor.run { viewModel.notchModel.baseWidth }
+
+            // 1. Live activity with negative compact and expanded width offsets
+            viewModel.send(
+                .showLiveActivity(
+                    TestNotchContent(
+                        id: "narrowLive-\(config.name)",
+                        priority: 10,
+                        collapsedWidthOffset: -40,
+                        isExpandable: true,
+                        expandedWidthOffset: -30,
+                        expandedHeightOffset: 60
+                    )
+                )
+            )
+
+            await assertEventually {
+                await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "narrowLive-\(config.name)" }
+            }
+
+            let compactLiveSize = await MainActor.run { viewModel.presentedNotchSize }
+            XCTAssertEqual(compactLiveSize.width, baseWidth, accuracy: 0.001)
+
+            viewModel.handleActiveContentTap()
+            await assertEventually {
+                await MainActor.run { viewModel.notchModel.isLiveActivityExpanded }
+            }
+
+            let expandedLiveSize = await MainActor.run { viewModel.presentedNotchSize }
+            XCTAssertEqual(expandedLiveSize.width, baseWidth, accuracy: 0.001)
+
+            // 2. Temporary notification with negative width offset + focus close compression
+            viewModel.send(
+                .showTemporaryNotification(
+                    TestNotchContent(
+                        id: "narrowTemp-\(config.name)",
+                        priority: 0,
+                        collapsedWidthOffset: -50
+                    ),
+                    duration: .infinity
+                )
+            )
+
+            await assertEventually {
+                await MainActor.run { viewModel.notchModel.temporaryNotificationContent?.id == "narrowTemp-\(config.name)" }
+            }
+
+            let tempSize = await MainActor.run { viewModel.presentedNotchSize }
+            XCTAssertEqual(tempSize.width, baseWidth, accuracy: 0.001)
+
+            viewModel.focusCloseStretchWidth = -35
+            let compressedTempSize = await MainActor.run { viewModel.presentedNotchSize }
+            XCTAssertEqual(compressedTempSize.width, baseWidth, accuracy: 0.001)
+        }
+    }
+
+    @MainActor
+    func testSplitLeadingDismissKeepsRightEdgeFixedAndShrinksOnlyLeftSide() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.01,
+            queueDelay: 0,
+            screenMetricsProvider: { _ in
+                (width: 1440, topInset: 0, notchSize: nil)
+            }
+        )
+        TestLifetime.retain(viewModel)
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "secondaryMinimal",
+                    priority: 10,
+                    collapsedWidthOffset: 60,
+                    supportsMinimalPresentation: true
+                )
+            )
+        )
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "primaryCompact",
+                    priority: 50,
+                    collapsedWidthOffset: 100,
+                    supportsMinimalPresentation: true
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run { viewModel.notchModel.liveActivityContent?.id == "primaryCompact" }
+        }
+
+        let baseWidth = await MainActor.run { viewModel.notchModel.baseWidth }
+        let initialState = await MainActor.run {
+            (
+                width: viewModel.presentedNotchSize.width,
+                offsetX: viewModel.splitLeadingOffsetX
+            )
+        }
+        let initialLeftEdge = initialState.offsetX - initialState.width * 0.5
+        let initialRightEdge = initialState.offsetX + initialState.width * 0.5
+        XCTAssertEqual(initialRightEdge, baseWidth * 0.5, accuracy: 0.001)
+
+        viewModel.updateSwipeStretch(for: .horizontalDismiss, progress: 1.0)
+        let dismissState = await MainActor.run {
+            (
+                width: viewModel.presentedNotchSize.width,
+                offsetX: viewModel.splitLeadingOffsetX
+            )
+        }
+        let dismissLeftEdge = dismissState.offsetX - dismissState.width * 0.5
+        let dismissRightEdge = dismissState.offsetX + dismissState.width * 0.5
+
+        XCTAssertLessThan(dismissState.width, initialState.width)
+        XCTAssertEqual(dismissRightEdge, initialRightEdge, accuracy: 0.001)
+        XCTAssertGreaterThan(dismissLeftEdge, initialLeftEdge)
+    }
+
+    @MainActor
+    func testDismissingSecondaryLiveActivityHidesPrimaryWithCollapseTransitionThenRestoresIt() async {
+        let viewModel = NotchViewModel(
+            settings: TestNotchSettings(),
+            hideDelay: 0.05,
+            queueDelay: 0,
+            screenMetricsProvider: { _ in
+                (width: 1440, topInset: 0, notchSize: nil)
+            }
+        )
+        TestLifetime.retain(viewModel)
+
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "secondaryMinimal",
+                    priority: 10,
+                    collapsedWidthOffset: 60,
+                    supportsMinimalPresentation: true
+                )
+            )
+        )
+        viewModel.send(
+            .showLiveActivity(
+                TestNotchContent(
+                    id: "primaryCompact",
+                    priority: 50,
+                    collapsedWidthOffset: 100,
+                    supportsMinimalPresentation: true
+                )
+            )
+        )
+
+        await assertEventually {
+            await MainActor.run {
+                viewModel.notchModel.liveActivityContent?.id == "primaryCompact" &&
+                viewModel.displayedSecondaryLiveActivityContent?.id == "secondaryMinimal"
+            }
+        }
+
+        viewModel.send(.dismissLiveActivity(id: "secondaryMinimal"))
+
+        await assertEventually {
+            await MainActor.run {
+                viewModel.notchModel.liveActivityContent == nil &&
+                viewModel.displayedSecondaryLiveActivityContent == nil &&
+                viewModel.collapseScale > 1.0
+            }
+        }
+
+        await assertEventually {
+            await MainActor.run {
+                viewModel.notchModel.liveActivityContent?.id == "primaryCompact" &&
+                viewModel.displayedSecondaryLiveActivityContent == nil &&
+                viewModel.canRestoreDismissedContent
+            }
+        }
     }
 }

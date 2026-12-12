@@ -8,6 +8,7 @@ struct NotchMinimalBubbleView: View {
     let content: NotchContentProtocol
     let baseSize: CGFloat
     let strokeColor: Color
+    var onMotionChanged: ((CGFloat, CGFloat, CGFloat) -> Void)? = nil
 
     @State private var isPressed = false
     @State private var pressScale: CGFloat = 1.0
@@ -117,7 +118,17 @@ struct NotchMinimalBubbleView: View {
                 clearExpandLock()
             }
         }
+        .onChange(of: horizontalMotion.extraWidth) { _, newExtra in
+            onMotionChanged?(newExtra, horizontalMotion.shiftX, pressScale)
+        }
+        .onChange(of: horizontalMotion.shiftX) { _, newShift in
+            onMotionChanged?(horizontalMotion.extraWidth, newShift, pressScale)
+        }
+        .onChange(of: pressScale) { _, newScale in
+            onMotionChanged?(horizontalMotion.extraWidth, horizontalMotion.shiftX, newScale)
+        }
         .onDisappear {
+            onMotionChanged?(0, 0, 1)
             clearExpandLock()
             resetSwipeStretch()
             resetInteractionState(cancelScaleAnimation: true)
@@ -160,6 +171,7 @@ struct NotchMinimalBubbleView: View {
                 canTriggerDismiss: !isExpanding && !isDuplicateOfMainNotch && notchViewModel.canDismissWithMouseDrag,
                 canTriggerRestore: false,
                 isScrubbingContent: false,
+                isRightAnchored: true,
                 onSwipeUp: {},
                 onSwipeDown: {},
                 onSwipeHorizontalDismiss: dismissSecondaryActivity,
@@ -179,6 +191,7 @@ struct NotchMinimalBubbleView: View {
                 canTriggerRestore: false,
                 isHoveringScrollableContent: false,
                 isScrubbingContent: false,
+                isRightAnchored: true,
                 onSwipeUp: {},
                 onSwipeDown: {},
                 onSwipeHorizontalDismiss: dismissSecondaryActivity,

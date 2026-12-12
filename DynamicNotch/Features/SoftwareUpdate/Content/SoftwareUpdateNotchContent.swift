@@ -13,6 +13,7 @@ struct SoftwareUpdateNotchContent: NotchContentProtocol, DynamicIslandCustomizab
     
     var priority: Int { NotchContentRegistry.SoftwareUpdate.update.priority }
     var isExpandable: Bool { true }
+    var supportsMinimalPresentation: Bool { true }
 
     init(settingsViewModel: SettingsViewModel? = nil) {
         self.settingsViewModel = settingsViewModel

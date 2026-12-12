@@ -15,6 +15,7 @@ struct DownloadNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     
     var priority: Int { NotchContentRegistry.Media.download.priority }
     var isExpandable: Bool { true }
+    var supportsMinimalPresentation: Bool { true }
     
     var windowLink: (@MainActor () -> Void)? {
         return {

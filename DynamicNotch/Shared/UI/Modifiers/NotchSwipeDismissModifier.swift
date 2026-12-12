@@ -52,6 +52,7 @@ struct NotchSwipeDismissMonitorRepresentable: NSViewRepresentable {
     let canTriggerRestore: Bool
     let isHoveringScrollableContent: Bool
     let isScrubbingContent: Bool
+    var isRightAnchored: Bool = false
     let onSwipeUp: () -> Void
     let onSwipeDown: () -> Void
     let onSwipeHorizontalDismiss: () -> Void
@@ -69,6 +70,7 @@ struct NotchSwipeDismissMonitorRepresentable: NSViewRepresentable {
             canTriggerRestore: canTriggerRestore,
             isHoveringScrollableContent: isHoveringScrollableContent,
             isScrubbingContent: isScrubbingContent,
+            isRightAnchored: isRightAnchored,
             onSwipeUp: onSwipeUp,
             onSwipeDown: onSwipeDown,
             onSwipeHorizontalDismiss: onSwipeHorizontalDismiss,
@@ -88,6 +90,7 @@ struct NotchSwipeDismissMonitorRepresentable: NSViewRepresentable {
             canTriggerRestore: canTriggerRestore,
             isHoveringScrollableContent: isHoveringScrollableContent,
             isScrubbingContent: isScrubbingContent,
+            isRightAnchored: isRightAnchored,
             onSwipeUp: onSwipeUp,
             onSwipeDown: onSwipeDown,
             onSwipeHorizontalDismiss: onSwipeHorizontalDismiss,
@@ -120,6 +123,7 @@ final class NotchSwipeDismissMonitorView: NSView {
     private var canTriggerRestore = false
     private var isHoveringScrollableContent = false
     private var isScrubbingContent = false
+    private var isRightAnchored = false
     private var onSwipeUp: (() -> Void)?
     private var onSwipeDown: (() -> Void)?
     private var onSwipeHorizontalDismiss: (() -> Void)?
@@ -128,6 +132,7 @@ final class NotchSwipeDismissMonitorView: NSView {
     private var onSwipeStretchReset: (() -> Void)?
 
     private var isTrackingSwipe = false
+    private var didBeginOutsideNotch = false
     private var isGestureActionLocked = false
     private var isSwipeOnRightSide = true
     private var accumulatedUpwardSwipe: CGFloat = 0
@@ -162,6 +167,7 @@ final class NotchSwipeDismissMonitorView: NSView {
         canTriggerRestore: Bool,
         isHoveringScrollableContent: Bool,
         isScrubbingContent: Bool,
+        isRightAnchored: Bool = false,
         onSwipeUp: @escaping () -> Void,
         onSwipeDown: @escaping () -> Void,
         onSwipeHorizontalDismiss: @escaping () -> Void,
@@ -176,6 +182,7 @@ final class NotchSwipeDismissMonitorView: NSView {
         self.canTriggerRestore = canTriggerRestore
         self.isHoveringScrollableContent = isHoveringScrollableContent
         self.isScrubbingContent = isScrubbingContent
+        self.isRightAnchored = isRightAnchored
         self.onSwipeUp = onSwipeUp
         self.onSwipeDown = onSwipeDown
         self.onSwipeHorizontalDismiss = onSwipeHorizontalDismiss
@@ -241,20 +248,22 @@ private extension NotchSwipeDismissMonitorView {
         if event.phase.contains(.mayBegin) || event.phase.contains(.began) {
             resetSwipeTracking()
             isGestureActionLocked = false
+            didBeginOutsideNotch = !isInsideNotch
             isTrackingSwipe = isInsideNotch
             if let notchRect {
-                isSwipeOnRightSide = screenLocation.x >= notchRect.midX
+                isSwipeOnRightSide = isRightAnchored ? true : (screenLocation.x >= notchRect.midX)
             }
         } else if event.phase.contains(.ended) || event.phase.contains(.cancelled) {
             resetSwipeTracking()
+            didBeginOutsideNotch = false
             isGestureActionLocked = false
             return
         } else if isGestureActionLocked {
             return
-        } else if !isTrackingSwipe && isInsideNotch {
+        } else if !isTrackingSwipe && !didBeginOutsideNotch && isInsideNotch {
             isTrackingSwipe = true
             if let notchRect {
-                isSwipeOnRightSide = screenLocation.x >= notchRect.midX
+                isSwipeOnRightSide = isRightAnchored ? true : (screenLocation.x >= notchRect.midX)
             }
         }
 
@@ -468,6 +477,7 @@ private extension NotchSwipeDismissMonitorView {
 
     func resetSwipeTracking() {
         isTrackingSwipe = false
+        didBeginOutsideNotch = false
         isSwipeOnRightSide = true
         accumulatedUpwardSwipe = 0
         accumulatedDownwardSwipe = 0

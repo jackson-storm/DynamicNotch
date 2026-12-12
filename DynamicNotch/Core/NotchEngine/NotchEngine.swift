@@ -602,8 +602,42 @@ final class NotchEngine: ObservableObject {
             }
 
         case .dismissLiveActivity(let id):
-            guard notchModel.liveActivityContent?.id == id else { return }
-            await showLiveContentTransition(highestPriorityVisibleActivity)
+            if notchModel.liveActivityContent?.id == id {
+                await showLiveContentTransition(highestPriorityVisibleActivity)
+                return
+            }
+
+            if let secondary = activeLiveActivities.first(where: { $0.id == id }) {
+                if secondary.isRestorable {
+                    lastDismissedContent = .live(secondary)
+                }
+                recordDismissedLiveActivity(id: id)
+
+                if notchModel.liveActivityContent != nil {
+                    performTransition(
+                        hide: { [weak self] in
+                            guard let self else { return }
+                            withAnimation(self.animations.collapseLiveActivity) {
+                                self.notchModel.isLiveActivityExpanded = false
+                                self.notchModel.liveActivityContent = nil
+                                self.notchModel.secondaryLiveActivityContent = nil
+                            }
+                        },
+                        show: { [weak self] in
+                            guard let self else { return }
+                            withAnimation(self.animations.showContent) {
+                                self.notchModel.liveActivityContent = self.highestPriorityVisibleActivity
+                                self.syncSecondaryLiveActivity()
+                            }
+                        }
+                    )
+                    await transitionTask?.value
+                } else {
+                    withAnimation(animations.hideContent) {
+                        syncSecondaryLiveActivity()
+                    }
+                }
+            }
 
         case .showTemporaryNotification(let content, let duration):
             if notchModel.temporaryNotificationContent?.id == content.id {

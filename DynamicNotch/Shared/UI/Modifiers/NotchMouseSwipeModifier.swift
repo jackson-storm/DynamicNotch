@@ -49,6 +49,7 @@ struct NotchMouseSwipeMonitorRepresentable: NSViewRepresentable {
     let canTriggerDismiss: Bool
     let canTriggerRestore: Bool
     let isScrubbingContent: Bool
+    var isRightAnchored: Bool = false
     let onSwipeUp: () -> Void
     let onSwipeDown: () -> Void
     let onSwipeHorizontalDismiss: () -> Void
@@ -65,6 +66,7 @@ struct NotchMouseSwipeMonitorRepresentable: NSViewRepresentable {
             canTriggerDismiss: canTriggerDismiss,
             canTriggerRestore: canTriggerRestore,
             isScrubbingContent: isScrubbingContent,
+            isRightAnchored: isRightAnchored,
             onSwipeUp: onSwipeUp,
             onSwipeDown: onSwipeDown,
             onSwipeHorizontalDismiss: onSwipeHorizontalDismiss,
@@ -83,6 +85,7 @@ struct NotchMouseSwipeMonitorRepresentable: NSViewRepresentable {
             canTriggerDismiss: canTriggerDismiss,
             canTriggerRestore: canTriggerRestore,
             isScrubbingContent: isScrubbingContent,
+            isRightAnchored: isRightAnchored,
             onSwipeUp: onSwipeUp,
             onSwipeDown: onSwipeDown,
             onSwipeHorizontalDismiss: onSwipeHorizontalDismiss,
@@ -115,6 +118,7 @@ final class NotchMouseSwipeMonitorView: NSView {
     private var canTriggerDismiss = false
     private var canTriggerRestore = false
     private var isScrubbingContent = false
+    private var isRightAnchored = false
     private var onSwipeUp: (() -> Void)?
     private var onSwipeDown: (() -> Void)?
     private var onSwipeHorizontalDismiss: (() -> Void)?
@@ -151,6 +155,7 @@ final class NotchMouseSwipeMonitorView: NSView {
         canTriggerDismiss: Bool,
         canTriggerRestore: Bool,
         isScrubbingContent: Bool,
+        isRightAnchored: Bool = false,
         onSwipeUp: @escaping () -> Void,
         onSwipeDown: @escaping () -> Void,
         onSwipeHorizontalDismiss: @escaping () -> Void,
@@ -164,6 +169,7 @@ final class NotchMouseSwipeMonitorView: NSView {
         self.canTriggerDismiss = canTriggerDismiss
         self.canTriggerRestore = canTriggerRestore
         self.isScrubbingContent = isScrubbingContent
+        self.isRightAnchored = isRightAnchored
         self.onSwipeUp = onSwipeUp
         self.onSwipeDown = onSwipeDown
         self.onSwipeHorizontalDismiss = onSwipeHorizontalDismiss
@@ -238,7 +244,7 @@ private extension NotchMouseSwipeMonitorView {
         if isInsideNotch, let notchRect {
             isTrackingDrag = true
             initialScreenLocation = screenLocation
-            isDragOnRightSide = screenLocation.x >= notchRect.midX
+            isDragOnRightSide = isRightAnchored ? true : (screenLocation.x >= notchRect.midX)
         } else {
             resetTracking()
         }

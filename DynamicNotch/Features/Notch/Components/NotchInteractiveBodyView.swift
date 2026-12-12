@@ -4,6 +4,10 @@ internal import AppKit
 struct NotchInteractiveBodyView: View {
     @ObservedObject var notchViewModel: NotchViewModel
     @ObservedObject var settingsViewModel: SettingsViewModel
+
+    @State private var minimalBubbleExtraWidth: CGFloat = 0
+    @State private var minimalBubbleShiftX: CGFloat = 0
+    @State private var minimalBubblePressScale: CGFloat = 1.0
     
     var body: some View {
         NotchSurfaceContainerView(
@@ -37,11 +41,22 @@ struct NotchInteractiveBodyView: View {
                         settingsViewModel: settingsViewModel,
                         content: secondaryContent,
                         baseSize: circleSize,
-                        strokeColor: minimalStrokeColor(for: secondaryContent)
+                        strokeColor: minimalStrokeColor(for: secondaryContent),
+                        onMotionChanged: { extraWidth, shiftX, scale in
+                            minimalBubbleExtraWidth = extraWidth
+                            minimalBubbleShiftX = shiftX
+                            minimalBubblePressScale = scale
+                        }
                     )
                     .offset(x: circleSize + 8)
                     .transition(.scale.combined(with: .opacity).animation(notchViewModel.animations.showLiveActivtyMinimal))
                 }
+            }
+        }
+        .background(alignment: .topLeading) {
+            if notchViewModel.presentedNotchSize.height <= notchViewModel.notchModel.baseHeight,
+               notchViewModel.displayedSecondaryLiveActivityContent != nil {
+                metaballBridgeView(circleSize: notchViewModel.notchModel.baseHeight)
             }
         }
         .offset(
@@ -56,6 +71,62 @@ struct NotchInteractiveBodyView: View {
         .animation(notchViewModel.animations.strokeVisibility, value: settingsViewModel.isShowNotchStrokeEnabled)
     }
     
+    @ViewBuilder
+    private func metaballBridgeView(circleSize: CGFloat) -> some View {
+        let bleed: CGFloat = 24
+        let mainWidth = notchViewModel.presentedNotchSize.width
+        let mainHeight = notchViewModel.presentedNotchSize.height
+        let mainRect = CGRect(
+            x: bleed,
+            y: bleed,
+            width: mainWidth,
+            height: mainHeight
+        )
+
+        let bubbleW = circleSize + minimalBubbleExtraWidth
+        let bubbleH = circleSize
+        let bubbleCenterX = bleed + mainWidth + circleSize + 8 + minimalBubbleShiftX - (bubbleW * 0.5)
+        let bubbleCenterY = bleed + mainHeight * 0.5
+        let bubbleRect = CGRect(
+            x: bubbleCenterX - bubbleW * 0.5,
+            y: bubbleCenterY - bubbleH * 0.5,
+            width: bubbleW,
+            height: bubbleH
+        )
+        let bubbleCorner = min(bubbleW, bubbleH) * 0.5
+
+        let gap = bubbleRect.minX - mainRect.maxX
+        let mergeRange: CGFloat = 8.0
+        let proximity = max(0, min(1, (mergeRange - gap) / mergeRange))
+
+        if proximity > 0 {
+            let blurRadius = 10.0 * pow(proximity, 0.45)
+            let mainPath: Path = notchViewModel.isDynamicIsland
+                ? DynamicIslandShape(cornerRadius: notchViewModel.dynamicIslandCornerRadius)
+                    .path(in: mainRect)
+                : NotchShape(
+                    topCornerRadius: notchViewModel.interactiveCornerRadius.top,
+                    bottomCornerRadius: notchViewModel.interactiveCornerRadius.bottom
+                )
+                    .path(in: mainRect)
+
+            Canvas { context, _ in
+                context.addFilter(.alphaThreshold(min: 0.5, color: .black))
+                context.addFilter(.blur(radius: blurRadius))
+                context.drawLayer { layer in
+                    layer.fill(mainPath, with: .color(.black))
+                    layer.fill(
+                        DynamicIslandShape(cornerRadius: bubbleCorner).path(in: bubbleRect),
+                        with: .color(.black)
+                    )
+                }
+            }
+            .frame(width: mainWidth + circleSize + 8 + bleed * 2, height: max(mainHeight, circleSize) + bleed * 2)
+            .offset(x: -bleed, y: -bleed)
+            .allowsHitTesting(false)
+        }
+    }
+
     private func minimalStrokeColor(for content: NotchContentProtocol) -> Color {
         guard settingsViewModel.application.isShowNotchStrokeEnabled else {
             return .clear

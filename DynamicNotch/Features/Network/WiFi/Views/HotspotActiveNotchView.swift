@@ -10,9 +10,9 @@ import SwiftUI
 struct HotspotActiveNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) var isNotchlessScreen
     @Environment(\.locale) var locale
+    @ObservedObject var wifiViewModel: WifiViewModel
     
     let style: HotspotAppearanceStyle
-    @ObservedObject var wifiViewModel: WifiViewModel
     var batteryLevel: Int? = nil
     
     init(style: HotspotAppearanceStyle, wifiViewModel: WifiViewModel? = nil, batteryLevel: Int? = nil) {
@@ -40,7 +40,7 @@ struct HotspotActiveNotchView: NotchCompactView {
 
     var compactLeading: some View {
         Image(systemName: "personalhotspot")
-            .font(.system(size: 16, weight: .bold))
+            .font(.system(size: isNotchlessScreen ? 16 : 18, weight: .semibold))
             .foregroundStyle(.green)
     }
 
@@ -55,6 +55,12 @@ struct HotspotActiveNotchView: NotchCompactView {
             Text("\(displayBatteryLevel)%")
                 .foregroundStyle(tint(for: displayBatteryLevel).gradient)
         }
+    }
+
+    var minimal: some View {
+        Image(systemName: "personalhotspot")
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(.green)
     }
 
     var body: some View {

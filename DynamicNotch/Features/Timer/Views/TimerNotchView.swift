@@ -40,4 +40,8 @@ private struct TimerMinimalNotchViewInternal<VM: ObservableObject>: NotchCompact
     var compactTrailing: some View {
         TimerCountdownText(source: source)
     }
+
+    var minimal: some View {
+        TimerCompactIndicatorView(source: source, size: 16, lineWidth: 2.2)
+    }
 }

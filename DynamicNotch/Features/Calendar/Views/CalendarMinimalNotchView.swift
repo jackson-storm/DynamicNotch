@@ -22,4 +22,10 @@ struct CalendarMinimalNotchView: NotchCompactView {
                 .monospacedDigit()
         }
     }
+
+    var minimal: some View {
+        Image(systemName: "calendar")
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(.white)
+    }
 }

@@ -25,4 +25,10 @@ struct TrayActiveNotchView: NotchCompactView {
             .font(.system(size: 16, design: .rounded))
             .foregroundStyle(.white)
     }
+
+    var minimal: some View {
+        Image(systemName: "tray.full.fill")
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(.white)
+    }
 }

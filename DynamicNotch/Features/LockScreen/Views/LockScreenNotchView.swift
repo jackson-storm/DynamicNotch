@@ -84,6 +84,18 @@ struct LockScreenNotchView: NotchCompactView {
         }
     }
 
+    @ViewBuilder
+    var minimal: some View {
+        if isCompactFaceIDActive {
+            ScanAnimationView(media: scanMedia, tintColor: headlineColor)
+                .frame(width: 22, height: 22)
+        } else {
+            Image(systemName: isUnlocked ? "lock.open.fill" : "lock.fill")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(.white)
+        }
+    }
+
     var body: some View {
         compactBody
             .animation(.snappy(duration: 0.25), value: [isUnlocked, isCompactFaceIDActive])

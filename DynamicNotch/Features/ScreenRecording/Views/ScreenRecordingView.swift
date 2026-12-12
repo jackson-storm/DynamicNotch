@@ -33,6 +33,13 @@ struct ScreenRecordingView: NotchCompactView {
         }
     }
 
+    var minimal: some View {
+        Circle()
+            .fill(Color.red)
+            .frame(width: 14, height: 14)
+            .opacity(isBlinking ? 0.5 : 1)
+    }
+
     var body: some View {
         compactBody
             .onAppear {

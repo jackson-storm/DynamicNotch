@@ -14,11 +14,13 @@ struct FocusOnNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     let focusModeType: FocusModeType
 
     var priority: Int { NotchContentRegistry.Focus.active.priority }
+    
     var isExpandable: Bool { true }
-    var supportsMinimalPresentation: Bool { true }
+    
     var appearanceStyle: FocusAppearanceStyle {
         settingsViewModel.connectivity.focusAppearanceStyle
     }
+    
     var strokeColor: Color {
         focusModeType.tint.opacity(0.3)
     }

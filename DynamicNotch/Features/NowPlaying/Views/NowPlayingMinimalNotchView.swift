@@ -48,4 +48,14 @@ struct NowPlayingMinimalNotchView: NotchCompactView {
         )
         .frame(width: 18, height: 18)
     }
+
+    var minimal: some View {
+        ArtworkView(
+            nowPlayingViewModel: nowPlayingViewModel,
+            width: 18,
+            height: 18,
+            cornerRadius: 5,
+            usesFlipAnimation: true
+        )
+    }
 }

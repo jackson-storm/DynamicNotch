@@ -16,70 +16,43 @@ struct DownloadNotchView: NotchCompactView {
     var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 12 }
     var compactTrailingPadding: CGFloat? { isNotchlessScreen ? trailingPadding : 14 }
     
-    var compactLeading: some View {
-        image
-    }
-
-    var compactTrailing: some View {
-        indicator
-    }
-
-    var minimal: some View {
-        DownloadProgressIndicatorView(
-            progress: download?.progress ?? 0.08,
-            indicatorStyle: .circle,
-            barWidth: 34,
-            barHeight: 4,
-            circleSize: 18,
-            circleLineWidth: 2.8,
-            percentFontSize: 12
-        )
-    }
-    
     @ViewBuilder
-    private var image: some View {
-        if let url = download?.url {
-            DownloadFileThumbnailView(url: url, size: isNotchlessScreen ? 20 : 25)
-        } else {
-            Image(systemName: "document.fill")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(.white)
+    var compactLeading: some View {
+        if let download {
+            DownloadFileThumbnailView(url: download.url, size: isNotchlessScreen ? 20 : 25)
         }
     }
-    
-    private var indicator: some View {
-        if settings.downloadsProgressIndicatorStyle == .circle {
+
+    @ViewBuilder
+    var compactTrailing: some View {
+        if let download {
             DownloadProgressIndicatorView(
-                progress: download?.progress ?? 0.08,
+                progress: download.progress,
                 indicatorStyle: indicatorStyle,
+                barWidth: 34,
+                barHeight: 4,
+                circleSize: isNotchlessScreen && indicatorStyle == .percent ? 16 : 18,
+                circleLineWidth: 3,
+                percentFontSize: 14
+            )
+        }
+    }
+
+    @ViewBuilder
+    var minimal: some View {
+        if let download {
+            DownloadProgressIndicatorView(
+                progress: download.progress,
+                indicatorStyle: .circle,
                 barWidth: 34,
                 barHeight: 4,
                 circleSize: 18,
-                circleLineWidth: 3,
-                percentFontSize: 14
-            )
-        } else {
-            DownloadProgressIndicatorView(
-                progress: download?.progress ?? 0.08,
-                indicatorStyle: indicatorStyle,
-                barWidth: 34,
-                barHeight: 4,
-                circleSize: isNotchlessScreen ? 16 : 18,
-                circleLineWidth: 3,
-                percentFontSize: 14
+                circleLineWidth: 2.8,
+                percentFontSize: 12
             )
         }
     }
-    
-    private static let byteCountFormatter: ByteCountFormatter = {
-        let formatter = ByteCountFormatter()
-        formatter.countStyle = .file
-        formatter.allowedUnits = [.useKB, .useMB, .useGB]
-        formatter.includesUnit = true
-        formatter.isAdaptive = true
-        return formatter
-    }()
-    
+
     private var download: DownloadModel? {
         downloadViewModel.primaryDownload
     }

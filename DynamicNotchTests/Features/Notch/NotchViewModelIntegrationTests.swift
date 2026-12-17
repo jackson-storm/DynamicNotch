@@ -302,6 +302,7 @@ final class NotchViewModelIntegrationTests: XCTestCase {
         let animations = NotchAnimations(
             hideContent: .linear(duration: 0.01),
             showContent: .linear(duration: 0.01),
+            showLiveActivtyMinimal: .linear(duration: 0.01),
             expandLiveActivity: .linear(duration: 0.01),
             collapseLiveActivity: .linear(duration: 0.01),
             updateContent: .linear(duration: 0.01),

@@ -13,7 +13,7 @@ struct TimerCompactIndicatorView: View {
     let lineWidth: CGFloat
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 24, paused: source.isPaused)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 12, paused: source.isPaused)) { context in
             let progress = resolvedProgress(at: context.date)
             let angle = Self.handAngle(remainingFraction: progress)
 

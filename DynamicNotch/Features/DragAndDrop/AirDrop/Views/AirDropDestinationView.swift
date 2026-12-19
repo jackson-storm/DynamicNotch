@@ -21,12 +21,16 @@ struct DragAndDropDestinationView: NSViewRepresentable {
         view.mode = mode
         view.onTargetedChange = { isTargeted in
             DispatchQueue.main.async {
-                self.isTargeted = isTargeted
+                if self.isTargeted != isTargeted {
+                    self.isTargeted = isTargeted
+                }
             }
         }
         view.onTargetedDropTargetChange = { target in
             DispatchQueue.main.async {
-                self.targetedDropTarget = target
+                if self.targetedDropTarget != target {
+                    self.targetedDropTarget = target
+                }
             }
         }
         view.onDropPasteboard = onDropPasteboard
@@ -37,16 +41,19 @@ struct DragAndDropDestinationView: NSViewRepresentable {
         nsView.mode = mode
         nsView.onTargetedChange = { isTargeted in
             DispatchQueue.main.async {
-                self.isTargeted = isTargeted
+                if self.isTargeted != isTargeted {
+                    self.isTargeted = isTargeted
+                }
             }
         }
         nsView.onTargetedDropTargetChange = { target in
             DispatchQueue.main.async {
-                self.targetedDropTarget = target
+                if self.targetedDropTarget != target {
+                    self.targetedDropTarget = target
+                }
             }
         }
         nsView.onDropPasteboard = onDropPasteboard
-        nsView.registerTypes()
     }
 }
 
@@ -58,6 +65,14 @@ final class DragAndDropView: NSView {
 
     private var workspaceObserver: NSObjectProtocol?
     private var screenUnlockObserver: NSObjectProtocol?
+    private var isDragSessionActive = false
+    private weak var registeredWindow: NSWindow?
+
+    private static let supportedDragTypes: [NSPasteboard.PasteboardType] = [
+        .fileURL,
+        .URL,
+        NSPasteboard.PasteboardType(UTType.data.identifier)
+    ]
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -73,15 +88,27 @@ final class DragAndDropView: NSView {
         removeNotificationObservers()
     }
 
-    func registerTypes() {
-        let dragTypes: [NSPasteboard.PasteboardType] = [
-            .fileURL,
-            .URL,
-            NSPasteboard.PasteboardType(UTType.data.identifier)
-        ]
-        unregisterDraggedTypes()
-        registerForDraggedTypes(dragTypes)
-        window?.registerForDraggedTypes(dragTypes)
+    func registerTypes(force: Bool = false) {
+        guard !isDragSessionActive else { return }
+
+        if force {
+            unregisterDraggedTypes()
+            registerForDraggedTypes(Self.supportedDragTypes)
+            window?.registerForDraggedTypes(Self.supportedDragTypes)
+            registeredWindow = window
+            return
+        }
+
+        let currentTypes = Set(registeredDraggedTypes)
+        let desiredTypes = Set(Self.supportedDragTypes)
+        if currentTypes != desiredTypes {
+            registerForDraggedTypes(Self.supportedDragTypes)
+        }
+
+        if let window, registeredWindow !== window {
+            window.registerForDraggedTypes(Self.supportedDragTypes)
+            registeredWindow = window
+        }
     }
 
     override func viewDidMoveToWindow() {
@@ -97,12 +124,12 @@ final class DragAndDropView: NSView {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.registerTypes()
+            self?.registerTypes(force: true)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                self?.registerTypes()
+                self?.registerTypes(force: true)
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                self?.registerTypes()
+                self?.registerTypes(force: true)
             }
         }
 
@@ -111,12 +138,12 @@ final class DragAndDropView: NSView {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.registerTypes()
+            self?.registerTypes(force: true)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                self?.registerTypes()
+                self?.registerTypes(force: true)
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                self?.registerTypes()
+                self?.registerTypes(force: true)
             }
         }
     }
@@ -161,11 +188,13 @@ final class DragAndDropView: NSView {
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
         guard sender.draggingPasteboard.isFileTrayLocalDrag == false,
               sender.draggingPasteboard.containsAirDropFiles else {
+            isDragSessionActive = false
             onTargetedChange(false)
             onTargetedDropTargetChange(nil)
             return []
         }
 
+        isDragSessionActive = true
         onTargetedChange(true)
         let target = dropTarget(for: sender)
         onTargetedDropTargetChange(target)
@@ -175,11 +204,13 @@ final class DragAndDropView: NSView {
     override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
         guard sender.draggingPasteboard.isFileTrayLocalDrag == false,
               sender.draggingPasteboard.containsAirDropFiles else {
+            isDragSessionActive = false
             onTargetedChange(false)
             onTargetedDropTargetChange(nil)
             return []
         }
 
+        isDragSessionActive = true
         onTargetedChange(true)
         let target = dropTarget(for: sender)
         onTargetedDropTargetChange(target)
@@ -187,6 +218,7 @@ final class DragAndDropView: NSView {
     }
 
     override func draggingExited(_ sender: NSDraggingInfo?) {
+        isDragSessionActive = false
         onTargetedChange(false)
         onTargetedDropTargetChange(nil)
     }
@@ -201,17 +233,20 @@ final class DragAndDropView: NSView {
         guard sender.draggingPasteboard.isFileTrayLocalDrag == false,
               sender.draggingPasteboard.containsAirDropFiles,
               let target = dropTarget(for: sender) else {
+            isDragSessionActive = false
             onTargetedDropTargetChange(nil)
             return false
         }
 
         let result = onDropPasteboard(target, sender.draggingPasteboard)
+        isDragSessionActive = false
         onTargetedChange(false)
         onTargetedDropTargetChange(nil)
         return result
     }
 
     override func concludeDragOperation(_ sender: NSDraggingInfo?) {
+        isDragSessionActive = false
         onTargetedChange(false)
         onTargetedDropTargetChange(nil)
     }

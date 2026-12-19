@@ -620,7 +620,7 @@ private nonisolated final class DirectoryWatcher {
             watcher.onChange()
         }
 
-        let flags = UInt32(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer)
+        let flags = UInt32(kFSEventStreamCreateFlagFileEvents)
 
         guard let stream = FSEventStreamCreate(
             kCFAllocatorDefault,
@@ -628,7 +628,7 @@ private nonisolated final class DirectoryWatcher {
             &context,
             paths,
             FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
-            0.3,
+            1.0,
             flags
         ) else {
             return nil

@@ -355,6 +355,9 @@ extension BluetoothService {
             return
         }
 
+        // Skip expensive subprocess fallbacks when every connected device already has a battery reading.
+        let needsSubprocessFallback = connectedDevices.isEmpty || connectedDevices.contains(where: { $0.batteryLevel == nil })
+
         var combinedAddressPercentages: [String: Int] = [:]
         var combinedNamePercentages: [String: Int] = [:]
 
@@ -366,12 +369,14 @@ extension BluetoothService {
         mergeBatteryLevels(into: &combinedAddressPercentages, from: defaults.addresses)
         mergeBatteryLevels(into: &combinedNamePercentages, from: defaults.names)
 
-        let profiler = collectSystemProfilerBatteryLevels()
-        mergeBatteryLevels(into: &combinedAddressPercentages, from: profiler.addresses)
-        mergeBatteryLevels(into: &combinedNamePercentages, from: profiler.names)
+        if needsSubprocessFallback {
+            let profiler = collectSystemProfilerBatteryLevels()
+            mergeBatteryLevels(into: &combinedAddressPercentages, from: profiler.addresses)
+            mergeBatteryLevels(into: &combinedNamePercentages, from: profiler.names)
 
-        let pmsetEntries = collectPmsetAccessoryBatteryEntries()
-        mergePmsetEntries(pmsetEntries, into: &combinedNamePercentages, logNewEntries: true)
+            let pmsetEntries = collectPmsetAccessoryBatteryEntries()
+            mergePmsetEntries(pmsetEntries, into: &combinedNamePercentages, logNewEntries: true)
+        }
 
         var statuses: [String: String] = [:]
         for (key, value) in combinedAddressPercentages {

@@ -83,11 +83,13 @@ final class SystemSettingsVpnMonitor: ObservableObject {
 
     private func startPolling() {
         guard pollTimer == nil else { return }
-        pollTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+        let timer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.checkState()
             }
         }
+        timer.tolerance = 0.5
+        pollTimer = timer
     }
 
     private func stopPolling() {
@@ -102,7 +104,8 @@ final class SystemSettingsVpnMonitor: ObservableObject {
             return
         }
 
-        if app.isHidden {
+        if app.isHidden || !app.isActive {
+            stopPolling()
             updateState(false)
             return
         }

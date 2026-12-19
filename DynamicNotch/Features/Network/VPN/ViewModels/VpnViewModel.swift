@@ -137,12 +137,14 @@ final class VpnViewModel: ObservableObject {
     func startMonitoring() {
         refresh()
         guard refreshTimer == nil else { return }
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { [weak self] _ in
+        let timer = Timer.scheduledTimer(withTimeInterval: 15.0, repeats: true) { [weak self] _ in
             guard let self = self else { return }
             Task { @MainActor in
                 self.refresh()
             }
         }
+        timer.tolerance = 3.0
+        refreshTimer = timer
     }
     
     func stopMonitoring() {

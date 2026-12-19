@@ -14,6 +14,8 @@ final class WifiMonitor: NSObject, WifiMonitoring, CWEventDelegate {
     private let monitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "WifiMonitorQueue")
     private let hotspotBatteryMonitor = HotspotBatteryMonitor.shared
+    private lazy var dynamicStore = SCDynamicStoreCreate(nil, "DynamicNotch.WifiMonitor" as CFString, nil, nil)
+    private var pendingWiFiUpdateWorkItems: [DispatchWorkItem] = []
     
     var onStatusChange: ((_ wifi: Bool, _ hotspot: Bool, _ vpn: Bool) -> Void)?
     var onHotspotBatteryChange: ((Int) -> Void)?
@@ -28,7 +30,9 @@ final class WifiMonitor: NSObject, WifiMonitoring, CWEventDelegate {
     override init() {
         super.init()
         hotspotBatteryMonitor.onBatteryLevelChange = { [weak self] level in
+            #if DEBUG
             print("[WifiMonitor] Received onBatteryLevelChange: \(level)%")
+            #endif
             self?.onHotspotBatteryChange?(level)
         }
     }
@@ -38,7 +42,9 @@ final class WifiMonitor: NSObject, WifiMonitoring, CWEventDelegate {
     }
 
     func startMonitoring() {
+        #if DEBUG
         print("[WifiMonitor] startMonitoring called")
+        #endif
         CWWiFiClient.shared().delegate = self
         try? CWWiFiClient.shared().startMonitoringEvent(with: .ssidDidChange)
         try? CWWiFiClient.shared().startMonitoringEvent(with: .linkDidChange)
@@ -57,7 +63,9 @@ final class WifiMonitor: NSObject, WifiMonitoring, CWEventDelegate {
         
         let isTether = isConnectedToTetherDevice()
         let isHotspot = isWifi && (isTether || (path.isExpensive && !path.isConstrained))
+        #if DEBUG
         print("[WifiMonitor] updateStatus: isWifi=\(isWifi), isExpensive=\(path.isExpensive), isConstrained=\(path.isConstrained), isTether=\(isTether), isHotspot=\(isHotspot), battery=\(String(describing: hotspotBatteryMonitor.currentBatteryLevel))")
+        #endif
         
         if isHotspot {
             hotspotBatteryMonitor.startBrowsing()
@@ -85,6 +93,7 @@ final class WifiMonitor: NSObject, WifiMonitoring, CWEventDelegate {
     }
 
     func stopMonitoring() {
+        cancelPendingWiFiUpdates()
         try? CWWiFiClient.shared().stopMonitoringEvent(with: .ssidDidChange)
         try? CWWiFiClient.shared().stopMonitoringEvent(with: .linkDidChange)
         try? CWWiFiClient.shared().stopMonitoringEvent(with: .bssidDidChange)
@@ -102,37 +111,53 @@ final class WifiMonitor: NSObject, WifiMonitoring, CWEventDelegate {
     // MARK: - CWEventDelegate
 
     func ssidDidChangeForWiFiInterface(withName interfaceName: String) {
+        #if DEBUG
         print("[WifiMonitor] CoreWLAN ssidDidChange for interface: \(interfaceName)")
+        #endif
         handleWiFiInterfaceChange()
     }
 
     func linkDidChangeForWiFiInterface(withName interfaceName: String) {
+        #if DEBUG
         print("[WifiMonitor] CoreWLAN linkDidChange for interface: \(interfaceName)")
+        #endif
         handleWiFiInterfaceChange()
     }
 
     func bssidDidChangeForWiFiInterface(withName interfaceName: String) {
+        #if DEBUG
         print("[WifiMonitor] CoreWLAN bssidDidChange for interface: \(interfaceName)")
+        #endif
         handleWiFiInterfaceChange()
     }
 
     func powerStateDidChangeForWiFiInterface(withName interfaceName: String) {
+        #if DEBUG
         print("[WifiMonitor] CoreWLAN powerStateDidChange for interface: \(interfaceName)")
+        #endif
         handleWiFiInterfaceChange()
+    }
+
+    private func cancelPendingWiFiUpdates() {
+        for item in pendingWiFiUpdateWorkItems {
+            item.cancel()
+        }
+        pendingWiFiUpdateWorkItems.removeAll()
     }
 
     private func handleWiFiInterfaceChange() {
         queue.async { [weak self] in
-            guard let self = self else { return }
-            self.updateStatus(path: self.monitor.currentPath)
-        }
-        queue.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            guard let self = self else { return }
-            self.updateStatus(path: self.monitor.currentPath)
-        }
-        queue.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            guard let self = self else { return }
-            self.updateStatus(path: self.monitor.currentPath)
+            guard let self else { return }
+            self.cancelPendingWiFiUpdates()
+
+            for delay in [0.15, 1.0] {
+                let workItem = DispatchWorkItem { [weak self] in
+                    guard let self else { return }
+                    self.updateStatus(path: self.monitor.currentPath)
+                }
+                self.pendingWiFiUpdateWorkItems.append(workItem)
+                self.queue.asyncAfter(deadline: .now() + delay, execute: workItem)
+            }
         }
     }
 
@@ -175,7 +200,7 @@ final class WifiMonitor: NSObject, WifiMonitoring, CWEventDelegate {
 
     private func resolveVPNName(isConnected: Bool) -> String? {
         guard isConnected else { return nil }
-        guard let store = SCDynamicStoreCreate(nil, "DynamicNotch.WifiMonitor" as CFString, nil, nil),
+        guard let store = dynamicStore,
               let preferences = SCPreferencesCreate(nil, "DynamicNotch.WifiMonitor" as CFString, nil),
               let services = SCNetworkServiceCopyAll(preferences) as? [SCNetworkService] else {
             return nil
@@ -236,4 +261,3 @@ final class WifiMonitor: NSObject, WifiMonitoring, CWEventDelegate {
         return name?.isEmpty == false ? name : nil
     }
 }
-

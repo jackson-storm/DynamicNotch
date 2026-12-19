@@ -1,4 +1,5 @@
 internal import AppKit
+import Darwin
 import Foundation
 import Combine
 import AVFoundation
@@ -11,6 +12,13 @@ final class ScreenshotMonitorService {
     
     private var originalScreenshotLocation: String?
     private var fileWatcherTimer: Timer?
+    private var directoryWatchers: [DispatchSourceFileSystemObject] = []
+    private var watchedFileDescriptors: [CInt] = []
+    private var cachedStagingDirectoryURL: URL?
+    private var cachedRecordingTargetDirectoryURL: URL?
+    private let scanQueue = DispatchQueue(label: "com.dynamicnotch.screenshot.monitor", qos: .utility)
+    private var isScanScheduled = false
+    private var isScanningInBackground = false
     private var knownFilePaths = Set<String>()
     private(set) var decodingPaths = Set<String>()
     private var failedDecodePaths = Set<String>()
@@ -35,6 +43,8 @@ final class ScreenshotMonitorService {
         
         let stagingDir = rawStagingDirectoryURL()
         try? fileManager.createDirectory(at: stagingDir, withIntermediateDirectories: true)
+        self.cachedStagingDirectoryURL = stagingDir
+        self.cachedRecordingTargetDirectoryURL = computeScreenRecordingTargetDirectoryURL()
         
         Self.setSystemScreenshotLocation(stagingDir.path)
         
@@ -43,11 +53,14 @@ final class ScreenshotMonitorService {
         }
         
         primeBaseline()
+        startDirectoryWatchers()
         
-        fileWatcherTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-            self?.scanForNewScreenshots()
-            self?.scanTargetDirectoryForRecordings()
+        // Low-frequency fallback timer (2.0s with tolerance) only to retry files still being written.
+        let timer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
+            self?.scheduleScan()
         }
+        timer.tolerance = 0.5
+        fileWatcherTimer = timer
     }
     
     func stopMonitoring() {
@@ -55,8 +68,65 @@ final class ScreenshotMonitorService {
         isMonitoring = false
         fileWatcherTimer?.invalidate()
         fileWatcherTimer = nil
+        stopDirectoryWatchers()
+        cachedStagingDirectoryURL = nil
+        cachedRecordingTargetDirectoryURL = nil
         
         Self.setSystemScreenshotLocation(originalScreenshotLocation)
+    }
+
+    private func startDirectoryWatchers() {
+        stopDirectoryWatchers()
+
+        var dirsToWatch: [URL] = []
+        if let stagingDir = cachedStagingDirectoryURL {
+            dirsToWatch.append(stagingDir)
+        }
+        if let targetDir = cachedRecordingTargetDirectoryURL,
+           targetDir != cachedStagingDirectoryURL {
+            dirsToWatch.append(targetDir)
+        }
+
+        for dir in dirsToWatch {
+            let fd = open(dir.path, O_EVTONLY)
+            guard fd != -1 else { continue }
+
+            let source = DispatchSource.makeFileSystemObjectSource(
+                fileDescriptor: fd,
+                eventMask: [.write, .extend, .rename, .delete],
+                queue: scanQueue
+            )
+            source.setEventHandler { [weak self] in
+                DispatchQueue.main.async {
+                    self?.scheduleScan()
+                }
+            }
+            source.setCancelHandler {
+                close(fd)
+            }
+            source.resume()
+            watchedFileDescriptors.append(fd)
+            directoryWatchers.append(source)
+        }
+    }
+
+    private func stopDirectoryWatchers() {
+        for source in directoryWatchers {
+            source.cancel()
+        }
+        directoryWatchers.removeAll()
+        watchedFileDescriptors.removeAll()
+    }
+
+    private func scheduleScan() {
+        guard isMonitoring, !isScanScheduled else { return }
+        isScanScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard let self else { return }
+            self.isScanScheduled = false
+            guard self.isMonitoring else { return }
+            self.scanNow()
+        }
     }
     
     func rawStagingDirectoryURL() -> URL {
@@ -91,13 +161,13 @@ final class ScreenshotMonitorService {
         return computeUserTargetDirectoryURL()
     }
     
-    private func uniqueURL(for targetURL: URL) -> URL {
+    private nonisolated static func uniqueURL(for targetURL: URL, using fileManager: FileManager) -> URL {
         guard fileManager.fileExists(atPath: targetURL.path) else { return targetURL }
-        
+
         let dir = targetURL.deletingLastPathComponent()
         let ext = targetURL.pathExtension
         let baseName = targetURL.deletingPathExtension().lastPathComponent
-        
+
         var counter = 1
         var candidateURL = targetURL
         while fileManager.fileExists(atPath: candidateURL.path) {
@@ -109,14 +179,14 @@ final class ScreenshotMonitorService {
     }
     
     private func primeBaseline() {
-        let dir = rawStagingDirectoryURL()
+        let dir = cachedStagingDirectoryURL ?? rawStagingDirectoryURL()
         if let urls = try? fileManager.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles]) {
             for url in urls {
                 knownFilePaths.insert(url.path)
             }
         }
 
-        let targetDir = computeScreenRecordingTargetDirectoryURL()
+        let targetDir = cachedRecordingTargetDirectoryURL ?? computeScreenRecordingTargetDirectoryURL()
         if let urls = try? fileManager.contentsOfDirectory(at: targetDir, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles]) {
             for url in urls {
                 knownFilePaths.insert(url.path)
@@ -124,61 +194,62 @@ final class ScreenshotMonitorService {
         }
     }
     
-    func scanNow() {
-        scanForNewScreenshots()
-        scanTargetDirectoryForRecordings()
+    private nonisolated struct BackgroundScanResult: Sendable {
+        var newlyKnownPaths: [String] = []
+        var clearedFailedDecodePaths: [String] = []
+        var screenshotCandidate: URL? = nil
+        var movedRecordings: [(sourcePath: String, destinationURL: URL, filename: String)] = []
+        var targetRecordings: [(url: URL, filename: String)] = []
     }
 
-    func scanForNewScreenshots() {
-        let dir = rawStagingDirectoryURL()
+    private nonisolated static func collectStagingEntries(
+        stagingDir: URL,
+        targetDir: URL,
+        knownFilePaths: Set<String>,
+        decodingPaths: Set<String>,
+        failedDecodePaths: Set<String>,
+        fileManager: FileManager = FileManager()
+    ) -> BackgroundScanResult {
+        var result = BackgroundScanResult()
         guard let urls = try? fileManager.contentsOfDirectory(
-            at: dir,
+            at: stagingDir,
             includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey],
             options: [.skipsHiddenFiles]
-        ) else { return }
-        
+        ) else { return result }
+
         let now = Date()
         var imageCandidates: [URL] = []
         for url in urls {
             let path = url.path
             guard !knownFilePaths.contains(path), !decodingPaths.contains(path) else { continue }
-            
+
             let filename = url.lastPathComponent
             let lower = filename.lowercased()
-            
+
             if lower.hasSuffix(".mov") || lower.hasSuffix(".mp4") || lower.contains("screen recording") || lower.contains("запись экрана") {
                 guard let resourceValues = try? url.resourceValues(forKeys: [.isRegularFileKey]),
                       resourceValues.isRegularFile == true else { continue }
-                
-                let targetDir = computeScreenRecordingTargetDirectoryURL()
+
                 try? fileManager.createDirectory(at: targetDir, withIntermediateDirectories: true)
-                let destinationURL = uniqueURL(for: targetDir.appendingPathComponent(filename))
+                let destinationURL = uniqueURL(for: targetDir.appendingPathComponent(filename), using: fileManager)
                 do {
                     try fileManager.moveItem(at: url, to: destinationURL)
-                    knownFilePaths.insert(path)
-                    knownFilePaths.insert(destinationURL.path)
-
-                    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                        let thumbnail = Self.generateVideoThumbnail(for: destinationURL) ?? NSWorkspace.shared.icon(forFile: destinationURL.path)
-                        DispatchQueue.main.async {
-                            self?.onScreenRecordingCaptured?(destinationURL, thumbnail, filename)
-                        }
-                    }
+                    result.movedRecordings.append((sourcePath: path, destinationURL: destinationURL, filename: filename))
                 } catch {
                     // File might be currently open/being written by screencapture, try again on next timer tick
                 }
                 continue
             }
-            
+
             guard let resourceValues = try? url.resourceValues(forKeys: [.contentModificationDateKey, .isRegularFileKey]),
                   resourceValues.isRegularFile == true,
                   let modDate = resourceValues.contentModificationDate,
                   now.timeIntervalSince(modDate) < 10.0 else {
-                knownFilePaths.insert(path)
-                failedDecodePaths.remove(path)
+                result.newlyKnownPaths.append(path)
+                result.clearedFailedDecodePaths.append(path)
                 continue
             }
-            
+
             if lower.contains("screenshot") || lower.contains("скриншот") || lower.hasSuffix(".png") || lower.hasSuffix(".jpg") {
                 imageCandidates.append(url)
             }
@@ -186,10 +257,142 @@ final class ScreenshotMonitorService {
 
         // A file that failed to decode is retried only when no other new file is waiting. Thus, it
         // cannot delay the next screenshot while it waits for the age check to retire it.
-        guard let url = imageCandidates.first(where: { !failedDecodePaths.contains($0.path) }) ?? imageCandidates.first else {
-            return
+        result.screenshotCandidate = imageCandidates.first(where: { !failedDecodePaths.contains($0.path) }) ?? imageCandidates.first
+        return result
+    }
+
+    private nonisolated static func collectTargetRecordings(
+        targetDir: URL,
+        stagingDir: URL,
+        knownFilePaths: Set<String>,
+        fileManager: FileManager = FileManager()
+    ) -> (newlyKnownPaths: [String], targetRecordings: [(url: URL, filename: String)]) {
+        guard targetDir != stagingDir else { return ([], []) }
+        guard let urls = try? fileManager.contentsOfDirectory(
+            at: targetDir,
+            includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey],
+            options: [.skipsHiddenFiles]
+        ) else { return ([], []) }
+
+        let now = Date()
+        var newlyKnown: [String] = []
+        var recordings: [(url: URL, filename: String)] = []
+        for url in urls {
+            let path = url.path
+            guard !knownFilePaths.contains(path) else { continue }
+
+            let filename = url.lastPathComponent
+            let lower = filename.lowercased()
+            guard lower.hasSuffix(".mov") || lower.hasSuffix(".mp4") || lower.contains("screen recording") || lower.contains("запись экрана") else {
+                continue
+            }
+
+            guard let resourceValues = try? url.resourceValues(forKeys: [.contentModificationDateKey, .isRegularFileKey]),
+                  resourceValues.isRegularFile == true,
+                  let modDate = resourceValues.contentModificationDate,
+                  now.timeIntervalSince(modDate) < 15.0 else {
+                newlyKnown.append(path)
+                continue
+            }
+
+            // Ensure the file is not currently locked/open for exclusive writing
+            guard let fileHandle = try? FileHandle(forReadingFrom: url) else {
+                continue
+            }
+            try? fileHandle.close()
+
+            recordings.append((url: url, filename: filename))
         }
-        startDecoding(url)
+
+        return (newlyKnown, recordings)
+    }
+
+    private func applyScanResult(_ result: BackgroundScanResult) {
+        for path in result.newlyKnownPaths {
+            knownFilePaths.insert(path)
+        }
+        for path in result.clearedFailedDecodePaths {
+            failedDecodePaths.remove(path)
+        }
+        for recording in result.movedRecordings {
+            knownFilePaths.insert(recording.sourcePath)
+            knownFilePaths.insert(recording.destinationURL.path)
+            let destinationURL = recording.destinationURL
+            let filename = recording.filename
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let thumbnail = Self.generateVideoThumbnail(for: destinationURL) ?? NSWorkspace.shared.icon(forFile: destinationURL.path)
+                DispatchQueue.main.async {
+                    self?.onScreenRecordingCaptured?(destinationURL, thumbnail, filename)
+                }
+            }
+        }
+        for recording in result.targetRecordings {
+            knownFilePaths.insert(recording.url.path)
+            let url = recording.url
+            let filename = recording.filename
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let thumbnail = Self.generateVideoThumbnail(for: url) ?? NSWorkspace.shared.icon(forFile: url.path)
+                DispatchQueue.main.async {
+                    self?.onScreenRecordingCaptured?(url, thumbnail, filename)
+                }
+            }
+        }
+        if let url = result.screenshotCandidate,
+           !knownFilePaths.contains(url.path),
+           !decodingPaths.contains(url.path) {
+            startDecoding(url)
+        }
+    }
+
+    func scanNow() {
+        guard !isScanningInBackground else { return }
+        isScanningInBackground = true
+
+        let stagingDir = cachedStagingDirectoryURL ?? rawStagingDirectoryURL()
+        let targetDir = cachedRecordingTargetDirectoryURL ?? computeScreenRecordingTargetDirectoryURL()
+        let knownSnapshot = knownFilePaths
+        let decodingSnapshot = decodingPaths
+        let failedSnapshot = failedDecodePaths
+
+        scanQueue.async { [weak self] in
+            let fm = FileManager()
+            var result = Self.collectStagingEntries(
+                stagingDir: stagingDir,
+                targetDir: targetDir,
+                knownFilePaths: knownSnapshot,
+                decodingPaths: decodingSnapshot,
+                failedDecodePaths: failedSnapshot,
+                fileManager: fm
+            )
+            let targetResult = Self.collectTargetRecordings(
+                targetDir: targetDir,
+                stagingDir: stagingDir,
+                knownFilePaths: knownSnapshot,
+                fileManager: fm
+            )
+            result.newlyKnownPaths.append(contentsOf: targetResult.newlyKnownPaths)
+            result.targetRecordings.append(contentsOf: targetResult.targetRecordings)
+
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.isScanningInBackground = false
+                self.applyScanResult(result)
+            }
+        }
+    }
+
+    func scanForNewScreenshots() {
+        let stagingDir = cachedStagingDirectoryURL ?? rawStagingDirectoryURL()
+        let targetDir = cachedRecordingTargetDirectoryURL ?? computeScreenRecordingTargetDirectoryURL()
+        let result = Self.collectStagingEntries(
+            stagingDir: stagingDir,
+            targetDir: targetDir,
+            knownFilePaths: knownFilePaths,
+            decodingPaths: decodingPaths,
+            failedDecodePaths: failedDecodePaths,
+            fileManager: fileManager
+        )
+        applyScanResult(result)
     }
 
     private func startDecoding(_ url: URL) {
@@ -213,50 +416,6 @@ final class ScreenshotMonitorService {
         }
     }
 
-    private func scanTargetDirectoryForRecordings() {
-        let targetDir = computeScreenRecordingTargetDirectoryURL()
-        guard targetDir != rawStagingDirectoryURL() else { return }
-        guard let urls = try? fileManager.contentsOfDirectory(
-            at: targetDir,
-            includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey],
-            options: [.skipsHiddenFiles]
-        ) else { return }
-
-        let now = Date()
-        for url in urls {
-            let path = url.path
-            guard !knownFilePaths.contains(path) else { continue }
-
-            let filename = url.lastPathComponent
-            let lower = filename.lowercased()
-            guard lower.hasSuffix(".mov") || lower.hasSuffix(".mp4") || lower.contains("screen recording") || lower.contains("запись экрана") else {
-                continue
-            }
-
-            guard let resourceValues = try? url.resourceValues(forKeys: [.contentModificationDateKey, .isRegularFileKey]),
-                  resourceValues.isRegularFile == true,
-                  let modDate = resourceValues.contentModificationDate,
-                  now.timeIntervalSince(modDate) < 15.0 else {
-                knownFilePaths.insert(path)
-                continue
-            }
-
-            // Ensure the file is not currently locked/open for exclusive writing
-            guard let fileHandle = try? FileHandle(forReadingFrom: url) else {
-                continue
-            }
-            try? fileHandle.close()
-
-            knownFilePaths.insert(path)
-
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let thumbnail = Self.generateVideoThumbnail(for: url) ?? NSWorkspace.shared.icon(forFile: url.path)
-                DispatchQueue.main.async {
-                    self?.onScreenRecordingCaptured?(url, thumbnail, filename)
-                }
-            }
-        }
-    }
 
     static func generateVideoThumbnail(for url: URL) -> NSImage? {
         let asset = AVURLAsset(url: url)

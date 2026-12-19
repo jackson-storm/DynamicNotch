@@ -132,13 +132,14 @@ final class HardwareHUDMonitor {
         }
 
         let timer = Timer(
-            timeInterval: 1,
+            timeInterval: 5.0,
             repeats: true
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.retryStartMonitoringIfPossible()
             }
         }
+        timer.tolerance = 1.0
         accessibilityRetryTimer = timer
         RunLoop.main.add(timer, forMode: .common)
     }

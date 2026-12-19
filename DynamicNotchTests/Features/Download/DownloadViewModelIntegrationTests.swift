@@ -1,8 +1,30 @@
 import XCTest
+import SwiftUI
 @testable import DynamicNotch
 
 @MainActor
 final class DownloadViewModelIntegrationTests: XCTestCase {
+    func testEmptyDownloadRendersNoProgressOrFileIcon() throws {
+        let name = "DownloadIndicatorTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let monitor = FakeFileDownloadMonitor()
+        let model = DownloadViewModel(monitor: monitor)
+        let settings = MediaAndFilesSettingsStore(defaults: defaults)
+        let view = DownloadNotchView(downloadViewModel: model, settings: settings)
+
+        for style in [DownloadProgressIndicatorStyle.percent, .circle] {
+            settings.downloadsProgressIndicatorStyle = style
+            monitor.publish([makeDownloadSnapshot(progress: 0.08)])
+            XCTAssertNotNil(ImageRenderer(content: view.compactTrailing).cgImage)
+            XCTAssertNotNil(ImageRenderer(content: view.minimal).cgImage)
+            monitor.publish([])
+            XCTAssertNil(ImageRenderer(content: view.compactLeading).cgImage)
+            XCTAssertNil(ImageRenderer(content: view.compactTrailing).cgImage)
+            XCTAssertNil(ImageRenderer(content: view.minimal).cgImage)
+        }
+    }
+
     func testStartMonitoringStartsUnderlyingMonitorOnlyOnce() {
         let monitor = FakeFileDownloadMonitor()
         let viewModel = DownloadViewModel(monitor: monitor)

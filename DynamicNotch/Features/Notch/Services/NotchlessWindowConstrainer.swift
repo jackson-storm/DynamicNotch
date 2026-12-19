@@ -25,16 +25,14 @@ private let axObserverCallback: AXObserverCallback = { observer, element, notifi
     }
 }
 
-private let mouseEventTapCallback: CGEventTapCallBack = { proxy, type, event, refcon in
-    guard let refcon else { return Unmanaged.passRetained(event) }
-    let constrainer = Unmanaged<NotchlessWindowConstrainer>.fromOpaque(refcon).takeUnretainedValue()
-    if Thread.isMainThread {
-        return MainActor.assumeIsolated {
-            constrainer.handleMouseEvent(proxy: proxy, type: type, event: event)
+private let dragEventTapCallback: CGEventTapCallBack = { _, type, event, refcon in
+    if let refcon, Thread.isMainThread {
+        let constrainer = Unmanaged<NotchlessWindowConstrainer>.fromOpaque(refcon).takeUnretainedValue()
+        MainActor.assumeIsolated {
+            constrainer.handleMouseEvent(type: type, event: event)
         }
-    } else {
-        return Unmanaged.passRetained(event)
     }
+    return Unmanaged.passUnretained(event)
 }
 
 private struct AXWindowKey: Hashable {
@@ -82,14 +80,12 @@ final class NotchlessWindowConstrainer {
     private var preSnapSizes: [AXWindowKey: CGSize] = [:]
     private var observers: [pid_t: AXObserver] = [:]
     private var runLoopSources: [pid_t: CFRunLoopSource] = [:]
-    private var mouseUpMonitor: Any?
-    private var mouseEventTap: CFMachPort?
-    private var mouseEventRunLoopSource: CFRunLoopSource?
+    private let input = NotchlessWindowInput()
     private var activeDragSession: ActiveWindowDragSession?
     private let systemWideElement = AXUIElementCreateSystemWide()
 
     private var cancellables = Set<AnyCancellable>()
-    private var retryTimer: AnyCancellable?
+    private var permissionTimer: AnyCancellable?
     private var isApplyingConstraint = false
     private var isRunning = false
     private var islandDisplay: (id: CGDirectDisplayID?, hasNotch: Bool)?
@@ -102,38 +98,70 @@ final class NotchlessWindowConstrainer {
     func start() {
         guard !isRunning else { return }
         isRunning = true
+        islandDisplay = nil
 
         bindSettings()
         setupWorkspaceNotifications()
-        setupMouseUpMonitor()
-
-        if AXIsProcessTrusted() {
-            registerAllRunningApplications()
-            setupMouseEventTap()
-            constrainAllVisibleWindows()
-        } else {
-            startAccessibilityRetryTimer()
-        }
+        updateMonitoring()
     }
 
     func stop() {
         guard isRunning else { return }
         isRunning = false
-
-        cancelWindowAnimation()
-        snapPreviewManager.hideImmediately()
-        preSnapSizes.removeAll()
-        retryTimer?.cancel()
-        retryTimer = nil
         cancellables.removeAll()
+        updateMonitoring()
+    }
 
-        if let mouseUpMonitor {
-            NSEvent.removeMonitor(mouseUpMonitor)
-            self.mouseUpMonitor = nil
+    private func updateMonitoring() {
+        let shouldMonitor = isRunning && settings.isNotchlessWindowMarginEnabled && needsWindowMargin
+        guard shouldMonitor else {
+            permissionTimer = nil
+            input.stop()
+            return
         }
 
-        teardownMouseEventTap()
-        unregisterAllApplications()
+        // Permission can change while the app is in the background, even if
+        // macOS stops delivering events to the existing tap altogether.
+        if permissionTimer == nil {
+            permissionTimer = Timer.publish(every: 3, tolerance: 0.5, on: .main, in: .common)
+                .autoconnect()
+                .sink { [weak self] _ in self?.refreshAccess() }
+        }
+        refreshAccess()
+    }
+
+    private func refreshAccess() {
+        guard permissionTimer != nil else { return }
+        input.refresh(observe: startObservingWindows)
+        if activeDragSession != nil && !input.isDragging {
+            cancelDrag()
+        }
+    }
+
+    private func startObservingWindows() -> AnyCancellable? {
+        // Button events are observations only. An active filter on down/up can
+        // block clicks system-wide when Device Control is revoked mid-session.
+        let buttons: NSEvent.EventTypeMask = [.leftMouseDown, .leftMouseUp]
+        let monitor = NSEvent.addGlobalMonitorForEvents(matching: buttons) { [weak self] event in
+            guard let self, self.input.isObserving else { return }
+            guard let cgEvent = event.cgEvent else {
+                self.cancelDrag()
+                return
+            }
+            self.handleMouseEvent(type: cgEvent.type, event: cgEvent)
+            if event.type == .leftMouseUp {
+                self.constrainFrontmostWindow()
+            }
+        }
+        guard let monitor else { return nil }
+
+        registerAllRunningApplications()
+        constrainAllVisibleWindows()
+        return AnyCancellable { [weak self] in
+            NSEvent.removeMonitor(monitor)
+            self?.cancelDrag()
+            self?.unregisterAllApplications()
+        }
     }
 
     // MARK: - Bindings & Notifications
@@ -141,45 +169,39 @@ final class NotchlessWindowConstrainer {
     private func bindSettings() {
         settings.$isNotchlessWindowMarginEnabled
             .removeDuplicates()
-            .receive(on: RunLoop.main)
-            .sink { [weak self] isEnabled in
-                guard let self else { return }
-                if isEnabled {
-                    self.setupMouseEventTap()
-                    self.constrainAllVisibleWindows()
-                } else {
-                    self.snapPreviewManager.hideImmediately()
-                    self.preSnapSizes.removeAll()
-                    self.activeDragSession = nil
-                }
-            }
+            .dropFirst()
+            .sink { [weak self] _ in self?.updateMonitoring() }
             .store(in: &cancellables)
 
         settings.$notchlessWindowMarginOffset
             .removeDuplicates()
+            .dropFirst()
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
-                guard let self, self.settings.isNotchlessWindowMarginEnabled else { return }
+                guard let self, self.input.isObserving else { return }
                 self.constrainAllVisibleWindows()
             }
             .store(in: &cancellables)
 
-        Publishers.Merge3(
-            settings.$displayLocation.map { _ in () },
-            settings.$preferredDisplayUUID.map { _ in () },
-            settings.$isDisplayAutoSwitchEnabled.map { _ in () }
+        Publishers.CombineLatest3(
+            settings.$displayLocation,
+            settings.$preferredDisplayUUID,
+            settings.$isDisplayAutoSwitchEnabled
         )
         .dropFirst()
         .receive(on: RunLoop.main)
-        .sink { [weak self] _ in
-            guard let self else { return }
-            self.islandDisplay = nil
-            guard self.settings.isNotchlessWindowMarginEnabled else { return }
-            self.snapPreviewManager.hideImmediately()
-            self.activeDragSession = nil
-            self.constrainAllVisibleWindows()
-        }
+        .sink { [weak self] _ in self?.displayDidChange() }
         .store(in: &cancellables)
+    }
+
+    private func displayDidChange() {
+        islandDisplay = nil
+        cancelDrag()
+        let wasObserving = input.isObserving
+        updateMonitoring()
+        if wasObserving && input.isObserving {
+            constrainAllVisibleWindows()
+        }
     }
 
     private func setupWorkspaceNotifications() {
@@ -187,7 +209,8 @@ final class NotchlessWindowConstrainer {
             .compactMap { $0.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication }
             .receive(on: RunLoop.main)
             .sink { [weak self] app in
-                self?.registerApp(app)
+                guard let self, self.input.isObserving else { return }
+                self.registerApp(app)
             }
             .store(in: &cancellables)
 
@@ -201,141 +224,69 @@ final class NotchlessWindowConstrainer {
 
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                guard let self else { return }
-                self.islandDisplay = nil
-                guard self.settings.isNotchlessWindowMarginEnabled else { return }
-                self.constrainAllVisibleWindows()
-            }
+            .sink { [weak self] _ in self?.displayDidChange() }
             .store(in: &cancellables)
 
         NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
             .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                guard let self else { return }
-                if AXIsProcessTrusted() {
-                    if self.observers.isEmpty {
-                        self.retryTimer?.cancel()
-                        self.retryTimer = nil
-                        self.registerAllRunningApplications()
-                        self.constrainAllVisibleWindows()
-                    }
-                    if self.mouseEventTap == nil {
-                        self.setupMouseEventTap()
-                    }
-                }
-            }
+            .sink { [weak self] _ in self?.refreshAccess() }
             .store(in: &cancellables)
-    }
-
-    private func setupMouseUpMonitor() {
-        if mouseUpMonitor == nil {
-            mouseUpMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseUp]) { [weak self] _ in
-                guard let self else { return }
-                DispatchQueue.main.async {
-                    self.snapPreviewManager.hideImmediately()
-                    self.constrainFrontmostWindow()
-                }
-            }
-        }
-    }
-
-    private func startAccessibilityRetryTimer() {
-        retryTimer?.cancel()
-        retryTimer = Timer.publish(every: 3.0, on: .main, in: .common)
-            .autoconnect()
-            .sink { [weak self] _ in
-                guard let self else { return }
-                if AXIsProcessTrusted() {
-                    self.retryTimer?.cancel()
-                    self.retryTimer = nil
-                    self.registerAllRunningApplications()
-                    self.setupMouseEventTap()
-                    self.constrainAllVisibleWindows()
-                }
-            }
     }
 
     // MARK: - Real-Time Mouse Event Tap
 
-    private func setupMouseEventTap() {
-        guard mouseEventTap == nil, AXIsProcessTrusted() else { return }
-
-        let eventMask: CGEventMask = (1 << CGEventType.leftMouseDown.rawValue) |
-                                     (1 << CGEventType.leftMouseDragged.rawValue) |
-                                     (1 << CGEventType.leftMouseUp.rawValue)
-
-        let selfPtr = UnsafeMutableRawPointer(Unmanaged.passUnretained(self).toOpaque())
-
+    private func installDragTap(mask: CGEventMask) -> AnyCancellable? {
         guard let tap = CGEvent.tapCreate(
             tap: .cghidEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,
-            eventsOfInterest: eventMask,
-            callback: mouseEventTapCallback,
-            userInfo: selfPtr
-        ) else {
-            return
+            eventsOfInterest: mask,
+            callback: dragEventTapCallback,
+            userInfo: Unmanaged.passUnretained(self).toOpaque()
+        ) else { return nil }
+
+        guard let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0) else {
+            CFMachPortInvalidate(tap)
+            return nil
         }
 
-        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
-        if let source {
-            CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
-            self.mouseEventRunLoopSource = source
-        }
-
-        CGEvent.tapEnable(tap: tap, enable: true)
-        self.mouseEventTap = tap
-    }
-
-    private func teardownMouseEventTap() {
-        cancelWindowAnimation()
-        snapPreviewManager.hideImmediately()
-        if let tap = mouseEventTap {
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        return AnyCancellable {
             CGEvent.tapEnable(tap: tap, enable: false)
             CFMachPortInvalidate(tap)
-            self.mouseEventTap = nil
-        }
-        if let source = mouseEventRunLoopSource {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
-            self.mouseEventRunLoopSource = nil
         }
-        activeDragSession = nil
     }
 
-    func handleMouseEvent(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
-        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let mouseEventTap {
-                CGEvent.tapEnable(tap: mouseEventTap, enable: true)
-            }
-            return Unmanaged.passRetained(event)
-        }
+    private func cancelDrag() {
+        input.endDrag()
+        activeDragSession = nil
+        cancelWindowAnimation()
+        snapPreviewManager.hideImmediately()
+    }
 
-        guard settings.isNotchlessWindowMarginEnabled else {
-            snapPreviewManager.hideImmediately()
-            activeDragSession = nil
-            return Unmanaged.passRetained(event)
-        }
-
+    fileprivate func handleMouseEvent(type: CGEventType, event: CGEvent) {
         switch type {
+        case .tapDisabledByTimeout, .tapDisabledByUserInput:
+            // Never re-enable a stale filter. A new drag must pass a fresh permission check.
+            cancelDrag()
+            refreshAccess()
+
         case .leftMouseDown:
-            cancelWindowAnimation()
-            activeDragSession = nil
-            snapPreviewManager.hideImmediately()
+            cancelDrag()
             let loc = event.location
 
             var elementRef: AXUIElement?
-            guard AXUIElementCopyElementAtPosition(systemWideElement, Float(loc.x), Float(loc.y), &elementRef) == .success,
-                  let element = elementRef else {
-                return Unmanaged.passRetained(event)
-            }
+            let result = AXUIElementCopyElementAtPosition(systemWideElement, Float(loc.x), Float(loc.y), &elementRef)
+            if result == .apiDisabled { input.stop() }
+            guard result == .success, let element = elementRef else { return }
 
             var roleRef: CFTypeRef?
             AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &roleRef)
             let role = roleRef as? String
 
             if role == "AXTextField" || role == "AXTextArea" {
-                return Unmanaged.passRetained(event)
+                return
             }
 
             var windowRef: CFTypeRef?
@@ -346,20 +297,20 @@ final class NotchlessWindowConstrainer {
             } else if role == (kAXWindowRole as String) {
                 windowElement = element
             } else {
-                return Unmanaged.passRetained(event)
+                return
             }
 
             var pid: pid_t = 0
             AXUIElementGetPid(windowElement, &pid)
             guard pid != ProcessInfo.processInfo.processIdentifier else {
-                return Unmanaged.passRetained(event)
+                return
             }
 
             var subroleRef: CFTypeRef?
             AXUIElementCopyAttributeValue(windowElement, kAXSubroleAttribute as CFString, &subroleRef)
             if let subrole = subroleRef as? String,
                subrole == "AXSystemDialog" || subrole == "AXFloatingWindow" || subrole == "AXUnknown" {
-                return Unmanaged.passRetained(event)
+                return
             }
 
             var posRef: CFTypeRef?
@@ -367,7 +318,7 @@ final class NotchlessWindowConstrainer {
             guard AXUIElementCopyAttributeValue(windowElement, kAXPositionAttribute as CFString, &posRef) == .success,
                   AXUIElementCopyAttributeValue(windowElement, kAXSizeAttribute as CFString, &sizeRef) == .success,
                   let posVal = posRef, let sizeVal = sizeRef else {
-                return Unmanaged.passRetained(event)
+                return
             }
 
             var pos = CGPoint.zero
@@ -375,14 +326,14 @@ final class NotchlessWindowConstrainer {
             guard AXValueGetValue(posVal as! AXValue, .cgPoint, &pos),
                   AXValueGetValue(sizeVal as! AXValue, .cgSize, &size),
                   size.width >= 100, size.height >= 100 else {
-                return Unmanaged.passRetained(event)
+                return
             }
 
             let relX = loc.x - pos.x
             let relY = loc.y - pos.y
 
             guard relX >= -10 && relX <= size.width + 10 else {
-                return Unmanaged.passRetained(event)
+                return
             }
 
             let windowKey = AXWindowKey(element: windowElement)
@@ -427,8 +378,12 @@ final class NotchlessWindowConstrainer {
                 )
             }
 
+            if activeDragSession != nil && !input.beginDrag(install: installDragTap) {
+                activeDragSession = nil
+            }
+
         case .leftMouseDragged:
-            guard var drag = activeDragSession else { break }
+            guard input.isDragging, var drag = activeDragSession else { break }
             let loc = event.location
 
             if let restorable = drag.restorableSize, !drag.hasRestoredSnap {
@@ -522,6 +477,7 @@ final class NotchlessWindowConstrainer {
             }
 
         case .leftMouseUp:
+            input.endDrag()
             if let drag = activeDragSession {
                 if drag.isPushingAgainstTopSnap, let snapScreen = drag.targetSnapScreen {
                     snapPreviewManager.hideImmediately()
@@ -541,8 +497,6 @@ final class NotchlessWindowConstrainer {
         default:
             break
         }
-
-        return Unmanaged.passRetained(event)
     }
 
     // MARK: - App Registration
@@ -603,7 +557,7 @@ final class NotchlessWindowConstrainer {
     // MARK: - Window Constraining
 
     func handleAXNotification(element: AXUIElement, notification: String) {
-        guard settings.isNotchlessWindowMarginEnabled else { return }
+        guard input.isObserving else { return }
 
         var roleRef: CFTypeRef?
         AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &roleRef)
@@ -621,7 +575,7 @@ final class NotchlessWindowConstrainer {
     }
 
     func constrainFrontmostWindow() {
-        guard settings.isNotchlessWindowMarginEnabled,
+        guard input.isObserving,
               let frontmost = NSWorkspace.shared.frontmostApplication,
               frontmost.activationPolicy == .regular,
               frontmost.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
@@ -919,13 +873,21 @@ final class NotchlessWindowConstrainer {
 
     // MARK: - Geometry Helpers
 
+    private var resolvedIslandDisplay: (id: CGDirectDisplayID?, hasNotch: Bool) {
+        if let islandDisplay { return islandDisplay }
+        let screen = NSScreen.preferredNotchScreen(for: settings)
+        let resolved = (id: screen?.displayID, hasNotch: !(screen?.isNotchless ?? true))
+        islandDisplay = resolved
+        return resolved
+    }
+
+    private var needsWindowMargin: Bool {
+        let island = resolvedIslandDisplay
+        return island.id != nil && !island.hasNotch
+    }
+
     private func constrains(_ screen: NSScreen) -> Bool {
-        let island = islandDisplay ?? {
-            let islandScreen = NSScreen.preferredNotchScreen(for: settings)
-            let resolved = (id: islandScreen?.displayID, hasNotch: !(islandScreen?.isNotchless ?? true))
-            islandDisplay = resolved
-            return resolved
-        }()
+        let island = resolvedIslandDisplay
         return NotchlessWindowMargin.applies(
             toDisplay: screen.displayID,
             islandDisplayID: island.id,

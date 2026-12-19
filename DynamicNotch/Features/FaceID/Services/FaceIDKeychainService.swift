@@ -7,7 +7,7 @@ import Foundation
 import Security
 import OpenDirectory
 
-enum FaceIDKeychainService {
+nonisolated enum FaceIDKeychainService {
     private static let serviceName = "com.Jackson.DynamicNotch.FaceID"
     private static let accountName = NSUserName()
 
@@ -25,18 +25,15 @@ enum FaceIDKeychainService {
         }
     }
 
-    static func savePassword(_ password: String) -> Bool {
-        guard !password.isEmpty, let data = password.data(using: .utf8) else {
-            return false
-        }
+    static func saveData(_ data: Data, service: String, account: String) -> Bool {
+        guard !data.isEmpty else { return false }
 
-        // Remove old entry if existing
-        deletePassword()
+        deleteData(service: service, account: account)
 
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: serviceName,
-            kSecAttrAccount as String: accountName,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
             kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         ]
@@ -45,11 +42,11 @@ enum FaceIDKeychainService {
         return status == errSecSuccess
     }
 
-    static func getPassword() -> String? {
+    static func getData(service: String, account: String) -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: serviceName,
-            kSecAttrAccount as String: accountName,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
@@ -60,16 +57,34 @@ enum FaceIDKeychainService {
         guard status == errSecSuccess, let data = item as? Data else {
             return nil
         }
+        return data
+    }
+
+    static func deleteData(service: String, account: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account
+        ]
+        SecItemDelete(query as CFDictionary)
+    }
+
+    static func savePassword(_ password: String) -> Bool {
+        guard !password.isEmpty, let data = password.data(using: .utf8) else {
+            return false
+        }
+        return saveData(data, service: serviceName, account: accountName)
+    }
+
+    static func getPassword() -> String? {
+        guard let data = getData(service: serviceName, account: accountName) else {
+            return nil
+        }
         return String(data: data, encoding: .utf8)
     }
 
     static func deletePassword() {
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: serviceName,
-            kSecAttrAccount as String: accountName
-        ]
-        SecItemDelete(query as CFDictionary)
+        deleteData(service: serviceName, account: accountName)
     }
 
     static var hasPassword: Bool {

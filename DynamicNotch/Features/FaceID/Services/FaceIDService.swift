@@ -19,11 +19,13 @@ final class FaceIDService: NSObject, ObservableObject {
     @Published private(set) var livenessScore: Double = 0.0
 
     private let session = AVCaptureSession()
-    private let captureQueue = DispatchQueue(label: "com.dynamicnotch.faceid.serviceQueue", qos: .userInitiated)
+    private let captureQueue = DispatchQueue(label: "com.dynamicnotch.faceid.serviceQueue", qos: .default)
     nonisolated(unsafe) private var isConfigured = false
-    private var isProcessingFrame = false
+    nonisolated(unsafe) private var enrolledProfile: FaceBiometricProfile?
     private var scanTimeoutTimer: AnyCancellable?
     private var scanProgress: Double = 0.0
+    private var consecutiveMismatchCount: Int = 0
+    private let maxConsecutiveMismatches: Int = 8
     private var completionHandler: ((Bool) -> Void)?
     private var requireOpenEyes: Bool = true
     private var livenessCheck: Bool = true
@@ -57,6 +59,18 @@ final class FaceIDService: NSObject, ObservableObject {
         self.areEyesOpen = true
         self.livenessScore = 0.0
         self.scanProgress = 0.0
+        self.consecutiveMismatchCount = 0
+
+        if !AppEnvironment.isRunningTests {
+            guard let profile = FaceIDProfileStore.loadProfile() else {
+                // Fail closed when no enrolled biometric profile exists (e.g. upgraded from v1.6.6)
+                handleScanFailed(reason: "Face profile missing. Please re-enroll.")
+                return
+            }
+            self.enrolledProfile = profile
+        } else {
+            self.enrolledProfile = nil
+        }
 
         // Arm a 6.5s timeout: if no face verified in time, mark as failed
         scanTimeoutTimer = Just(())
@@ -74,8 +88,12 @@ final class FaceIDService: NSObject, ObservableObject {
         scanTimeoutTimer = nil
         completionHandler = nil
         stopCameraCapture()
+        captureQueue.async { [weak self] in
+            self?.enrolledProfile = nil
+        }
         state = .idle
         scanProgress = 0.0
+        consecutiveMismatchCount = 0
     }
 
     private func startCameraCapture() {
@@ -121,7 +139,8 @@ final class FaceIDService: NSObject, ObservableObject {
                 guard let device = AVCaptureDevice.default(for: .video) else {
                     captureSession.commitConfiguration()
                     DispatchQueue.main.async {
-                        self.simulateFallbackScan()
+                        // Fail closed in production when no camera is available
+                        self.handleScanFailed(reason: "Camera unavailable")
                     }
                     return
                 }
@@ -173,6 +192,9 @@ final class FaceIDService: NSObject, ObservableObject {
         scanTimeoutTimer?.cancel()
         scanTimeoutTimer = nil
         stopCameraCapture()
+        captureQueue.async { [weak self] in
+            self?.enrolledProfile = nil
+        }
 
         state = .failed(reason: reason)
         completionHandler?(false)
@@ -189,6 +211,9 @@ final class FaceIDService: NSObject, ObservableObject {
         scanTimeoutTimer?.cancel()
         scanTimeoutTimer = nil
         stopCameraCapture()
+        captureQueue.async { [weak self] in
+            self?.enrolledProfile = nil
+        }
 
         state = .success
         let callback = completionHandler
@@ -203,7 +228,7 @@ final class FaceIDService: NSObject, ObservableObject {
     }
 
     private func simulateFallbackScan() {
-        // Fallback for environments without physical camera (tests/CI)
+        // Fallback strictly for environments running automated tests
         state = .scanning(progress: 0.3)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
             self?.state = .scanning(progress: 0.7)
@@ -275,6 +300,13 @@ extension FaceIDService: AVCaptureVideoDataOutputSampleBufferDelegate {
             try handler.perform([request])
             let face = request.results?.first
 
+            var matchResult: FaceMatchResult?
+            if let face, let profile = self.enrolledProfile {
+                if let liveSample = FaceIDIdentityMatcher.extractSample(from: pixelBuffer, face: face) {
+                    matchResult = FaceIDIdentityMatcher.match(sample: liveSample, against: profile)
+                }
+            }
+
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.state.isActivelyEvaluating else { return }
 
@@ -291,11 +323,31 @@ extension FaceIDService: AVCaptureVideoDataOutputSampleBufferDelegate {
 
                     if isCentered && isGoodSize && eyesPass && attentionPass {
                         self.detectedFaceCount = 1
-                        self.scanProgress = min(1.0, self.scanProgress + 0.18)
-                        self.state = .scanning(progress: self.scanProgress)
 
-                        if self.scanProgress >= 1.0 {
-                            self.handleFaceVerified()
+                        guard let matchResult else {
+                            // Fail closed if identity sample could not be extracted or profile is missing
+                            self.scanProgress = max(0.0, self.scanProgress - 0.12)
+                            self.state = .searching
+                            return
+                        }
+
+                        if matchResult.isMatch {
+                            self.consecutiveMismatchCount = 0
+                            self.scanProgress = min(1.0, self.scanProgress + 0.18)
+                            self.state = .scanning(progress: self.scanProgress)
+
+                            if self.scanProgress >= 1.0 {
+                                self.handleFaceVerified()
+                            }
+                        } else {
+                            self.consecutiveMismatchCount += 1
+                            self.scanProgress = max(0.0, self.scanProgress - 0.25)
+
+                            if self.consecutiveMismatchCount >= self.maxConsecutiveMismatches {
+                                self.handleScanFailed(reason: matchResult.reason ?? "Face not recognized")
+                            } else {
+                                self.state = .searching
+                            }
                         }
                     } else {
                         self.detectedFaceCount = 1

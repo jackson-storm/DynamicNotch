@@ -35,8 +35,16 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
     let previewLayer = AVCaptureVideoPreviewLayer()
 
     private let session = AVCaptureSession()
-    private let captureQueue = DispatchQueue(label: "com.dynamicnotch.faceid.captureQueue", qos: .userInitiated)
+    private let captureQueue = DispatchQueue(label: "com.dynamicnotch.faceid.captureQueue", qos: .default)
+    
     nonisolated(unsafe) private var isConfigured = false
+    nonisolated(unsafe) private var capturedSamples: [FaceBiometricSample] = []
+    nonisolated(unsafe) private var lastSampleCaptureTime: Date = .distantPast
+    nonisolated(unsafe) private var shouldCaptureFrontalSample = false
+    
+    private let minimumSampleInterval: TimeInterval = 0.25
+    private let maxEnrolledSamples = 8
+    private let minRequiredSamples = 3
     private var simulatedTimer: AnyCancellable?
     private var lastSuccessfulObservationTime: Date = .distantPast
 
@@ -61,6 +69,11 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
         isCompleted = false
         enrollmentProgress = 0.0
         detectedFace = nil
+        captureQueue.async { [weak self] in
+            self?.capturedSamples.removeAll()
+            self?.lastSampleCaptureTime = .distantPast
+            self?.shouldCaptureFrontalSample = true
+        }
         updateInstruction("faceid.camera.instruction.placeFace", fallback: "Position your face within the frame")
         isFaceInFrame = false
 
@@ -71,6 +84,9 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
         simulatedTimer?.cancel()
         simulatedTimer = nil
         detectedFace = nil
+        captureQueue.async { [weak self] in
+            self?.shouldCaptureFrontalSample = false
+        }
         stopCameraSession()
     }
 
@@ -208,7 +224,7 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
             }
     }
 
-    private func handleDetectedFace(_ face: VNFaceObservation) {
+    private func handleDetectedFace(_ face: VNFaceObservation, sampleCount: Int) {
         guard !isCompleted else { return }
 
         detectedFace = face
@@ -219,6 +235,9 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
 
         if !isCentered || !isReasonableSize {
             isFaceInFrame = false
+            captureQueue.async { [weak self] in
+                self?.shouldCaptureFrontalSample = false
+            }
             if box.width < 0.14 {
                 updateInstruction("faceid.camera.instruction.closer", fallback: "Move closer to the screen")
             } else {
@@ -234,13 +253,20 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
         let yaw = FaceAttentionEvaluator.getYaw(face: face) ?? 0.0
 
         if enrollmentProgress < 0.40 {
-            // Phase 1: Look straight into the camera with open eyes
+            // Phase 1: Look straight into the camera with open eyes and capture frontal embeddings
             let facingStraight = FaceAttentionEvaluator.isFacingCamera(face: face, maxAngleRadians: 0.18)
             let gazeForward = FaceAttentionEvaluator.isGazeDirect(face: face)
 
             if !eyesOpen || !facingStraight || !gazeForward {
+                captureQueue.async { [weak self] in
+                    self?.shouldCaptureFrontalSample = false
+                }
                 updateInstruction("faceid.camera.instruction.lookAtCamera", fallback: "Look directly at the camera with eyes open")
                 return
+            }
+
+            captureQueue.async { [weak self] in
+                self?.shouldCaptureFrontalSample = true
             }
 
             enrollmentProgress = min(0.40, enrollmentProgress + 0.02)
@@ -251,6 +277,9 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
             }
         } else if enrollmentProgress < 0.70 {
             // Phase 2: Slightly turn head to the right
+            captureQueue.async { [weak self] in
+                self?.shouldCaptureFrontalSample = false
+            }
             if !eyesOpen {
                 updateInstruction("faceid.camera.instruction.lookAtCamera", fallback: "Look directly at the camera with eyes open")
                 return
@@ -269,6 +298,9 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
             }
         } else if enrollmentProgress < 0.92 {
             // Phase 3: Slightly turn head to the left
+            captureQueue.async { [weak self] in
+                self?.shouldCaptureFrontalSample = false
+            }
             if !eyesOpen {
                 updateInstruction("faceid.camera.instruction.lookAtCamera", fallback: "Look directly at the camera with eyes open")
                 return
@@ -285,20 +317,66 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
                 updateInstruction("faceid.camera.instruction.turnLeftSlightly", fallback: "Now slightly turn your head to the left")
             }
         } else {
-            // Phase 4: Final verification and finish
+            // Phase 4: Final verification, capture final frontal embeddings, and persist profile
             let facingStraight = FaceAttentionEvaluator.isFacingCamera(face: face, maxAngleRadians: 0.22)
             if !eyesOpen || !facingStraight {
+                captureQueue.async { [weak self] in
+                    self?.shouldCaptureFrontalSample = false
+                }
+                updateInstruction("faceid.camera.instruction.lookAtCamera", fallback: "Look directly at the camera with eyes open")
+                return
+            }
+
+            captureQueue.async { [weak self] in
+                self?.shouldCaptureFrontalSample = true
+            }
+
+            // Hold slightly below 1.0 until we have enough biometric samples
+            if sampleCount < minRequiredSamples {
+                enrollmentProgress = min(0.96, enrollmentProgress + 0.01)
                 updateInstruction("faceid.camera.instruction.lookAtCamera", fallback: "Look directly at the camera with eyes open")
                 return
             }
 
             enrollmentProgress = min(1.0, enrollmentProgress + 0.03)
             if enrollmentProgress >= 1.0 {
-                isCompleted = true
-                updateInstruction("faceid.camera.instruction.completed", fallback: "Face ID successfully set up!")
-                stopCameraSession()
+                finalizeAndPersistProfile()
             } else {
                 updateInstruction("faceid.camera.instruction.finishing", fallback: "Finishing scan...")
+            }
+        }
+    }
+
+    private func finalizeAndPersistProfile() {
+        captureQueue.async { [weak self] in
+            guard let self else { return }
+            self.shouldCaptureFrontalSample = false
+            let samples = self.capturedSamples
+
+            guard samples.count >= self.minRequiredSamples else {
+                DispatchQueue.main.async {
+                    self.enrollmentProgress = 0.90
+                    self.updateInstruction("faceid.camera.instruction.lookAtCamera", fallback: "Look directly at the camera with eyes open")
+                }
+                return
+            }
+
+            let profile = FaceBiometricProfile(
+                version: FaceBiometricProfile.currentVersion,
+                createdAt: Date(),
+                samples: samples
+            )
+            let saved = FaceIDProfileStore.saveProfile(profile)
+
+            DispatchQueue.main.async {
+                if saved {
+                    self.isCompleted = true
+                    self.updateInstruction("faceid.camera.instruction.completed", fallback: "Face ID successfully set up!")
+                    self.stopCameraSession()
+                } else {
+                    self.enrollmentProgress = 0.0
+                    self.updateInstruction("faceid.camera.instruction.placeFace", fallback: "Could not save face profile. Please try again.")
+                }
             }
         }
     }
@@ -308,6 +386,9 @@ final class FaceIDEnrollmentCameraService: NSObject, ObservableObject {
         if Date().timeIntervalSince(lastSuccessfulObservationTime) > 0.4 {
             isFaceInFrame = false
             detectedFace = nil
+            captureQueue.async { [weak self] in
+                self?.shouldCaptureFrontalSample = false
+            }
             updateInstruction("faceid.camera.instruction.placeFace", fallback: "Position your face within the frame")
         }
     }
@@ -329,10 +410,30 @@ extension FaceIDEnrollmentCameraService: AVCaptureVideoDataOutputSampleBufferDel
             try handler.perform([request])
             let face = request.results?.first
 
+            if let face,
+               shouldCaptureFrontalSample,
+               capturedSamples.count < maxEnrolledSamples {
+                let box = face.boundingBox
+                let isCentered = (0.15...0.85).contains(box.midX) && (0.15...0.85).contains(box.midY)
+                let isReasonableSize = box.width >= 0.14 && box.width <= 0.88
+                let eyesOpen = FaceAttentionEvaluator.areEyesOpen(face: face)
+                let facingStraight = FaceAttentionEvaluator.isFacingCamera(face: face, maxAngleRadians: 0.22)
+                let now = Date()
+
+                if isCentered && isReasonableSize && eyesOpen && facingStraight &&
+                    now.timeIntervalSince(lastSampleCaptureTime) >= minimumSampleInterval {
+                    if let sample = FaceIDIdentityMatcher.extractSample(from: pixelBuffer, face: face) {
+                        capturedSamples.append(sample)
+                        lastSampleCaptureTime = now
+                    }
+                }
+            }
+
+            let sampleCount = capturedSamples.count
             DispatchQueue.main.async { [weak self] in
                 guard let self, !self.isCompleted else { return }
                 if let face {
-                    self.handleDetectedFace(face)
+                    self.handleDetectedFace(face, sampleCount: sampleCount)
                 } else {
                     self.handleNoFace()
                 }

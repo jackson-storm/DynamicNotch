@@ -6,7 +6,7 @@
 import Foundation
 @preconcurrency internal import Vision
 
-enum FaceAttentionEvaluator {
+nonisolated enum FaceAttentionEvaluator {
     /// Checks whether the user is facing directly forward towards the camera.
     /// yaw: rotation around vertical axis (left/right). Positive is right/left depending on coordinate frame.
     /// pitch: tilt up/down.

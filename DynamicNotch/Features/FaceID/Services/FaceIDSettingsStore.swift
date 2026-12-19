@@ -59,6 +59,7 @@ final class FaceIDSettingsStore: SettingsStoreBase {
         isLowLightAssistEnabled = defaultBool(for: FaceIDSettings.lowLightAssistKey)
         showLockScreenButton = defaultBool(for: FaceIDSettings.showLockScreenButtonKey)
         rawPresentationStyle = FaceIDPresentationStyle.expanded.rawValue
+        FaceIDProfileStore.deleteProfile()
     }
 
     func enrollFace() {
@@ -72,5 +73,6 @@ final class FaceIDSettingsStore: SettingsStoreBase {
     func resetFace() {
         isEnrolled = false
         enrolledDateString = ""
+        FaceIDProfileStore.deleteProfile()
     }
 }

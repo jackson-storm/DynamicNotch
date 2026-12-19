@@ -98,7 +98,7 @@ struct LockScreenNotchView: NotchCompactView {
 
     var body: some View {
         compactBody
-            .animation(.snappy(duration: 0.25), value: [isUnlocked, isCompactFaceIDActive])
+            .animation(.spring(response: 0.46, dampingFraction: 0.78), value: isUnlocked)
+            .animation(.spring(response: 0.46, dampingFraction: 0.78), value: isCompactFaceIDActive)
     }
 }
-

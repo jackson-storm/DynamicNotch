@@ -15,9 +15,11 @@ struct VPNLocationInfo: Sendable {
 final class VPNLocationService: Sendable {
     static let shared = VPNLocationService()
     
+    private let policy: OnlineLookupPolicy
     private let session: URLSession
     
-    init() {
+    init(policy: OnlineLookupPolicy = .current) {
+        self.policy = policy
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 4.0
         config.timeoutIntervalForResource = 5.0
@@ -25,6 +27,7 @@ final class VPNLocationService: Sendable {
     }
     
     func fetchCurrentLocation() async -> VPNLocationInfo? {
+        guard !policy.blocksOnlineLookups else { return nil }
         // 1. Try https://api.country.is
         if let info = await fetchFromCountryIs() {
             return info

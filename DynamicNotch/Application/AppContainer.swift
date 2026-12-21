@@ -70,6 +70,8 @@ final class AppContainer {
 
     init(isRunningTests: Bool? = nil) {
         let isRunningTests = isRunningTests ?? AppEnvironment.isRunningTests
+        // Snapshot this restart-required preference before services start.
+        _ = OnlineLookupPolicy.current
         self.settingsViewModel = SettingsViewModel()
         self.wifiViewModel = WifiViewModel(settings: settingsViewModel.connectivity)
         self.vpnViewModel = VpnViewModel(settings: settingsViewModel.connectivity)

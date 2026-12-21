@@ -29,11 +29,13 @@ final class LRCLIBLyricsProvider: LyricsProviding {
 
     private static let baseURL = URL(string: "https://lrclib.net/api")!
 
+    private let policy: OnlineLookupPolicy
     private let session: URLSession
     private let decoder = JSONDecoder()
     private var cache: [String: CacheEntry] = [:]
 
-    init() {
+    init(policy: OnlineLookupPolicy = .current) {
+        self.policy = policy
         let configuration = URLSessionConfiguration.default
         configuration.requestCachePolicy = .returnCacheDataElseLoad
         configuration.timeoutIntervalForRequest = 30
@@ -42,6 +44,7 @@ final class LRCLIBLyricsProvider: LyricsProviding {
     }
 
     func lyrics(for snapshot: NowPlayingSnapshot) async throws -> TrackLyrics? {
+        guard !policy.blocksOnlineLookups else { return nil }
         guard let trackKey = snapshot.lyricsLookupKey else { return nil }
 
         if let cached = cache[trackKey] {

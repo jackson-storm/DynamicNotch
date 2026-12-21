@@ -49,6 +49,12 @@ struct SoftwareUpdateSettingsView: View {
                 isOn: $updater.automaticallyChecksForUpdates,
                 accessibilityIdentifier: "settings.update.automaticallyChecks"
             )
+            .disabled(!updater.canCheckForUpdates)
+            if !updater.canCheckForUpdates {
+                Text("Online update checks are disabled for this session. Check the project's release page manually.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }

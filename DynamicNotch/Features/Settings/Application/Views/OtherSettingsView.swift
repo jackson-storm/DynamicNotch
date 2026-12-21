@@ -9,14 +9,37 @@ import SwiftUI
 
 struct OtherSettingsView: View {
     @ObservedObject var applicationSettings: ApplicationSettingsStore
+    @AppStorage(OnlineLookupPolicy.preferenceKey) private var disableOptionalOnlineLookups = false
     
     var body: some View {
         SettingsPageScrollView {
             systemCard
             themeCard
+            networkPrivacyCard
         }
     }
     
+    private var networkPrivacyCard: some View {
+        SettingsCard {
+            SettingsToggleRow(
+                title: "Disable optional internet lookups",
+                description: "Disable online lyrics, VPN public-IP location and in-app update checks. Restart DynamicNotch to apply.",
+                systemImage: "network.slash",
+                color: .gray,
+                isOn: $disableOptionalOnlineLookups,
+                accessibilityIdentifier: "settings.general.disableOnlineLookups"
+            )
+            if disableOptionalOnlineLookups != OnlineLookupPolicy.current.blocksOnlineLookups {
+                Text("Restart DynamicNotch to apply this change.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Text("When disabled, check for security updates manually using the project's release page. This is not a network firewall.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
     private var themeCard: some View {
         SettingsCard {
             CustomPicker(

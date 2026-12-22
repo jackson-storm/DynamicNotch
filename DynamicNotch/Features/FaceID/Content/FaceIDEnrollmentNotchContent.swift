@@ -15,7 +15,7 @@ enum FaceIDEnrollmentStep: Equatable {
         case .intro:
             return CGSize(width: baseWidth + 160, height: baseHeight + 115)
         case .camera:
-            return CGSize(width: baseWidth + 120, height: baseHeight + 240)
+            return CGSize(width: baseWidth + 120, height: baseHeight + 280)
         case .success:
             return CGSize(width: baseWidth + 140, height: baseHeight + 75)
         }
@@ -26,7 +26,7 @@ enum FaceIDEnrollmentStep: Equatable {
         case .intro:
             return CGSize(width: baseWidth + 250, height: baseHeight + 115)
         case .camera:
-            return CGSize(width: baseWidth + 200, height: baseHeight + 240)
+            return CGSize(width: baseWidth + 200, height: baseHeight + 280)
         case .success:
             return CGSize(width: baseWidth + 230, height: baseHeight + 75)
         }

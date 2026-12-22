@@ -96,6 +96,18 @@ struct FaceIDEnrollmentNotchView: View {
     }
     
     private var cameraStepView: some View {
+        VStack(spacing: 8) {
+            cameraPreview
+            Text(cameraService.instructionText)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .accessibilityIdentifier("faceid.enrollment.instruction")
+        }
+    }
+
+    private var cameraPreview: some View {
         let isScanning = cameraService.isFaceInFrame || scanCompleted
         return ZStack {
             if isScanning {
@@ -145,7 +157,18 @@ struct FaceIDEnrollmentNotchView: View {
                             .foregroundStyle(.secondary)
                     }
                     
-                case .unavailable, .simulated, .uninitialized:
+                case .unavailable(let reason):
+                    VStack(spacing: 6) {
+                        Image(systemName: "video.slash.fill")
+                            .font(.system(size: 22))
+                            .foregroundStyle(.secondary)
+                        Text(reason)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 12)
+                    }
+                case .simulated, .uninitialized:
                     EmptyView()
                 }
             }

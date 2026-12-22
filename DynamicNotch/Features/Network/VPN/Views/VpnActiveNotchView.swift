@@ -9,6 +9,9 @@ struct VpnActiveNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) var isNotchlessScreen
     @ObservedObject var vpnViewModel: VpnViewModel
 
+    private static var iconCache: [String: NSImage] = [:]
+    private static var missingIconBundleIDs = Set<String>()
+
     var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 12 }
     var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 14 }
 
@@ -87,18 +90,30 @@ struct VpnActiveNotchView: NotchCompactView {
         let remainingSeconds = seconds % 60
         return String(format: "%d:%02d", minutes, remainingSeconds)
     }
-    
+
     private func getAppIcon(for bundleID: String) -> NSImage? {
+        if let cached = Self.iconCache[bundleID] {
+            return cached
+        }
+        if Self.missingIconBundleIDs.contains(bundleID) {
+            return nil
+        }
+
         if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
-            return NSWorkspace.shared.icon(forFile: appURL.path)
+            let icon = NSWorkspace.shared.icon(forFile: appURL.path)
+            Self.iconCache[bundleID] = icon
+            return icon
         }
         let parts = bundleID.components(separatedBy: ".")
         if parts.count > 2 {
             let parentID = parts.dropLast().joined(separator: ".")
             if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: parentID) {
-                return NSWorkspace.shared.icon(forFile: appURL.path)
+                let icon = NSWorkspace.shared.icon(forFile: appURL.path)
+                Self.iconCache[bundleID] = icon
+                return icon
             }
         }
+        Self.missingIconBundleIDs.insert(bundleID)
         return nil
     }
 }

@@ -63,10 +63,12 @@ struct AirDropExpandedActiveNotchView: View {
         }
     }
 
+    private static var iconCache: [String: NSImage] = [:]
+
     @ViewBuilder
     private func fileIcon(for transfer: AirDropTransferInfo) -> some View {
         if let url = transfer.fileURL {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+            Image(nsImage: Self.cachedIcon(for: url))
                 .resizable()
                 .scaledToFit()
         } else {
@@ -75,6 +77,19 @@ struct AirDropExpandedActiveNotchView: View {
                 .scaledToFit()
                 .foregroundStyle(.white)
         }
+    }
+
+    private static func cachedIcon(for url: URL) -> NSImage {
+        let key = url.path
+        if let cached = iconCache[key] {
+            return cached
+        }
+        let icon = NSWorkspace.shared.icon(forFile: key)
+        if iconCache.count > 64 {
+            iconCache.removeAll(keepingCapacity: true)
+        }
+        iconCache[key] = icon
+        return icon
     }
 
     @ViewBuilder

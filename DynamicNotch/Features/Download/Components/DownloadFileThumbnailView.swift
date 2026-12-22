@@ -14,9 +14,19 @@ struct DownloadFileThumbnailView: View {
     
     @State private var thumbnailImage: NSImage?
 
+    private static var fallbackIconCache: [String: NSImage] = [:]
+
     private var fallbackIcon: NSImage {
+        let key = "\(url.path)|\(Int(size))"
+        if let cached = Self.fallbackIconCache[key] {
+            return cached
+        }
         let icon = NSWorkspace.shared.icon(forFile: url.path)
         icon.size = CGSize(width: size, height: size)
+        if Self.fallbackIconCache.count > 64 {
+            Self.fallbackIconCache.removeAll(keepingCapacity: true)
+        }
+        Self.fallbackIconCache[key] = icon
         return icon
     }
 

@@ -35,8 +35,25 @@ nonisolated enum ClockTimerLogParser {
         return timers(in: String(message[range.upperBound...]))
     }
 
+    private static let timerEntryRegex = try? NSRegularExpression(pattern: "<MT(?:Mutable)?Timer:[^>]+>")
+    private static let regexCacheLock = NSLock()
+    private static var regexCache: [String: NSRegularExpression] = [:]
+
+    private static func cachedRegex(for pattern: String) -> NSRegularExpression? {
+        regexCacheLock.lock()
+        defer { regexCacheLock.unlock() }
+        if let existing = regexCache[pattern] {
+            return existing
+        }
+        guard let compiled = try? NSRegularExpression(pattern: pattern) else {
+            return nil
+        }
+        regexCache[pattern] = compiled
+        return compiled
+    }
+
     static func timers(in message: String) -> [Entry] {
-        guard let regex = try? NSRegularExpression(pattern: "<MT(?:Mutable)?Timer:[^>]+>") else {
+        guard let regex = timerEntryRegex else {
             return []
         }
 
@@ -86,7 +103,7 @@ nonisolated enum ClockTimerLogParser {
     }
 
     static func firstMatch(pattern: String, in text: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: pattern) else {
+        guard let regex = cachedRegex(for: pattern) else {
             return nil
         }
 
@@ -334,7 +351,7 @@ final class ClockTimerMonitor: ClockTimerMonitoring {
         dateProvider: @escaping () -> Date = Date.init,
         queue: DispatchQueue = DispatchQueue(
             label: "com.dynamicnotch.clock-timer-monitor",
-            qos: .userInitiated
+            qos: .utility
         )
     ) {
         self.metadataDomain = metadataDomain

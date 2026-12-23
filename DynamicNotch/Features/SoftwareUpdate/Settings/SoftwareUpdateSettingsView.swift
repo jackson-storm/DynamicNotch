@@ -49,6 +49,12 @@ struct SoftwareUpdateSettingsView: View {
                 isOn: $updater.automaticallyChecksForUpdates,
                 accessibilityIdentifier: "settings.update.automaticallyChecks"
             )
+            .disabled(!updater.canCheckForUpdates)
+            if !updater.canCheckForUpdates {
+                Text(LocalizedStringKey("settings.update.onlineChecksDisabled"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }

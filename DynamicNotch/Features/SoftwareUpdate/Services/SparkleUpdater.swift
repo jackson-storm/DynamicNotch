@@ -19,7 +19,7 @@ final class AppUpdater: ObservableObject {
         static let automaticallyChecksForUpdates = "automaticallyChecksForUpdates"
     }
     
-    @Published var canCheckForUpdates = true
+    @Published var canCheckForUpdates = !OnlineLookupPolicy.current.blocksOnlineLookups
     @Published var isCheckingForUpdates = false
     @Published var isUpdateAvailable = false
     @Published var latestVersionString = ""
@@ -49,6 +49,7 @@ final class AppUpdater: ObservableObject {
     }
     
     func startPeriodicCheckTimer() {
+        guard !OnlineLookupPolicy.current.blocksOnlineLookups else { return }
         checkTimer?.invalidate()
         checkTimer = Timer.scheduledTimer(withTimeInterval: 600.0, repeats: true) { [weak self] _ in
             guard let self = self else { return }
@@ -59,6 +60,7 @@ final class AppUpdater: ObservableObject {
     }
     
     func startAutomaticCheckOnLaunch() {
+        guard !OnlineLookupPolicy.current.blocksOnlineLookups else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
             guard let self = self else { return }
             if self.automaticallyChecksForUpdates {
@@ -68,6 +70,7 @@ final class AppUpdater: ObservableObject {
     }
     
     func checkForUpdates(userInitiated: Bool = true) {
+        guard !OnlineLookupPolicy.current.blocksOnlineLookups else { return }
         if userInitiated && isUpdateAvailable {
             openDownloadPage()
             return
@@ -103,6 +106,7 @@ final class AppUpdater: ObservableObject {
     }
     
     func checkForUpdatesInBackground() {
+        guard !OnlineLookupPolicy.current.blocksOnlineLookups else { return }
         guard !isCheckingForUpdates else { return }
         isCheckingForUpdates = true
         

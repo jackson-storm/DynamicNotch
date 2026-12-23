@@ -9,14 +9,46 @@ import SwiftUI
 
 struct OtherSettingsView: View {
     @ObservedObject var applicationSettings: ApplicationSettingsStore
+    @AppStorage(OnlineLookupPolicy.preferenceKey) private var disableOptionalOnlineLookups = false
     
     var body: some View {
         SettingsPageScrollView {
             systemCard
             themeCard
+            networkPrivacyCard
         }
     }
     
+    private var networkPrivacyCard: some View {
+        SettingsCard {
+            SettingsToggleRow(
+                title: "settings.privacy.onlineLookups.title",
+                description: "settings.privacy.onlineLookups.desc",
+                systemImage: "network.slash",
+                color: .gray,
+                isOn: $disableOptionalOnlineLookups,
+                accessibilityIdentifier: "settings.general.disableOnlineLookups"
+            )
+            Divider()
+                .opacity(0.6)
+            
+            if disableOptionalOnlineLookups != OnlineLookupPolicy.current.blocksOnlineLookups {
+                HStack {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.yellow)
+                    
+                    Text(LocalizedStringKey("settings.privacy.onlineLookups.restart"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Text(LocalizedStringKey("settings.privacy.onlineLookups.warning"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
     private var themeCard: some View {
         SettingsCard {
             CustomPicker(

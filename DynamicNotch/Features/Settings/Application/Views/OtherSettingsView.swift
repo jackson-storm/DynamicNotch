@@ -29,10 +29,19 @@ struct OtherSettingsView: View {
                 isOn: $disableOptionalOnlineLookups,
                 accessibilityIdentifier: "settings.general.disableOnlineLookups"
             )
+            Divider()
+                .opacity(0.6)
+            
             if disableOptionalOnlineLookups != OnlineLookupPolicy.current.blocksOnlineLookups {
-                Text(LocalizedStringKey("settings.privacy.onlineLookups.restart"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                HStack {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.yellow)
+                    
+                    Text(LocalizedStringKey("settings.privacy.onlineLookups.restart"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             Text(LocalizedStringKey("settings.privacy.onlineLookups.warning"))
                 .font(.caption)

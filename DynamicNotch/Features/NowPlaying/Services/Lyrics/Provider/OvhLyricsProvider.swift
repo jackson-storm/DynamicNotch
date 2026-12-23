@@ -11,11 +11,13 @@ final class OvhLyricsProvider: LyricsProviding {
         let lyrics: String
     }
 
+    private let policy: OnlineLookupPolicy
     private let session: URLSession
     private let decoder = JSONDecoder()
     private var cache: [String: TrackLyrics] = [:]
 
-    init() {
+    init(policy: OnlineLookupPolicy = .current) {
+        self.policy = policy
         let configuration = URLSessionConfiguration.default
         configuration.requestCachePolicy = .returnCacheDataElseLoad
         configuration.timeoutIntervalForRequest = 30
@@ -24,6 +26,7 @@ final class OvhLyricsProvider: LyricsProviding {
     }
 
     func lyrics(for snapshot: NowPlayingSnapshot) async throws -> TrackLyrics? {
+        guard !policy.blocksOnlineLookups else { return nil }
         guard let trackKey = snapshot.lyricsLookupKey else { return nil }
 
         if let cached = cache[trackKey] {

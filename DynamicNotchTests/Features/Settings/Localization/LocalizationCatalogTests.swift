@@ -49,6 +49,29 @@ final class LocalizationCatalogTests: XCTestCase {
         }
     }
 
+    func testOnlineLookupPreferenceIsLocalizedInEveryLanguage() {
+        let keys = [
+            "settings.privacy.onlineLookups.title",
+            "settings.privacy.onlineLookups.desc",
+            "settings.privacy.onlineLookups.restart",
+            "settings.privacy.onlineLookups.warning",
+            "settings.update.onlineChecksDisabled"
+        ]
+
+        for key in keys {
+            let english = L10n.string(key, language: .english)
+            XCTAssertNotEqual(english, key)
+            XCTAssertFalse(english.isEmpty)
+
+            for language in Self.translatableLanguages where language != .english {
+                let translation = L10n.string(key, language: language)
+                XCTAssertNotEqual(translation, key, "\(key) is unresolved in \(language.rawValue)")
+                XCTAssertNotEqual(translation, english, "\(key) falls back to English in \(language.rawValue)")
+                XCTAssertFalse(translation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+    }
+
     func testTranslationsPreserveFormatSpecifiers() throws {
         for key in Self.formattedKeys {
             let english = try formatSpecifiers(in: L10n.string(key, language: .english))

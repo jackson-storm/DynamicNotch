@@ -157520,6 +157520,962 @@
         }
       }
     },
+    "settings.privacy.onlineLookups.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعطيل عمليات البحث الاختيارية عبر الإنترنت"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изключване на незадължителните онлайн справки"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ঐচ্ছিক অনলাইন অনুসন্ধান বন্ধ করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva les consultes en línia opcionals"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnout volitelné online vyhledávání"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktiver valgfrie onlineopslag"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionale Online-Abfragen deaktivieren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απενεργοποίηση προαιρετικών διαδικτυακών αναζητήσεων"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable optional online lookups"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar consultas en línea opcionales"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غیرفعال کردن جست‌وجوهای آنلاین اختیاری"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poista valinnaiset verkkokyselyt käytöstä"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-disable ang mga opsyonal na online na paghahanap"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les recherches en ligne facultatives"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השבתת חיפושים מקוונים אופציונליים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वैकल्पिक ऑनलाइन खोजें बंद करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključi neobavezne mrežne upite"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcionális online lekérdezések kikapcsolása"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nonaktifkan pencarian online opsional"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva le consultazioni online facoltative"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意のオンライン検索を無効にする"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қосымша онлайн іздеулерді өшіру"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택적 온라인 조회 비활성화"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyahdayakan carian dalam talian pilihan"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktiver valgfrie nettoppslag"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionele online zoekopdrachten uitschakelen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłącz opcjonalne wyszukiwania online"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar consultas online opcionais"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dezactivează căutările online opționale"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключить необязательные онлайн-запросы"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnúť voliteľné online vyhľadávanie"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искључи необавезне претраге на мрежи"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inaktivera valfria nätuppslag"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดการค้นหาออนไลน์ที่ไม่จำเป็น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İsteğe bağlı çevrimiçi sorguları devre dışı bırak"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимкнути необов’язкові онлайн-запити"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt tra cứu trực tuyến tùy chọn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用可选的在线查询"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用選用的線上查詢"
+          }
+        }
+      }
+    },
+    "settings.privacy.onlineLookups.desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف جلب كلمات الأغاني عبر الإنترنت وتحديد موقع عنوان IP العام لشبكة VPN والتحقق من تحديثات التطبيق. يلزم إعادة التشغيل."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спира онлайн текстовете на песни, местоположението по публичния IP адрес на VPN и проверките за обновления на приложението. Необходим е рестарт."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অনলাইন গানের কথা, VPN-এর পাবলিক IP-ভিত্তিক অবস্থান এবং অ্যাপের আপডেট পরীক্ষা বন্ধ করুন। পুনরায় চালু করতে হবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva les lletres de cançons en línia, la ubicació per IP pública de la VPN i les comprovacions d’actualitzacions de l’app. Cal reiniciar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypne online texty písní, zjišťování polohy podle veřejné IP adresy VPN a kontroly aktualizací aplikace. Je nutný restart."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå sangtekster på nettet, placering via VPN'ens offentlige IP-adresse og søgning efter appopdateringer fra. Genstart er påkrævet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deaktiviert Online-Songtexte, die Standortabfrage anhand der öffentlichen VPN-IP-Adresse und die Suche nach App-Updates. Neustart erforderlich."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απενεργοποιεί τους διαδικτυακούς στίχους, τον εντοπισμό μέσω της δημόσιας IP του VPN και τον έλεγχο ενημερώσεων της εφαρμογής. Απαιτείται επανεκκίνηση."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off online lyrics, VPN public-IP location and app update checks. Restart required."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva las letras de canciones en línea, la ubicación por IP pública de la VPN y la búsqueda de actualizaciones de la app. Es necesario reiniciar."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دریافت آنلاین متن آهنگ، مکان‌یابی با IP عمومی VPN و بررسی به‌روزرسانی برنامه را غیرفعال می‌کند. راه‌اندازی مجدد لازم است."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poistaa käytöstä verkon laulunsanojen haun, VPN:n julkiseen IP-osoitteeseen perustuvan sijainnin haun ja sovelluksen päivitystarkistukset. Uudelleenkäynnistys vaaditaan."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-off ang online na lyrics, lokasyon batay sa pampublikong IP ng VPN, at pagsusuri ng mga update ng app. Kailangang i-restart."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactive les paroles en ligne, la localisation par IP publique du VPN et la recherche de mises à jour de l’app. Redémarrage requis."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "משבית אחזור מילות שירים באינטרנט, איתור מיקום לפי כתובת ה-IP הציבורית של ה-VPN ובדיקת עדכוני האפליקציה. נדרשת הפעלה מחדש."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑनलाइन गीत के बोल, VPN के सार्वजनिक IP से स्थान और ऐप अपडेट की जाँच बंद करें। पुनः चालू करना आवश्यक है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključuje mrežne tekstove pjesama, lokaciju prema javnoj IP adresi VPN-a i provjere ažuriranja aplikacije. Potrebno je ponovno pokretanje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kikapcsolja az online dalszövegeket, a VPN nyilvános IP-címe alapján történő helymeghatározást és az alkalmazásfrissítések keresését. Újraindítás szükséges."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nonaktifkan lirik online, lokasi berdasarkan IP publik VPN, dan pemeriksaan pembaruan aplikasi. Perlu memulai ulang."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva i testi dei brani online, la posizione tramite IP pubblico della VPN e la verifica degli aggiornamenti dell’app. È necessario riavviare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンライン歌詞、VPN のパブリック IP に基づく位置情報、アプリのアップデート確認を無効にします。再起動が必要です。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Онлайн ән мәтіндерін, VPN-нің жалпыға қолжетімді IP мекенжайы бойынша орынды анықтауды және қолданба жаңартуларын тексеруді өшіреді. Қайта іске қосу қажет."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온라인 가사, VPN 공용 IP 기반 위치 조회 및 앱 업데이트 확인을 끕니다. 재시작이 필요합니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyahdayakan lirik dalam talian, lokasi berdasarkan IP awam VPN dan semakan kemas kini aplikasi. Mula semula diperlukan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slår av sangtekster på nett, posisjon basert på VPN-ens offentlige IP-adresse og søk etter appoppdateringer. Omstart kreves."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schakelt online songteksten, locatie op basis van het openbare IP-adres van de VPN en controleren op app-updates uit. Herstart vereist."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłącza teksty utworów online, ustalanie lokalizacji na podstawie publicznego adresu IP VPN i sprawdzanie aktualizacji aplikacji. Wymagane ponowne uruchomienie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativa letras de músicas online, localização pelo IP público da VPN e verificação de atualizações da aplicação. É necessário reiniciar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dezactivează versurile online, localizarea după adresa IP publică a VPN-ului și verificarea actualizărilor aplicației. Este necesară repornirea."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключает поиск текстов песен в интернете, определение местоположения по публичному IP-адресу VPN и проверку обновлений приложения. Требуется перезапуск."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypína online texty skladieb, zisťovanie polohy podľa verejnej IP adresy VPN a kontrolu aktualizácií aplikácie. Vyžaduje sa reštart."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искључује текстове песама на мрежи, локацију на основу јавне IP адресе VPN-а и провере ажурирања апликације. Потребно је поновно покретање."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stänger av låttexter online, plats baserad på VPN:ens offentliga IP-adress och sökning efter appuppdateringar. Omstart krävs."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดเนื้อเพลงออนไลน์ การค้นหาตำแหน่งจาก IP สาธารณะของ VPN และการตรวจสอบการอัปเดตแอป ต้องเริ่มแอปใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çevrimiçi şarkı sözlerini, VPN'in genel IP adresine göre konumu ve uygulama güncelleme denetimlerini kapatır. Yeniden başlatma gerekir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимикає пошук текстів пісень онлайн, визначення місця за публічною IP-адресою VPN і перевірку оновлень застосунку. Потрібен перезапуск."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt lời bài hát trực tuyến, vị trí dựa trên IP công khai của VPN và kiểm tra bản cập nhật ứng dụng. Cần khởi động lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用在线歌词、基于 VPN 公网 IP 的位置查询和应用更新检查。需要重新启动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用線上歌詞、根據 VPN 公用 IP 的位置查詢與 App 更新檢查。需要重新啟動。"
+          }
+        }
+      }
+    },
+    "settings.privacy.onlineLookups.restart": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعد تشغيل DynamicNotch لتطبيق هذا التغيير."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рестартирайте DynamicNotch, за да приложите промяната."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরিবর্তনটি প্রয়োগ করতে DynamicNotch পুনরায় চালু করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinicia DynamicNotch per aplicar aquest canvi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro použití změny restartujte DynamicNotch."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genstart DynamicNotch for at anvende ændringen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starte DynamicNotch neu, um die Änderung zu übernehmen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επανεκκινήστε το DynamicNotch για να εφαρμοστεί η αλλαγή."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart DynamicNotch to apply this change."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinicia DynamicNotch para aplicar el cambio."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای اعمال این تغییر، DynamicNotch را دوباره راه‌اندازی کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käynnistä DynamicNotch uudelleen, jotta muutos tulee voimaan."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-restart ang DynamicNotch para mailapat ang pagbabago."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redémarrez DynamicNotch pour appliquer ce changement."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להפעיל מחדש את DynamicNotch כדי להחיל את השינוי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बदलाव लागू करने के लिए DynamicNotch को पुनः चालू करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponovno pokrenite DynamicNotch za primjenu promjene."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A módosítás alkalmazásához indítsa újra a DynamicNotch alkalmazást."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai ulang DynamicNotch untuk menerapkan perubahan ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia DynamicNotch per applicare la modifica."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更を適用するには DynamicNotch を再起動してください。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өзгерісті қолдану үшін DynamicNotch қолданбасын қайта іске қосыңыз."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "변경 사항을 적용하려면 DynamicNotch를 재시작하세요."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulakan semula DynamicNotch untuk menggunakan perubahan ini."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start DynamicNotch på nytt for å ta i bruk endringen."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herstart DynamicNotch om de wijziging toe te passen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchom ponownie DynamicNotch, aby zastosować zmianę."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinicie o DynamicNotch para aplicar a alteração."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repornește DynamicNotch pentru a aplica modificarea."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перезапустите DynamicNotch, чтобы применить изменение."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na použitie zmeny reštartujte DynamicNotch."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поново покрените DynamicNotch да бисте применили промену."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starta om DynamicNotch för att tillämpa ändringen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่ม DynamicNotch ใหม่เพื่อใช้การเปลี่ยนแปลงนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişikliği uygulamak için DynamicNotch'u yeniden başlatın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перезапустіть DynamicNotch, щоб застосувати зміну."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khởi động lại DynamicNotch để áp dụng thay đổi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新启动 DynamicNotch 以应用此更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新啟動 DynamicNotch 以套用此變更。"
+          }
+        }
+      }
+    },
+    "settings.privacy.onlineLookups.warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند التعطيل، تحقق يدويًا من صفحة الإصدارات بحثًا عن تحديثات الأمان. هذا الإعداد ليس جدار حماية."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При изключване проверявайте ръчно страницата с версии за обновления на сигурността. Тази настройка не е защитна стена."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বন্ধ থাকলে নিরাপত্তা আপডেটের জন্য রিলিজ পৃষ্ঠা নিজে পরীক্ষা করুন। এই সেটিংটি ফায়ারওয়াল নয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si ho desactives, comprova manualment les actualitzacions de seguretat a la pàgina de versions. Aquesta opció no és un tallafoc."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po vypnutí ručně kontrolujte bezpečnostní aktualizace na stránce vydání. Toto nastavení není firewall."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Når funktionen er slået fra, skal du manuelt tjekke udgivelsessiden for sikkerhedsopdateringer. Indstillingen er ikke en firewall."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe bei deaktivierter Funktion die Release-Seite manuell auf Sicherheitsupdates. Diese Einstellung ist keine Firewall."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όταν είναι απενεργοποιημένο, ελέγχετε μη αυτόματα τη σελίδα εκδόσεων για ενημερώσεις ασφαλείας. Η ρύθμιση δεν είναι τείχος προστασίας."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When disabled, check the release page manually for security updates. This setting is not a firewall."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si lo desactivas, comprueba manualmente las actualizaciones de seguridad en la página de versiones. Este ajuste no es un cortafuegos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در صورت غیرفعال بودن، صفحه انتشارها را به‌صورت دستی برای به‌روزرسانی‌های امنیتی بررسی کنید. این تنظیم دیوار آتش نیست."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kun toiminto on pois käytöstä, tarkista tietoturvapäivitykset manuaalisesti julkaisusivulta. Tämä asetus ei ole palomuuri."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapag naka-disable, manu-manong tingnan ang pahina ng mga release para sa mga security update. Hindi firewall ang setting na ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si l’option est désactivée, consultez manuellement la page des versions pour les mises à jour de sécurité. Ce réglage n’est pas un pare-feu."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כאשר האפשרות מושבתת, יש לבדוק ידנית בדף הגרסאות אם קיימים עדכוני אבטחה. הגדרה זו אינה חומת אש."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंद होने पर सुरक्षा अपडेट के लिए रिलीज़ पेज की स्वयं जाँच करें। यह सेटिंग फ़ायरवॉल नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kada je isključeno, ručno provjeravajte sigurnosna ažuriranja na stranici izdanja. Ova postavka nije vatrozid."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kikapcsolás esetén manuálisan ellenőrizze a kiadások oldalán a biztonsági frissítéseket. Ez a beállítás nem tűzfal."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika dinonaktifkan, periksa halaman rilis secara manual untuk pembaruan keamanan. Pengaturan ini bukan firewall."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se disattivi l’opzione, controlla manualmente gli aggiornamenti di sicurezza nella pagina delle versioni. Questa impostazione non è un firewall."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無効にした場合は、リリースページでセキュリティアップデートを手動で確認してください。この設定はファイアウォールではありません。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өшірілгенде, қауіпсіздік жаңартуларын шығарылымдар бетінен қолмен тексеріңіз. Бұл параметр желіаралық қалқан емес."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비활성화한 경우 릴리스 페이지에서 보안 업데이트를 수동으로 확인하세요. 이 설정은 방화벽이 아닙니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apabila dinyahdayakan, semak halaman keluaran secara manual untuk kemas kini keselamatan. Tetapan ini bukan tembok api."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Når funksjonen er deaktivert, sjekk utgivelsessiden manuelt for sikkerhetsoppdateringer. Denne innstillingen er ikke en brannmur."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleer bij uitschakeling handmatig de releasepagina op beveiligingsupdates. Deze instelling is geen firewall."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po wyłączeniu ręcznie sprawdzaj stronę wydań pod kątem aktualizacji zabezpieczeń. To ustawienie nie jest zaporą sieciową."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando desativado, consulte manualmente a página de versões para verificar atualizações de segurança. Esta definição não é uma firewall."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Când opțiunea este dezactivată, verifică manual pagina de versiuni pentru actualizări de securitate. Această setare nu este un firewall."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если функция отключена, проверяйте обновления безопасности вручную на странице релизов. Эта настройка не является межсетевым экраном."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po vypnutí ručne kontrolujte bezpečnostné aktualizácie na stránke vydaní. Toto nastavenie nie je brána firewall."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Када је искључено, ручно проверите страницу издања ради безбедносних ажурирања. Ово подешавање није заштитни зид."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När funktionen är inaktiverad, kontrollera säkerhetsuppdateringar manuellt på versionssidan. Inställningen är inte en brandvägg."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อปิดใช้งาน ให้ตรวจสอบการอัปเดตความปลอดภัยด้วยตนเองที่หน้ารุ่นเผยแพร่ การตั้งค่านี้ไม่ใช่ไฟร์วอลล์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devre dışıyken güvenlik güncellemelerini sürümler sayfasından elle denetleyin. Bu ayar bir güvenlik duvarı değildir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо функцію вимкнено, перевіряйте оновлення безпеки вручну на сторінці випусків. Це налаштування не є брандмауером."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi đã tắt, hãy kiểm tra thủ công trang phát hành để tìm bản cập nhật bảo mật. Cài đặt này không phải là tường lửa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用后，请手动查看发布页面上的安全更新。此设置并非防火墙。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停用後，請手動查看版本發布頁面上的安全性更新。此設定並非防火牆。"
+          }
+        }
+      }
+    },
     "settings.reset.action": {
       "extractionState": "manual",
       "localizations": {
@@ -186196,6 +187152,245 @@
           "stringUnit": {
             "state": "translated",
             "value": "立即檢查"
+          }
+        }
+      }
+    },
+    "settings.update.onlineChecksDisabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التحقق من التحديثات عبر الإنترنت معطّل في هذه الجلسة. تحقق يدويًا من صفحة الإصدارات."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Онлайн проверките за обновления са изключени за тази сесия. Проверете ръчно страницата с версии."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সেশনে অনলাইন আপডেট পরীক্ষা বন্ধ আছে। রিলিজ পৃষ্ঠা নিজে পরীক্ষা করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les comprovacions d’actualitzacions en línia estan desactivades en aquesta sessió. Consulta manualment la pàgina de versions."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online kontroly aktualizací jsou v této relaci vypnuté. Ručně zkontrolujte stránku vydání."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online søgning efter opdateringer er slået fra i denne session. Tjek udgivelsessiden manuelt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Online-Suche nach Updates ist für diese Sitzung deaktiviert. Prüfe die Release-Seite manuell."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι διαδικτυακοί έλεγχοι ενημερώσεων είναι απενεργοποιημένοι για αυτήν τη συνεδρία. Ελέγξτε μη αυτόματα τη σελίδα εκδόσεων."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online update checks are disabled for this session. Check the release page manually."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La búsqueda de actualizaciones en línea está desactivada durante esta sesión. Consulta manualmente la página de versiones."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بررسی آنلاین به‌روزرسانی‌ها در این نشست غیرفعال است. صفحه انتشارها را دستی بررسی کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verkon päivitystarkistukset ovat pois käytöstä tämän istunnon ajan. Tarkista julkaisusivu manuaalisesti."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naka-disable ang online na pagsusuri ng update sa session na ito. Manu-manong tingnan ang pahina ng mga release."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recherche de mises à jour en ligne est désactivée pour cette session. Consultez manuellement la page des versions."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בדיקת עדכונים מקוונת מושבתת להפעלה הנוכחית. יש לבדוק ידנית את דף הגרסאות."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस सत्र में ऑनलाइन अपडेट की जाँच बंद है। रिलीज़ पेज की स्वयं जाँच करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mrežne provjere ažuriranja isključene su za ovu sesiju. Ručno provjerite stranicu izdanja."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az online frissítéskeresés ebben a munkamenetben ki van kapcsolva. Ellenőrizze manuálisan a kiadások oldalát."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemeriksaan pembaruan online dinonaktifkan untuk sesi ini. Periksa halaman rilis secara manual."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La verifica degli aggiornamenti online è disattivata per questa sessione. Consulta manualmente la pagina delle versioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このセッションではオンラインのアップデート確認が無効です。リリースページを手動で確認してください。"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы сеанста онлайн жаңарту тексерістері өшірілген. Шығарылымдар бетін қолмен тексеріңіз."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 세션에서는 온라인 업데이트 확인이 비활성화되어 있습니다. 릴리스 페이지를 수동으로 확인하세요."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semakan kemas kini dalam talian dinyahdayakan untuk sesi ini. Semak halaman keluaran secara manual."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Søk etter oppdateringer på nett er deaktivert i denne økten. Sjekk utgivelsessiden manuelt."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online controleren op updates is uitgeschakeld voor deze sessie. Controleer handmatig de releasepagina."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdzanie aktualizacji online jest wyłączone w tej sesji. Ręcznie sprawdź stronę wydań."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A verificação online de atualizações está desativada nesta sessão. Consulte manualmente a página de versões."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificarea online a actualizărilor este dezactivată pentru această sesiune. Consultă manual pagina de versiuni."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Онлайн-проверка обновлений отключена для текущего сеанса. Проверьте страницу релизов вручную."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online kontrola aktualizácií je pre túto reláciu vypnutá. Ručne skontrolujte stránku vydaní."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Провера ажурирања на мрежи искључена је за ову сесију. Ручно проверите страницу издања."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sökning efter uppdateringar online är inaktiverad för den här sessionen. Kontrollera versionssidan manuellt."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การตรวจสอบการอัปเดตออนไลน์ถูกปิดในเซสชันนี้ โปรดตรวจสอบหน้ารุ่นเผยแพร่ด้วยตนเอง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oturumda çevrimiçi güncelleme denetimleri devre dışı. Sürümler sayfasını elle kontrol edin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Онлайн-перевірку оновлень вимкнено для цього сеансу. Перевірте сторінку випусків вручну."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tính năng kiểm tra bản cập nhật trực tuyến đã tắt trong phiên này. Hãy kiểm tra thủ công trang phát hành."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次会话已停用在线更新检查。请手动查看发布页面。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次工作階段已停用線上更新檢查。請手動查看版本發布頁面。"
           }
         }
       }

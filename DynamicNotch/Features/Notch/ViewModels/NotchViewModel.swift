@@ -661,14 +661,18 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
                     newModel.temporaryNotificationContent == nil &&
                     self.engine.isTransitioning
 
+                let wasTallTemporaryDismiss = self.notchModel.temporaryNotificationContent != nil &&
+                    self.notchModel.size.height > self.notchModel.baseHeight &&
+                    newModel.temporaryNotificationContent == nil
+
                 let isNowExpanded = newModel.isExpanded ||
                     newModel.isLiveActivityExpanded ||
                     newModel.size.height > newModel.baseHeight + 1
 
-                let hasContentAfter = newModel.content != nil || wasSecondaryDismissTransition
+                let hasContentAfter = newModel.content != nil || wasSecondaryDismissTransition || wasTallTemporaryDismiss
 
                 self.geometryCoordinator.handleCollapseTransition(
-                    wasExpanded: wasExpanded || wasSecondaryDismissTransition,
+                    wasExpanded: wasExpanded || wasSecondaryDismissTransition || wasTallTemporaryDismiss,
                     isNowExpanded: isNowExpanded,
                     hasContentAfterTransition: hasContentAfter,
                     expandedHeight: self.notchModel.size.height,

@@ -151,11 +151,6 @@ final class SettingsViewModel: ObservableObject, NotchSettingsProviding {
         set { application.appLanguage = newValue }
     }
 
-    var notchLanguage: DynamicNotchLanguage {
-        get { application.notchLanguage }
-        set { application.notchLanguage = newValue }
-    }
-
     var notchExpandInteraction: NotchExpandInteraction {
         get { application.notchExpandInteraction }
         set { application.notchExpandInteraction = newValue }

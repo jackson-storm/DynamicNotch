@@ -75,12 +75,15 @@ struct LockScreenNotchView: NotchCompactView {
             .font(.system(size: isNotchlessScreen ? 14 : 16, weight: .medium))
             .foregroundStyle(.white)
             .scaleEffect(isCompactFaceIDActive ? 1.4 : 1.0)
+            .id(isCompactFaceIDActive)
+            .transition(.blurAndFade.animation(.spring(response: 0.6)))
     }
 
     var compactTrailing: some View {
         if isCompactFaceIDActive {
             ScanAnimationView(media: scanMedia, tintColor: headlineColor)
                 .frame(width: isNotchlessScreen ? 28 : 32, height: isNotchlessScreen ? 28 : 32)
+                .transition(.blurAndFade.combined(with: .opacity).animation(.spring(response: 0.6)))
         }
     }
 
@@ -89,16 +92,16 @@ struct LockScreenNotchView: NotchCompactView {
         if isCompactFaceIDActive {
             ScanAnimationView(media: scanMedia, tintColor: headlineColor)
                 .frame(width: 22, height: 22)
+                .transition(.blurAndFade.combined(with: .opacity).animation(.spring(response: 0.6)))
         } else {
             Image(systemName: isUnlocked ? "lock.open.fill" : "lock.fill")
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(.white)
+                .transition(.blurAndFade.combined(with: .opacity).animation(.spring(response: 0.6)))
         }
     }
 
     var body: some View {
         compactBody
-            .animation(.spring(response: 0.46, dampingFraction: 0.78), value: isUnlocked)
-            .animation(.spring(response: 0.46, dampingFraction: 0.78), value: isCompactFaceIDActive)
     }
 }

@@ -19,7 +19,7 @@ struct NotchView: View {
             settingsViewModel: settingsViewModel
         )
         .environment(\.notchScale, notchViewModel.notchModel.scale)
-        .environment(\.locale, settingsViewModel.application.notchLanguage.effectiveNotchLanguage.locale)
+        .environment(\.locale, settingsViewModel.application.appLanguage.locale)
         .overlay {
             NotchDragAndDropDestinationOverlay(
                 airDropViewModel: airDropViewModel,

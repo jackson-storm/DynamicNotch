@@ -477,9 +477,7 @@
         }
       }
     },
-    "%@%%" : {
-
-    },
+    "%@%%" : {},
     "%lld" : {
       "localizations" : {
         "ar" : {
@@ -1195,9 +1193,7 @@
         }
       }
     },
-    "0:00" : {
-
-    },
+    "0:00" : {},
     "00:10" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25820,7 +25816,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kop."
+            "value" : "Kop"
           }
         },
         "en" : {
@@ -25832,25 +25828,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cop."
+            "value" : "Cop"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cop."
+            "value" : "Cop"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коп."
+            "value" : "Коп"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复制.."
+            "value" : "复制"
           }
         }
       }
@@ -25861,7 +25857,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lösch."
+            "value" : "Lösch"
           }
         },
         "en" : {
@@ -25873,25 +25869,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elim.."
+            "value" : "Elim"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suppr."
+            "value" : "Suppr"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удал.."
+            "value" : "Удал"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "删除...."
+            "value" : "删除"
           }
         }
       }
@@ -25914,25 +25910,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver.."
+            "value" : "Ver"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir."
+            "value" : "Voir"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смот."
+            "value" : "Смот"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看..."
+            "value" : "查看"
           }
         }
       }
@@ -25943,7 +25939,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laden..."
+            "value" : "Laden"
           }
         },
         "en" : {
@@ -25961,19 +25957,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge.."
+            "value" : "Charge"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зарядка."
+            "value" : "Зарядка"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在充电中..."
+            "value" : "正在充电中"
           }
         }
       }
@@ -25984,7 +25980,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akku voll..."
+            "value" : "Akku voll"
           }
         },
         "en" : {
@@ -25996,13 +25992,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bat. llena.."
+            "value" : "Bat. llena"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Batt. plein."
+            "value" : "Batt. plein"
           }
         },
         "ru" : {
@@ -26014,7 +26010,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "电池已充满电......"
+            "value" : "电池已充满电"
           }
         }
       }
@@ -26025,7 +26021,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr Mac ist voll geladen.."
+            "value" : "Ihr Mac ist voll geladen"
           }
         },
         "en" : {
@@ -26037,13 +26033,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu Mac está cargado 100%.."
+            "value" : "Tu Mac está cargado 100%"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre Mac est rechargé...."
+            "value" : "Votre Mac est rechargé"
           }
         },
         "ru" : {
@@ -26055,7 +26051,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的 Mac 电池现已完全充满电.........."
+            "value" : "您的 Mac 电池现已完全充满电"
           }
         }
       }
@@ -26066,7 +26062,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stromsparmodus aktiv.."
+            "value" : "Stromsparmodus aktiv"
           }
         },
         "en" : {
@@ -26096,7 +26092,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "低电量模式已开启.............."
+            "value" : "低电量模式已开启"
           }
         }
       }
@@ -26107,7 +26103,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akku schw.."
+            "value" : "Akku schw"
           }
         },
         "en" : {
@@ -26119,13 +26115,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bat. baja.."
+            "value" : "Bat. baja"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Batt. faib."
+            "value" : "Batt. faib"
           }
         },
         "ru" : {
@@ -26137,7 +26133,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "电池电量不足....."
+            "value" : "电池电量不足"
           }
         }
       }
@@ -26148,7 +26144,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", Laden wird empfohlen.........."
+            "value" : ", Laden wird empfohlen"
           }
         },
         "en" : {
@@ -26160,25 +26156,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", se recomienda cargar ahora...."
+            "value" : ", se recomienda cargar ahora"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", il est recommandé de charger.."
+            "value" : ", il est recommandé de charger"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", рекомендуется зарядить Mac...."
+            "value" : ", рекомендуется зарядить Mac"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "，建议尽快连接电源充电....................."
+            "value" : "，建议尽快连接电源充电"
           }
         }
       }
@@ -26189,7 +26185,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stromsparmodus einschalten...."
+            "value" : "Stromsparmodus einschalten"
           }
         },
         "en" : {
@@ -26213,13 +26209,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включите режим энергосбереж..."
+            "value" : "Включите режим энергосбереж"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启低电量模式或尽快连接充电器..............."
+            "value" : "开启低电量模式或尽快连接充电器"
           }
         }
       }
@@ -26230,7 +26226,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akku voll..."
+            "value" : "Akku voll"
           }
         },
         "en" : {
@@ -26242,13 +26238,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bat. llena.."
+            "value" : "Bat. llena"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Batt. plein."
+            "value" : "Batt. plein"
           }
         },
         "ru" : {
@@ -26260,7 +26256,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "电池已充满电......"
+            "value" : "电池已充满电"
           }
         }
       }
@@ -26271,7 +26267,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akku schw.."
+            "value" : "Akku schw"
           }
         },
         "en" : {
@@ -26283,13 +26279,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bat. baja.."
+            "value" : "Bat. baja"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Batt. faib."
+            "value" : "Batt. faib"
           }
         },
         "ru" : {
@@ -26301,7 +26297,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "电池电量不足....."
+            "value" : "电池电量不足"
           }
         }
       }
@@ -26330,7 +26326,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecté."
+            "value" : "Connecté"
           }
         },
         "ru" : {
@@ -26342,7 +26338,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设备已连接...."
+            "value" : "设备已连接"
           }
         }
       }
@@ -26353,7 +26349,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ganzt.."
+            "value" : "Ganzt"
           }
         },
         "en" : {
@@ -26365,7 +26361,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo d."
+            "value" : "Todo d"
           }
         },
         "fr" : {
@@ -26377,13 +26373,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Весь д."
+            "value" : "Весь д"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全天日程..."
+            "value" : "全天日程"
           }
         }
       }
@@ -26394,7 +26390,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ohne Ort......"
+            "value" : "Ohne Ort"
           }
         },
         "en" : {
@@ -26406,25 +26402,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin ubicación."
+            "value" : "Sin ubicación"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lieu non spéc."
+            "value" : "Lieu non spéc"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без места....."
+            "value" : "Без места"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未指定活动地点......."
+            "value" : "未指定活动地点"
           }
         }
       }
@@ -26435,7 +26431,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teilnehmen.."
+            "value" : "Teilnehmen"
           }
         },
         "en" : {
@@ -26447,13 +26443,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unirse......"
+            "value" : "Unirse"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rejoindre..."
+            "value" : "Rejoindre"
           }
         },
         "ru" : {
@@ -26465,7 +26461,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加入线上会议......"
+            "value" : "加入线上会议"
           }
         }
       }
@@ -26476,7 +26472,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Ereignisse.."
+            "value" : "Keine Ereignisse"
           }
         },
         "en" : {
@@ -26488,25 +26484,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay eventos...."
+            "value" : "No hay eventos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun événement..."
+            "value" : "Aucun événement"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет событий......."
+            "value" : "Нет событий"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有即将发生的日历日程......."
+            "value" : "没有即将发生的日历日程"
           }
         }
       }
@@ -26529,25 +26525,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evento priv.."
+            "value" : "Evento priv"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Événement pr."
+            "value" : "Événement pr"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Личное событ."
+            "value" : "Личное событ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "私密日历活动......."
+            "value" : "私密日历活动"
           }
         }
       }
@@ -26629,7 +26625,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全部."
+            "value" : "全部"
           }
         }
       }
@@ -26652,25 +26648,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d arch."
+            "value" : "%d arch"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d fich."
+            "value" : "%d fich"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d файл."
+            "value" : "%d файл"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%d 个文件.."
+            "value" : "%d 个文件"
           }
         }
       }
@@ -26681,7 +26677,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bere."
+            "value" : "Bere"
           }
         },
         "en" : {
@@ -26699,7 +26695,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prêt."
+            "value" : "Prêt"
           }
         },
         "ru" : {
@@ -26711,7 +26707,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "就绪..."
+            "value" : "就绪"
           }
         }
       }
@@ -26722,37 +26718,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sende Objekte..."
+            "value" : "Sende Objekte"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sending items..."
+            "value" : "Sending items"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enviando items.."
+            "value" : "Enviando items"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoi éléments.."
+            "value" : "Envoi éléments"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправка файл..."
+            "value" : "Отправка файл"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在发送项目.........."
+            "value" : "正在发送项目"
           }
         }
       }
@@ -26775,7 +26771,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transf. complet.."
+            "value" : "Transf. complet"
           }
         },
         "fr" : {
@@ -26787,13 +26783,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Передача заверш.."
+            "value" : "Передача заверш"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "项目传输已成功完成........"
+            "value" : "项目传输已成功完成"
           }
         }
       }
@@ -26804,7 +26800,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fehler Übertr.."
+            "value" : "Fehler Übertr"
           }
         },
         "en" : {
@@ -26816,7 +26812,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error transf..."
+            "value" : "Error transf"
           }
         },
         "fr" : {
@@ -26828,13 +26824,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сбой передачи.."
+            "value" : "Сбой передачи"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "项目传输失败........."
+            "value" : "项目传输失败"
           }
         }
       }
@@ -26845,7 +26841,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abl."
+            "value" : "Abl"
           }
         },
         "en" : {
@@ -26863,19 +26859,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bac."
+            "value" : "Bac"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Лот."
+            "value" : "Лот"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "托盘.."
+            "value" : "托盘"
           }
         }
       }
@@ -26886,7 +26882,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sicher trennen...."
+            "value" : "Sicher trennen"
           }
         },
         "en" : {
@@ -26904,19 +26900,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retrait en sécur.."
+            "value" : "Retrait en sécur"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Можно отключать..."
+            "value" : "Можно отключать"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "现在可以安全拔出设备........"
+            "value" : "现在可以安全拔出设备"
           }
         }
       }
@@ -26927,7 +26923,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Kamerazug.."
+            "value" : "Kein Kamerazug"
           }
         },
         "en" : {
@@ -26939,25 +26935,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin acceso cám.."
+            "value" : "Sin acceso cám"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas d'accès cam."
+            "value" : "Pas d'accès cam"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет доступа к к."
+            "value" : "Нет доступа к к"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未获得相机访问权限......."
+            "value" : "未获得相机访问权限"
           }
         }
       }
@@ -26968,7 +26964,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID bereit.."
+            "value" : "Face ID bereit"
           }
         },
         "en" : {
@@ -26980,7 +26976,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID listo..."
+            "value" : "Face ID listo"
           }
         },
         "fr" : {
@@ -26998,7 +26994,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "面容 ID 已设置完成....."
+            "value" : "面容 ID 已设置完成"
           }
         }
       }
@@ -27009,7 +27005,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kannst Face ID jetzt zum Entsperren nutzen....."
+            "value" : "Du kannst Face ID jetzt zum Entsperren nutzen"
           }
         },
         "en" : {
@@ -27027,7 +27023,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez utiliser Face ID pour déverrouiller..."
+            "value" : "Vous pouvez utiliser Face ID pour déverrouiller"
           }
         },
         "ru" : {
@@ -27039,7 +27035,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您现在可以使用面容 ID 更加迅速且安全地解锁您的 Mac 设备了................."
+            "value" : "您现在可以使用面容 ID 更加迅速且安全地解锁您的 Mac 设备了"
           }
         }
       }
@@ -27050,13 +27046,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bringe dein Gesicht in den Kamerarahmen und bewege den Kopf..."
+            "value" : "Bringe dein Gesicht in den Kamerarahmen und bewege den Kopf"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Position your face in the camera frame and move head to scan.."
+            "value" : "Position your face in the camera frame and move head to scan"
           }
         },
         "es" : {
@@ -27074,13 +27070,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поместите лицо в рамку камеры и поверните голову для скана...."
+            "value" : "Поместите лицо в рамку камеры и поверните голову для скана"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将面部置于摄像头取景框内，并根据屏幕提示转动头部以完成扫描................................."
+            "value" : "将面部置于摄像头取景框内，并根据屏幕提示转动头部以完成扫描"
           }
         }
       }
@@ -27091,7 +27087,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID einr.."
+            "value" : "Face ID einr"
           }
         },
         "en" : {
@@ -27121,7 +27117,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置面容 ID 服务...."
+            "value" : "设置面容 ID 服务"
           }
         }
       }
@@ -27162,7 +27158,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "专注..."
+            "value" : "专注"
           }
         }
       }
@@ -27173,7 +27169,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht stören.."
+            "value" : "Nicht stören"
           }
         },
         "en" : {
@@ -27185,25 +27181,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No molestar..."
+            "value" : "No molestar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne pas dérang."
+            "value" : "Ne pas dérang"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не беспокоить."
+            "value" : "Не беспокоить"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "勿扰模式开启........"
+            "value" : "勿扰模式开启"
           }
         }
       }
@@ -27214,7 +27210,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fahren."
+            "value" : "Fahren"
           }
         },
         "en" : {
@@ -27226,25 +27222,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conduc."
+            "value" : "Conduc"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cond..."
+            "value" : "Cond"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За рул."
+            "value" : "За рул"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "驾驶模式..."
+            "value" : "驾驶模式"
           }
         }
       }
@@ -27279,13 +27275,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фитнес."
+            "value" : "Фитнес"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "健身训练..."
+            "value" : "健身训练"
           }
         }
       }
@@ -27314,19 +27310,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeux.."
+            "value" : "Jeux"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Игры.."
+            "value" : "Игры"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "游戏模式.."
+            "value" : "游戏模式"
           }
         }
       }
@@ -27337,7 +27333,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Achtsamk..."
+            "value" : "Achtsamk"
           }
         },
         "en" : {
@@ -27349,25 +27345,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atenc. ple."
+            "value" : "Atenc. ple"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pleine con."
+            "value" : "Pleine con"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Осознанн..."
+            "value" : "Осознанн"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正念思考模式....."
+            "value" : "正念思考模式"
           }
         }
       }
@@ -27408,7 +27404,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关闭."
+            "value" : "关闭"
           }
         }
       }
@@ -27425,7 +27421,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On."
+            "value" : "On"
           }
         },
         "es" : {
@@ -27449,7 +27445,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启."
+            "value" : "开启"
           }
         }
       }
@@ -27460,7 +27456,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privat.."
+            "value" : "Privat"
           }
         },
         "en" : {
@@ -27478,19 +27474,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perso..."
+            "value" : "Perso"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Личное.."
+            "value" : "Личное"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "个人模式...."
+            "value" : "个人模式"
           }
         }
       }
@@ -27501,7 +27497,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lesen.."
+            "value" : "Lesen"
           }
         },
         "en" : {
@@ -27525,13 +27521,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтение."
+            "value" : "Чтение"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "阅读模式..."
+            "value" : "阅读模式"
           }
         }
       }
@@ -27542,37 +27538,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weniger Unter."
+            "value" : "Weniger Unter"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reduce Interr."
+            "value" : "Reduce Interr"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menos interr.."
+            "value" : "Menos interr"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moins d'inter."
+            "value" : "Moins d'inter"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Меньше увед..."
+            "value" : "Меньше увед"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "减少干扰模式开启......"
+            "value" : "减少干扰模式开启"
           }
         }
       }
@@ -27583,7 +27579,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schl."
+            "value" : "Schl"
           }
         },
         "en" : {
@@ -27601,19 +27597,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Somm."
+            "value" : "Somm"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сон.."
+            "value" : "Сон"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡眠..."
+            "value" : "睡眠"
           }
         }
       }
@@ -27648,13 +27644,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фокусиров."
+            "value" : "Фокусиров"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "专注模式开启...."
+            "value" : "专注模式开启"
           }
         }
       }
@@ -27665,7 +27661,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arb."
+            "value" : "Arb"
           }
         },
         "en" : {
@@ -27689,13 +27685,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Раб."
+            "value" : "Раб"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "工作.."
+            "value" : "工作"
           }
         }
       }
@@ -27718,13 +27714,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pant..."
+            "value" : "Pant"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Écran.."
+            "value" : "Écran"
           }
         },
         "ru" : {
@@ -27736,7 +27732,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示器...."
+            "value" : "显示器"
           }
         }
       }
@@ -27759,25 +27755,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teclado."
+            "value" : "Teclado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clavier."
+            "value" : "Clavier"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Клавиат."
+            "value" : "Клавиат"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "键盘灯....."
+            "value" : "键盘灯"
           }
         }
       }
@@ -27788,7 +27784,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laut.."
+            "value" : "Laut"
           }
         },
         "en" : {
@@ -27800,7 +27796,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volum."
+            "value" : "Volum"
           }
         },
         "fr" : {
@@ -27812,13 +27808,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Громк."
+            "value" : "Громк"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "音量...."
+            "value" : "音量"
           }
         }
       }
@@ -27829,7 +27825,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Wiederg.."
+            "value" : "Keine Wiederg"
           }
         },
         "en" : {
@@ -27841,25 +27837,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada sonando..."
+            "value" : "Nada sonando"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune lecture."
+            "value" : "Aucune lecture"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет воспр......"
+            "value" : "Нет воспр"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当前未播放任何内容......"
+            "value" : "当前未播放任何内容"
           }
         }
       }
@@ -27870,7 +27866,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unbek. Album."
+            "value" : "Unbek. Album"
           }
         },
         "en" : {
@@ -27882,7 +27878,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Álbum descon."
+            "value" : "Álbum descon"
           }
         },
         "fr" : {
@@ -27900,7 +27896,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未知专辑名称......."
+            "value" : "未知专辑名称"
           }
         }
       }
@@ -27911,7 +27907,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unbek. Künstl."
+            "value" : "Unbek. Künstl"
           }
         },
         "en" : {
@@ -27929,19 +27925,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Artiste incon."
+            "value" : "Artiste incon"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неизв. автор.."
+            "value" : "Неизв. автор"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未知艺术家名称......."
+            "value" : "未知艺术家名称"
           }
         }
       }
@@ -27952,7 +27948,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unbek. Titel."
+            "value" : "Unbek. Titel"
           }
         },
         "en" : {
@@ -27964,25 +27960,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pista descon."
+            "value" : "Pista descon"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piste inconn."
+            "value" : "Piste inconn"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неизв. трек.."
+            "value" : "Неизв. трек"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未知曲目名称......."
+            "value" : "未知曲目名称"
           }
         }
       }
@@ -27993,7 +27989,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weiter.."
+            "value" : "Weiter"
           }
         },
         "en" : {
@@ -28005,25 +28001,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continu."
+            "value" : "Continu"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contin.."
+            "value" : "Contin"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дальше.."
+            "value" : "Дальше"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "继续前往...."
+            "value" : "继续前往"
           }
         }
       }
@@ -28058,13 +28054,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вых."
+            "value" : "Вых"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出.."
+            "value" : "退出"
           }
         }
       }
@@ -28087,13 +28083,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listo."
+            "value" : "Listo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Term.."
+            "value" : "Term"
           }
         },
         "ru" : {
@@ -28105,7 +28101,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完成...."
+            "value" : "完成"
           }
         }
       }
@@ -28116,7 +28112,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub auf."
+            "value" : "GitHub auf"
           }
         },
         "en" : {
@@ -28128,13 +28124,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir Git.."
+            "value" : "Abrir Git"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Git."
+            "value" : "Ouvrir Git"
           }
         },
         "ru" : {
@@ -28146,7 +28142,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 GitHub.."
+            "value" : "打开 GitHub"
           }
         }
       }
@@ -28175,19 +28171,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Régl.."
+            "value" : "Ouvrir Régl"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В настройки.."
+            "value" : "В настройки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开系统设置服务....."
+            "value" : "打开系统设置服务"
           }
         }
       }
@@ -28198,7 +28194,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telegram auf."
+            "value" : "Telegram auf"
           }
         },
         "en" : {
@@ -28210,25 +28206,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir TG....."
+            "value" : "Abrir TG"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir TG...."
+            "value" : "Ouvrir TG"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В Telegram..."
+            "value" : "В Telegram"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 Telegram.."
+            "value" : "打开 Telegram"
           }
         }
       }
@@ -28245,7 +28241,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Make sure that the application has been granted all permissions.."
+            "value" : "Make sure that the application has been granted all permissions"
           }
         },
         "es" : {
@@ -28257,19 +28253,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assurez-vous que l'application a reçu toutes les autorisations..."
+            "value" : "Assurez-vous que l'application a reçu toutes les autorisations"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Убедитесь, что приложению предоставлены все необходимые доступы.."
+            "value" : "Убедитесь, что приложению предоставлены все необходимые доступы"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请确保已授予本应用程序在系统设置中所要求的一切必要访问权限以及支持................................"
+            "value" : "请确保已授予本应用程序在系统设置中所要求的一切必要访问权限以及支持"
           }
         }
       }
@@ -28280,7 +28276,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Rechte bestätigen."
+            "value" : "Alle Rechte bestätigen"
           }
         },
         "en" : {
@@ -28292,7 +28288,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmar los permisos."
+            "value" : "Confirmar los permisos"
           }
         },
         "fr" : {
@@ -28310,7 +28306,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "确认所有系统必要的访问权限授权........"
+            "value" : "确认所有系统必要的访问权限授权"
           }
         }
       }
@@ -28321,37 +28317,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib einen Stern auf GitHub – das hilft der Verbreitung ungemein.."
+            "value" : "Gib einen Stern auf GitHub – das hilft der Verbreitung ungemein"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Give it a star on GitHub – it will really help with promotion...."
+            "value" : "Give it a star on GitHub – it will really help with promotion"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dale una estrella en GitHub – ayudará mucho en la promoción......"
+            "value" : "Dale una estrella en GitHub – ayudará mucho en la promoción"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Donnez une étoile sur GitHub – cela aidera vraiment le projet...."
+            "value" : "Donnez une étoile sur GitHub – cela aidera vraiment le projet"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поставьте звезду на GitHub – это сильно поможет продвижению......"
+            "value" : "Поставьте звезду на GitHub – это сильно поможет продвижению"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 GitHub 上为我们点亮一颗 Star 吧——这将极大地帮助该项目的推广与发展！......................"
+            "value" : "在 GitHub 上为我们点亮一颗 Star 吧——这将极大地帮助该项目的推广与发展！"
           }
         }
       }
@@ -28362,7 +28358,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unterstütze App."
+            "value" : "Unterstütze App"
           }
         },
         "en" : {
@@ -28374,25 +28370,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apoya aplicac..."
+            "value" : "Apoya aplicac"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soutenez l'app.."
+            "value" : "Soutenez l'app"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поддержи проект."
+            "value" : "Поддержи проект"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支持该开源项目........."
+            "value" : "支持该开源项目"
           }
         }
       }
@@ -28409,13 +28405,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Join the Telegram channel to stay up-to-date with updates..."
+            "value" : "Join the Telegram channel to stay up-to-date with updates"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Únete al canal de Telegram para estar al día de novedades..."
+            "value" : "Únete al canal de Telegram para estar al día de novedades"
           }
         },
         "fr" : {
@@ -28433,7 +28429,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加入我们的官方 Telegram 交流频道，第一时间获取全新版本动态与更新通知。...................."
+            "value" : "加入我们的官方 Telegram 交流频道，第一时间获取全新版本动态与更新通知。"
           }
         }
       }
@@ -28444,7 +28440,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telegram-Kanal.."
+            "value" : "Telegram-Kanal"
           }
         },
         "en" : {
@@ -28456,13 +28452,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canal Telegram.."
+            "value" : "Canal Telegram"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canal Telegram.."
+            "value" : "Canal Telegram"
           }
         },
         "ru" : {
@@ -28474,7 +28470,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telegram 官方频道..."
+            "value" : "Telegram 官方频道"
           }
         }
       }
@@ -28515,7 +28511,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已保存至: \"%@\"...."
+            "value" : "已保存至: \"%@\""
           }
         }
       }
@@ -28526,7 +28522,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bildschirmaufn.."
+            "value" : "Bildschirmaufn"
           }
         },
         "en" : {
@@ -28538,25 +28534,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grabación pant.."
+            "value" : "Grabación pant"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enreg. de l'écr."
+            "value" : "Enreg. de l'écr"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запись экрана..."
+            "value" : "Запись экрана"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "屏幕录制中..........."
+            "value" : "屏幕录制中"
           }
         }
       }
@@ -28597,7 +28593,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已保存至: \"%@\"...."
+            "value" : "已保存至: \"%@\""
           }
         }
       }
@@ -28608,7 +28604,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aufnahme.."
+            "value" : "Aufnahme"
           }
         },
         "en" : {
@@ -28620,25 +28616,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Captura..."
+            "value" : "Captura"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capture..."
+            "value" : "Capture"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скриншот.."
+            "value" : "Скриншот"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "屏幕截图......"
+            "value" : "屏幕截图"
           }
         }
       }
@@ -28661,25 +28657,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualización d."
+            "value" : "Actualización d"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mise à jour d..."
+            "value" : "Mise à jour d"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Есть обновление."
+            "value" : "Есть обновление"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有可用更新..........."
+            "value" : "有可用更新"
           }
         }
       }
@@ -28720,7 +28716,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "版本: %@...."
+            "value" : "版本: %@"
           }
         }
       }
@@ -28749,19 +28745,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repr.."
+            "value" : "Repr"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прод.."
+            "value" : "Прод"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "继续...."
+            "value" : "继续"
           }
         }
       }
@@ -28784,25 +28780,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar t.."
+            "value" : "Iniciar t"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancer min."
+            "value" : "Lancer min"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Старт тайм."
+            "value" : "Старт тайм"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "启动计时器......"
+            "value" : "启动计时器"
           }
         }
       }
@@ -28843,7 +28839,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "停止.."
+            "value" : "停止"
           }
         }
       }
@@ -28866,13 +28862,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temp.."
+            "value" : "Temp"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minut."
+            "value" : "Minut"
           }
         },
         "ru" : {
@@ -28884,7 +28880,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "计时器..."
+            "value" : "计时器"
           }
         }
       }
@@ -28913,7 +28909,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connecté. (%@)"
+            "value" : "Connecté (%@)"
           }
         },
         "ru" : {
@@ -28925,7 +28921,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已连接线路 (%@)...."
+            "value" : "已连接线路 (%@)"
           }
         }
       }
@@ -28977,7 +28973,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinden Sie WLAN, Ethernet oder Hotspot zum Fortfahren..."
+            "value" : "Verbinden Sie WLAN, Ethernet oder Hotspot zum Fortfahren"
           }
         },
         "en" : {
@@ -29001,13 +28997,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключитесь к Wi-Fi, Ethernet или модему для продолжения.."
+            "value" : "Подключитесь к Wi-Fi, Ethernet или модему для продолжения"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "连接到无线局域网、以太网或个人热点以继续使用互联网服务................................"
+            "value" : "连接到无线局域网、以太网或个人热点以继续使用互联网服务"
           }
         }
       }
@@ -29018,7 +29014,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Internetverbind."
+            "value" : "Keine Internetverbind"
           }
         },
         "en" : {
@@ -29030,13 +29026,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin conexión a intern."
+            "value" : "Sin conexión a intern"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de connexion web.."
+            "value" : "Pas de connexion web"
           }
         },
         "ru" : {
@@ -29048,7 +29044,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未连接到互联网..............."
+            "value" : "未连接到互联网"
           }
         }
       }
@@ -29112,7 +29108,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustes."
+            "value" : "Ajustes"
           }
         },
         "fr" : {
@@ -29124,13 +29120,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настрой."
+            "value" : "Настрой"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系统设置...."
+            "value" : "系统设置"
           }
         }
       }

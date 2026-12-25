@@ -47,8 +47,8 @@ struct LocalTimerSetupNotchView: View {
             rulerSection
             bottomControls
         }
-        .padding(.top, isNotchlessScreen ? 25 : 35)
-        .padding(.horizontal, isNotchlessScreen ? 15 : 45)
+        .padding(.top, isNotchlessScreen ? 25 : 30)
+        .padding(.horizontal, isNotchlessScreen ? 15 : 46)
         .onDisappear {
             onScrubbingChanged(false)
         }

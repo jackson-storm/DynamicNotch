@@ -25816,7 +25816,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kop"
+            "value" : "Kopieren"
           }
         },
         "en" : {
@@ -25828,19 +25828,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cop"
+            "value" : "Copiar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cop"
+            "value" : "Copier"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коп"
+            "value" : "Копировать"
           }
         },
         "zh-Hans" : {
@@ -25857,7 +25857,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lösch"
+            "value" : "Löschen"
           }
         },
         "en" : {
@@ -25869,19 +25869,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elim"
+            "value" : "Eliminar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suppr"
+            "value" : "Supprimer"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удал"
+            "value" : "Удалить"
           }
         },
         "zh-Hans" : {
@@ -25898,7 +25898,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sehen"
+            "value" : "Ansehen"
           }
         },
         "en" : {
@@ -25916,19 +25916,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir"
+            "value" : "Regarder"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смот"
+            "value" : "Смотреть"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查看"
+            "value" : "观看"
           }
         }
       }
@@ -28001,25 +28001,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continu"
+            "value" : "Continuar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contin"
+            "value" : "Continuer"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дальше"
+            "value" : "Продолжить"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "继续前往"
+            "value" : "继续"
           }
         }
       }
@@ -28030,7 +28030,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ende"
+            "value" : "Beenden"
           }
         },
         "en" : {
@@ -28042,19 +28042,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sali"
+            "value" : "Salir"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit"
+            "value" : "Quitter"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вых"
+            "value" : "Выход"
           }
         },
         "zh-Hans" : {
@@ -28083,13 +28083,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listo"
+            "value" : "Finalizar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Term"
+            "value" : "Terminer"
           }
         },
         "ru" : {
@@ -28112,7 +28112,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub auf"
+            "value" : "GitHub öffnen"
           }
         },
         "en" : {
@@ -28124,19 +28124,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir Git"
+            "value" : "Abrir GitHub"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Git"
+            "value" : "Ouvrir GitHub"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть Git"
+            "value" : "Открыть GitHub"
           }
         },
         "zh-Hans" : {
@@ -28153,7 +28153,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstell. auf"
+            "value" : "Einstellungen öffnen"
           }
         },
         "en" : {
@@ -28171,19 +28171,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir Régl"
+            "value" : "Ouvrir Réglages"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В настройки"
+            "value" : "Открыть настройки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开系统设置服务"
+            "value" : "打开设置"
           }
         }
       }
@@ -28194,7 +28194,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Telegram auf"
+            "value" : "Telegram öffnen"
           }
         },
         "en" : {
@@ -28206,19 +28206,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir TG"
+            "value" : "Abrir Telegram"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir TG"
+            "value" : "Ouvrir Telegram"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В Telegram"
+            "value" : "Открыть Telegram"
           }
         },
         "zh-Hans" : {
@@ -28727,7 +28727,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weiter"
+            "value" : "Fortsetzen"
           }
         },
         "en" : {
@@ -28739,19 +28739,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reanud"
+            "value" : "Reanudar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repr"
+            "value" : "Reprendre"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прод"
+            "value" : "Продолжить"
           }
         },
         "zh-Hans" : {
@@ -28768,7 +28768,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Timer start"
+            "value" : "Timer starten"
           }
         },
         "en" : {
@@ -28780,19 +28780,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar t"
+            "value" : "Iniciar temporizador"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lancer min"
+            "value" : "Lancer le minuteur"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Старт тайм"
+            "value" : "Запустить таймер"
           }
         },
         "zh-Hans" : {
@@ -28809,7 +28809,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop"
+            "value" : "Stopp"
           }
         },
         "en" : {
@@ -28821,13 +28821,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop"
+            "value" : "Detener"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop"
+            "value" : "Arrêter"
           }
         },
         "ru" : {
@@ -29096,7 +29096,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstell"
+            "value" : "Einstellungen"
           }
         },
         "en" : {
@@ -29120,13 +29120,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настрой"
+            "value" : "Настройки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系统设置"
+            "value" : "设置"
           }
         }
       }

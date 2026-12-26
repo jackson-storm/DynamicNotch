@@ -4,6 +4,8 @@ struct NotchSurfaceContainerView: View {
     @ObservedObject var notchViewModel: NotchViewModel
     @ObservedObject var settingsViewModel: SettingsViewModel
     
+    var suppressesStroke: Bool = false
+    
     var body: some View {
         notchSurface
             .overlay {
@@ -168,6 +170,7 @@ struct NotchSurfaceContainerView: View {
     }
     
     private var shouldShowStroke: Bool {
+        guard !suppressesStroke else { return false }
         let isStrokeEnabled = settingsViewModel.application.isShowNotchStrokeEnabled || notchViewModel.displayedContent?.id == NotchContentRegistry.NotchSize.strokeOpacity.id
         return isStrokeEnabled && notchViewModel.shouldRenderStroke
     }

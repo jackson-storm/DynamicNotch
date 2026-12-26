@@ -98,7 +98,7 @@ final class NotchGeometryCoordinator: ObservableObject {
         let isDynamicIsland = topInset == 0
         let widthOffset = CGFloat(notchWidthSetting) + 2
         let heightOffset = CGFloat(notchHeightSetting)
-        let baseHeightAdjustment: CGFloat = isDynamicIsland ? 5 : 0
+        let baseHeightAdjustment: CGFloat = isDynamicIsland ? 6 : 0
 
         let finalWidth: CGFloat
         let finalHeight: CGFloat

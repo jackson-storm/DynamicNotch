@@ -49,6 +49,9 @@ protocol NotchContentProtocol: DynamicIslandCustomizable {
     /// Indicates whether this activity can be restored if dismissed by the user (swipe away / dismiss).
     var isRestorable: Bool { get }
 
+    /// Indicates whether the user can dismiss this activity via swipe gestures or dismiss actions.
+    var isDismissible: Bool { get }
+
     /// Indicates whether smooth sizing and morphing animation effects should be applied when content resizes.
     var usesContentResizeEffect: Bool { get }
 
@@ -103,6 +106,7 @@ extension NotchContentProtocol {
     var isExpandable: Bool { false }
     var expandsOnTap: Bool { isExpandable }
     var isRestorable: Bool { true }
+    var isDismissible: Bool { true }
     var usesContentResizeEffect: Bool { true }
     var allowsPressScaleEffect: Bool { true }
     var allowsCompactPressScaleEffect: Bool { allowsPressScaleEffect }

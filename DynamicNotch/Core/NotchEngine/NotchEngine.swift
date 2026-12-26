@@ -379,6 +379,7 @@ final class NotchEngine: ObservableObject {
 
     func dismissActiveContent() {
         if let temporaryContent = notchModel.temporaryNotificationContent {
+            guard temporaryContent.isDismissible else { return }
             if temporaryContent.isRestorable {
                 lastDismissedContent = .temporary(
                     temporaryContent,
@@ -390,6 +391,7 @@ final class NotchEngine: ObservableObject {
         }
 
         guard let liveActivityContent = notchModel.liveActivityContent else { return }
+        guard liveActivityContent.isDismissible else { return }
         if liveActivityContent.isRestorable {
             lastDismissedContent = .live(liveActivityContent)
             recordDismissedLiveActivity(id: liveActivityContent.id)

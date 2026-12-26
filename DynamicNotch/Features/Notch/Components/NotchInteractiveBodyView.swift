@@ -12,7 +12,8 @@ struct NotchInteractiveBodyView: View {
     var body: some View {
         NotchSurfaceContainerView(
             notchViewModel: notchViewModel,
-            settingsViewModel: settingsViewModel
+            settingsViewModel: settingsViewModel,
+            suppressesStroke: isMetaballBridgeActive
         )
         .opacity(isVisiblyHiddenInFullscreen ? 0 : 1)
         .frame(
@@ -69,6 +70,7 @@ struct NotchInteractiveBodyView: View {
         .environment(\.colorScheme, .dark)
         .animation(notchViewModel.animations.strokeVisibility, value: notchViewModel.shouldRenderStroke)
         .animation(notchViewModel.animations.strokeVisibility, value: settingsViewModel.isShowNotchStrokeEnabled)
+        .animation(.easeOut(duration: 0.15), value: isMetaballBridgeActive)
     }
     
     @ViewBuilder
@@ -127,8 +129,18 @@ struct NotchInteractiveBodyView: View {
         }
     }
 
+    private var isMetaballBridgeActive: Bool {
+        guard notchViewModel.presentedNotchSize.height <= notchViewModel.notchModel.baseHeight,
+              notchViewModel.displayedSecondaryLiveActivityContent != nil else {
+            return false
+        }
+        let gap = 8 + minimalBubbleShiftX - minimalBubbleExtraWidth
+        return gap < 8.0
+    }
+
     private func minimalStrokeColor(for content: NotchContentProtocol) -> Color {
-        guard settingsViewModel.application.isShowNotchStrokeEnabled else {
+        guard !isMetaballBridgeActive,
+              settingsViewModel.application.isShowNotchStrokeEnabled else {
             return .clear
         }
         return content.strokeColor.opacity(settingsViewModel.application.notchStrokeOpacity)

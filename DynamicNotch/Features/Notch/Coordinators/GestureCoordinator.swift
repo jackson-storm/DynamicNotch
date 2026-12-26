@@ -164,25 +164,54 @@ final class GestureCoordinator: ObservableObject {
             return
         }
 
-        swipeInteraction = interaction
-        swipeStretchProgress = clampedProgress
+        let shouldAnimateSwitch = didSwipeDirectionChange(from: swipeInteraction, to: interaction)
 
-        switch interaction {
-        case .simultaneousDismiss(let vertical, let horizontal):
-            verticalSwipeStretchProgress = max(0, vertical)
-            horizontalSwipeStretchProgress = max(0, horizontal)
-        case .combined(_, let vertical, _, let horizontal):
-            verticalSwipeStretchProgress = max(0, vertical)
-            horizontalSwipeStretchProgress = max(0, horizontal)
-        case .dismiss:
-            verticalSwipeStretchProgress = clampedProgress
-            horizontalSwipeStretchProgress = 0
-        case .horizontalDismiss, .horizontalExpand:
-            verticalSwipeStretchProgress = 0
-            horizontalSwipeStretchProgress = clampedProgress
-        case .restore:
-            verticalSwipeStretchProgress = clampedProgress
-            horizontalSwipeStretchProgress = 0
+        let applyUpdate = {
+            self.swipeInteraction = interaction
+            self.swipeStretchProgress = clampedProgress
+
+            switch interaction {
+            case .simultaneousDismiss(let vertical, let horizontal):
+                self.verticalSwipeStretchProgress = max(0, vertical)
+                self.horizontalSwipeStretchProgress = max(0, horizontal)
+            case .combined(_, let vertical, _, let horizontal):
+                self.verticalSwipeStretchProgress = max(0, vertical)
+                self.horizontalSwipeStretchProgress = max(0, horizontal)
+            case .dismiss:
+                self.verticalSwipeStretchProgress = clampedProgress
+                self.horizontalSwipeStretchProgress = 0
+            case .horizontalDismiss, .horizontalExpand:
+                self.verticalSwipeStretchProgress = 0
+                self.horizontalSwipeStretchProgress = clampedProgress
+            case .restore:
+                self.verticalSwipeStretchProgress = clampedProgress
+                self.horizontalSwipeStretchProgress = 0
+            }
+        }
+
+        if shouldAnimateSwitch {
+            withAnimation(.spring(response: 0.3)) {
+                applyUpdate()
+            }
+        } else {
+            applyUpdate()
+        }
+    }
+
+    private func didSwipeDirectionChange(from old: SwipeInteraction?, to new: SwipeInteraction) -> Bool {
+        guard let old else { return false }
+
+        switch (old, new) {
+        case (.dismiss, .dismiss),
+             (.restore, .restore),
+             (.horizontalDismiss, .horizontalDismiss),
+             (.horizontalExpand, .horizontalExpand),
+             (.simultaneousDismiss, .simultaneousDismiss):
+            return false
+        case (.combined(let oldVDir, _, let oldHDir, _), .combined(let newVDir, _, let newHDir, _)):
+            return oldVDir != newVDir || oldHDir != newHDir
+        default:
+            return true
         }
     }
 
@@ -342,9 +371,12 @@ final class GestureCoordinator: ObservableObject {
 
         case .restore:
             if model.isPresentingExpandedLiveActivity || baseSize.height > model.baseHeight + 1 {
-                let nominalHeightExpansion = max(
-                    baseSize.height * SwipeFeedbackMetrics.verticalExpandHeightFactor,
-                    SwipeFeedbackMetrics.verticalExpandMinimumHeight
+                let nominalHeightExpansion = min(
+                    max(
+                        baseSize.height * SwipeFeedbackMetrics.verticalExpandHeightFactor,
+                        SwipeFeedbackMetrics.verticalExpandMinimumHeight
+                    ),
+                    SwipeFeedbackMetrics.verticalExpandMaximumHeight
                 )
                 let heightExpansion = deceleratedExpansion(
                     nominalExpansion: nominalHeightExpansion,
@@ -389,9 +421,12 @@ final class GestureCoordinator: ObservableObject {
                         isDynamicIsland: model.isDynamicIsland
                     )
                 } else {
-                    let nominalWidthExpansion = max(
-                        baseSize.width * SwipeFeedbackMetrics.horizontalExpandWidthFactor,
-                        SwipeFeedbackMetrics.horizontalExpandMinimumWidth
+                    let nominalWidthExpansion = min(
+                        max(
+                            baseSize.width * SwipeFeedbackMetrics.expandedHorizontalExpandWidthFactor,
+                            SwipeFeedbackMetrics.expandedHorizontalExpandMinimumWidth
+                        ),
+                        SwipeFeedbackMetrics.expandedHorizontalExpandMaximumWidth
                     )
                     targetWidth = baseSize.width + deceleratedExpansion(
                         nominalExpansion: nominalWidthExpansion,
@@ -408,9 +443,12 @@ final class GestureCoordinator: ObservableObject {
                     let minHeight = model.isDynamicIsland ? model.baseHeight * 0.75 : model.baseHeight - 4
                     targetHeight = max(minHeight, baseSize.height - (heightCompression * easedVProgress))
                 } else {
-                    let nominalHeightExpansion = max(
-                        baseSize.height * SwipeFeedbackMetrics.verticalExpandHeightFactor,
-                        SwipeFeedbackMetrics.verticalExpandMinimumHeight
+                    let nominalHeightExpansion = min(
+                        max(
+                            baseSize.height * SwipeFeedbackMetrics.verticalExpandHeightFactor,
+                            SwipeFeedbackMetrics.verticalExpandMinimumHeight
+                        ),
+                        SwipeFeedbackMetrics.verticalExpandMaximumHeight
                     )
                     targetHeight = baseSize.height + deceleratedExpansion(
                         nominalExpansion: nominalHeightExpansion,
@@ -494,28 +532,48 @@ final class GestureCoordinator: ObservableObject {
     }
 
     func contentResizeBlurRadius() -> CGFloat {
-        let progress = min(1.0, easedSwipeStretchProgress)
+        let dismissProgress = activeDismissProgress(for: swipeInteraction)
+        if dismissProgress > 0 {
+            return SwipeFeedbackMetrics.dismissBlurRadius * dismissProgress
+        }
 
+        let progress = min(1.0, easedSwipeStretchProgress)
         switch swipeInteraction {
-        case .dismiss, .horizontalDismiss, .simultaneousDismiss:
-            return SwipeFeedbackMetrics.dismissBlurRadius * progress
         case .restore, .horizontalExpand, .combined:
             return SwipeFeedbackMetrics.restoreBlurRadius * progress
-        case nil:
+        case .dismiss, .horizontalDismiss, .simultaneousDismiss, nil:
             return 0
         }
     }
 
     func contentResizeOpacity() -> Double {
-        let progress = Double(easedSwipeStretchProgress)
+        let dismissProgress = Double(activeDismissProgress(for: swipeInteraction))
+        if dismissProgress > 0 {
+            return max(0, 1 - (SwipeFeedbackMetrics.dismissOpacityReduction * dismissProgress))
+        }
 
+        let progress = Double(easedSwipeStretchProgress)
         switch swipeInteraction {
-        case .dismiss, .horizontalDismiss, .simultaneousDismiss:
-            return max(0, 1 - (SwipeFeedbackMetrics.dismissOpacityReduction * progress))
         case .restore, .horizontalExpand, .combined:
             return max(0, 1 - (SwipeFeedbackMetrics.restoreOpacityReduction * progress))
-        case nil:
+        case .dismiss, .horizontalDismiss, .simultaneousDismiss, nil:
             return 1
+        }
+    }
+
+    private func activeDismissProgress(for interaction: SwipeInteraction?) -> CGFloat {
+        switch interaction {
+        case .dismiss, .horizontalDismiss:
+            return min(1.0, easedSwipeStretchProgress)
+        case .simultaneousDismiss:
+            return min(1.0, easedProgress(for: max(verticalSwipeStretchProgress, horizontalSwipeStretchProgress)))
+        case .combined(let vDir, _, let hDir, _):
+            let vDismiss = (vDir == .up) ? verticalSwipeStretchProgress : 0
+            let hDismiss = (hDir == .inward) ? horizontalSwipeStretchProgress : 0
+            let rawDismiss = max(vDismiss, hDismiss)
+            return rawDismiss > 0 ? min(1.0, easedProgress(for: rawDismiss)) : 0
+        case .restore, .horizontalExpand, nil:
+            return 0
         }
     }
 

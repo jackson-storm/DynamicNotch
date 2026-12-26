@@ -131,20 +131,21 @@ final class NotchLocalTimerEventsHandler {
         )
 
         notchViewModel.send(
-            .showLiveActivity(
+            .showTemporaryNotification(
                 TimerFinishedNotchContent(
                     onDismiss: { [weak self] in
                         guard let self else { return }
                         self.timerSoundPlayer.stop()
-                        self.notchViewModel.send(.hideLiveActivity(id: NotchContentRegistry.Media.timerFinished.id))
+                        self.notchViewModel.hideTemporaryNotification()
                     },
                     onRestart: { [weak self] in
                         guard let self else { return }
                         self.timerSoundPlayer.stop()
-                        self.notchViewModel.send(.hideLiveActivity(id: NotchContentRegistry.Media.timerFinished.id))
+                        self.notchViewModel.hideTemporaryNotification()
                         self.localTimerViewModel.restart()
                     }
-                )
+                ),
+                duration: .infinity
             )
         )
     }

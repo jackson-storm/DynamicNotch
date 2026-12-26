@@ -239,6 +239,7 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
     }
 
     var canDismissWithMouseDrag: Bool {
+        (displayedContent?.isDismissible ?? true) &&
         gestureCoordinator.canDismissWithMouseDrag(context: gestureContext)
     }
 
@@ -247,6 +248,7 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
     }
 
     var canDismissWithTrackpadSwipe: Bool {
+        (displayedContent?.isDismissible ?? true) &&
         gestureCoordinator.canDismissWithTrackpadSwipe(context: gestureContext)
     }
 

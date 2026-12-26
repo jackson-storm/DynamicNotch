@@ -370,6 +370,13 @@ struct SettingsRootView: View {
                 )
             }
 
+        case .hotkeys:
+            detailContainer(for: section) {
+                HotkeysSettingsView(
+                    mediaSettings: settingsViewModel.mediaAndFiles
+                )
+            }
+
         case .nowPlaying:
             detailContainer(for: section) {
                 NowPlayingSettingsView(

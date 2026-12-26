@@ -5,6 +5,7 @@ import Foundation
 final class SettingsViewModel: ObservableObject, NotchSettingsProviding {
     enum ResetGroup {
         case general
+        case hotkeys
         case notch
         case nowPlaying
         case downloads
@@ -442,6 +443,10 @@ final class SettingsViewModel: ObservableObject, NotchSettingsProviding {
         switch group {
         case .general:
             application.resetGeneral()
+        case .hotkeys:
+            mediaAndFiles.localTimerShortcutKeyCode = 17
+            mediaAndFiles.localTimerShortcutModifiers = 786432
+            mediaAndFiles.localTimerShortcutKeyDisplay = "T"
         case .notch:
             application.resetNotch()
         case .nowPlaying:

@@ -173,7 +173,7 @@ struct LocalTimerSetupNotchView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Color.orange)
             }
-            .buttonStyle(PrimaryButtonStyle(width: 120, height: 40, backgroundColor: .orange.opacity(0.15)))
+            .buttonStyle(PrimaryButtonStyle(width: 120, height: 40, backgroundColor: .orange.opacity(0.2)))
         }
     }
     

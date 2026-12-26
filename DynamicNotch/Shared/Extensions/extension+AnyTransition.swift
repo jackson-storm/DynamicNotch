@@ -10,7 +10,7 @@ import SwiftUI
 extension AnyTransition {
     static var blurAndFade: AnyTransition {
         .modifier(
-            active: BlurFadeModifier(blur: 15, opacity: 0),
+            active: BlurFadeModifier(blur: 10, opacity: 0),
             identity: BlurFadeModifier(blur: 0, opacity: 1)
         )
     }
@@ -72,7 +72,7 @@ extension AnyTransition {
                     opacity: 0,
                     offsetY: verticalOffset,
                     scaleX: 0.6,
-                    scaleY: 0.2,
+                    scaleY: 0.1,
                     anchor: .center
                 ),
                 identity: NotchTransitionModifier(anchor: .center)
@@ -83,7 +83,7 @@ extension AnyTransition {
                     opacity: 0,
                     offsetY: verticalOffset,
                     scaleX: isNotchlessScreen ? 0.001 : 0.4,
-                    scaleY: 0.2,
+                    scaleY: 0.1,
                     anchor: .center
                 ),
                 identity: NotchTransitionModifier(anchor: .center)

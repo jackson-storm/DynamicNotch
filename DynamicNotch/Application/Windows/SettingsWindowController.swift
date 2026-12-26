@@ -9,7 +9,7 @@ class SettingsWindowController: NSWindowController {
     private init() {
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: SettingsWindowLayout.width, height: SettingsWindowLayout.height),
-            styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
@@ -39,6 +39,9 @@ class SettingsWindowController: NSWindowController {
         window.backgroundColor = .clear
         window.level = .normal
         
+        window.contentMinSize = NSSize(width: SettingsWindowLayout.width, height: 440)
+        window.contentMaxSize = NSSize(width: SettingsWindowLayout.width, height: 640)
+        
         window.collectionBehavior = [.managed, .participatesInCycle, .fullScreenNone]
         window.hidesOnDeactivate = false
         window.isExcludedFromWindowsMenu = false
@@ -54,7 +57,8 @@ class SettingsWindowController: NSWindowController {
         guard let window = window, let appDelegate = appDelegate else { return }
         
         let settingsView = SettingsRootView(container: appDelegate.container)
-            .frame(width: SettingsWindowLayout.width, height: SettingsWindowLayout.height)
+            .frame(width: SettingsWindowLayout.width)
+            .frame(minHeight: 440, maxHeight: 640)
         
         let hostingView = NSHostingView(rootView: settingsView)
         window.contentView = hostingView

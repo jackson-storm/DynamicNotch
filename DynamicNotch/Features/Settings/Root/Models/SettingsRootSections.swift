@@ -51,6 +51,7 @@ extension SettingsRootViewModel {
         case connectivity
         case mediaAndFiles
         case system
+        case about
 
         var id: String { rawValue }
 
@@ -69,6 +70,7 @@ extension SettingsRootViewModel {
 
     enum Section: String, CaseIterable, Identifiable {
         case general
+        case hotkeys
         case permissions
         case about
         #if DEBUG
@@ -210,6 +212,11 @@ private enum SettingsSectionCatalog {
                 titleKey: "settings.group.system",
                 fallbackTitle: "System"
             )
+        case .about:
+            return .init(
+                titleKey: nil,
+                fallbackTitle: nil
+            )
         }
     }
 
@@ -241,6 +248,19 @@ private enum SettingsSectionCatalog {
                 resetGroup: nil
             )
 
+        case .hotkeys:
+            return .init(
+                sidebarGroup: .application,
+                titleKey: "settings.section.shortcuts.title",
+                fallbackTitle: "Shortcuts",
+                subtitleKey: "settings.section.shortcuts.subtitle",
+                fallbackSubtitle: "Global keyboard shortcuts for DynamicNotch actions.",
+                systemImage: "option",
+                imageName: nil,
+                tint: .blue,
+                resetGroup: .hotkeys
+            )
+
         case .nowPlaying:
             return .init(
                 sidebarGroup: .mediaAndFiles,
@@ -257,7 +277,7 @@ private enum SettingsSectionCatalog {
         #if DEBUG
         case .debug:
             return .init(
-                sidebarGroup: .application,
+                sidebarGroup: .about,
                 titleKey: "settings.section.debug.title",
                 fallbackTitle: "Debug",
                 subtitleKey: "settings.section.debug.subtitle",
@@ -442,7 +462,7 @@ private enum SettingsSectionCatalog {
 
         case .about:
             return .init(
-                sidebarGroup: .application,
+                sidebarGroup: .about,
                 titleKey: "settings.section.about.title",
                 fallbackTitle: "About",
                 subtitleKey: "settings.section.about.subtitle",

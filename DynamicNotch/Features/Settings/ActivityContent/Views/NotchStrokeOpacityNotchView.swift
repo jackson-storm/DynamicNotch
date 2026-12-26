@@ -13,8 +13,8 @@ struct NotchStrokeOpacityNotchView: NotchCompactView {
         Int(((settingsViewModel.application.notchStrokeOpacity / ApplicationSettingsStore.maxNotchStrokeOpacity) * 100).rounded())
     }
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 4 : 14 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 6 : 14 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 14 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 14 }
 
     var compactLeading: some View {
         Image(systemName: "inset.filled.capsule")
@@ -25,7 +25,7 @@ struct NotchStrokeOpacityNotchView: NotchCompactView {
     var compactTrailing: some View {
         AnimatedLevelText(
             level: opacityPercentage,
-            fontSize: isNotchlessScreen ? 13 : 14,
+            fontSize: 14,
             suffix: "%"
         )
     }

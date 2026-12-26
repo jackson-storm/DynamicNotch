@@ -1,0 +1,114 @@
+import SwiftUI
+internal import AppKit
+import CoreImage
+
+struct NotchBehindWindowBlurView: NSViewRepresentable {
+    let notchSize: CGSize
+    let totalSize: CGSize
+    let bleedX: CGFloat
+    let bleedTop: CGFloat
+    let fadeBottom: CGFloat
+    let isDynamicIsland: Bool
+    let dynamicIslandCornerRadius: CGFloat
+    let topCornerRadius: CGFloat
+    let bottomCornerRadius: CGFloat
+    let blurRadius: CGFloat
+    let edgeFeatherRadius: CGFloat
+
+    private static let ciContext = CIContext(options: [.useSoftwareRenderer: false])
+    private static var lastMaskKey: String?
+    private static var lastMaskCGImage: CGImage?
+
+    func makeNSView(context: Context) -> NotchBackdropHostView {
+        NotchBackdropHostView(frame: CGRect(origin: .zero, size: totalSize))
+    }
+
+    func updateNSView(_ nsView: NotchBackdropHostView, context: Context) {
+        guard totalSize.width > 1, totalSize.height > 1 else { return }
+
+        let key = "\(Int(notchSize.width.rounded()))x\(Int(notchSize.height.rounded()))|\(Int(totalSize.width.rounded()))x\(Int(totalSize.height.rounded()))|\(Int(bleedX))|\(Int(bleedTop))|\(Int(fadeBottom))|\(isDynamicIsland)|\(Int(dynamicIslandCornerRadius.rounded()))|\(Int(topCornerRadius.rounded()))|\(Int(bottomCornerRadius.rounded()))|\(Int(edgeFeatherRadius.rounded()))"
+        let maskImage: CGImage?
+        if Self.lastMaskKey == key, let cached = Self.lastMaskCGImage {
+            maskImage = cached
+        } else if let created = makeProgressiveMask() {
+            Self.lastMaskKey = key
+            Self.lastMaskCGImage = created
+            maskImage = created
+        } else {
+            maskImage = nil
+        }
+
+        nsView.update(blurRadius: blurRadius, maskImage: maskImage)
+    }
+
+    private func makeProgressiveMask() -> CGImage? {
+        let width = Int(ceil(totalSize.width))
+        let height = Int(ceil(totalSize.height))
+        guard width > 0, height > 0 else { return nil }
+
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return nil
+        }
+
+        ctx.clear(CGRect(x: 0, y: 0, width: width, height: height))
+
+        let shapeWidth = notchSize.width + 25
+        let shapeHeight = notchSize.height + 15
+        let shapeRect = CGRect(
+            x: (totalSize.width - shapeWidth) * 0.5,
+            y: isDynamicIsland ? bleedTop - 6 : 0,
+            width: shapeWidth,
+            height: shapeHeight
+        )
+
+        let cgPath: CGPath
+        if isDynamicIsland {
+            cgPath = DynamicIslandShape(cornerRadius: dynamicIslandCornerRadius + 6)
+                .path(in: shapeRect)
+                .cgPath
+        } else {
+            cgPath = NotchShape(
+                topCornerRadius: topCornerRadius + 6,
+                bottomCornerRadius: bottomCornerRadius + 6
+            )
+            .path(in: shapeRect)
+            .cgPath
+        }
+
+        ctx.saveGState()
+        ctx.translateBy(x: 0, y: totalSize.height)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1))
+        ctx.addPath(cgPath)
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        guard let rawImage = ctx.makeImage() else { return nil }
+
+        let ciImage = CIImage(cgImage: rawImage)
+        guard let blurFilter = CIFilter(name: "CIGaussianBlur") else {
+            return rawImage
+        }
+        blurFilter.setValue(ciImage, forKey: kCIInputImageKey)
+        blurFilter.setValue(edgeFeatherRadius, forKey: kCIInputRadiusKey)
+
+        guard let outputImage = blurFilter.outputImage,
+              let blurredCG = Self.ciContext.createCGImage(
+                outputImage,
+                from: CGRect(origin: .zero, size: totalSize)
+              ) else {
+            return rawImage
+        }
+
+        return blurredCG
+    }
+}

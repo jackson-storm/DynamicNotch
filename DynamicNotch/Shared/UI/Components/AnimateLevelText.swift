@@ -18,7 +18,7 @@ struct AnimatedLevelText: View {
         level: Int,
         fontSize: CGFloat,
         suffix: String? = nil,
-        color: Color = .white.opacity(0.8)
+        color: Color = .white
     ) {
         self.value = Double(level)
         self.fractionLength = 0
@@ -32,7 +32,7 @@ struct AnimatedLevelText: View {
         fontSize: CGFloat,
         fractionLength: Int = 0,
         suffix: String? = nil,
-        color: Color = .white.opacity(0.8)
+        color: Color = .white
     ) {
         self.value = value
         self.fractionLength = fractionLength

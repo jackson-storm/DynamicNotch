@@ -8,6 +8,9 @@ struct NotchSurfaceContainerView: View {
     
     var body: some View {
         notchSurface
+            .background {
+                backdropBlurLayer
+            }
             .overlay {
                 contentOverlayWrapped
             }
@@ -169,6 +172,39 @@ struct NotchSurfaceContainerView: View {
         return baseColor.opacity(strokeOpacity)
     }
     
+    @ViewBuilder
+    private var backdropBlurLayer: some View {
+        let isDynamicIsland = notchViewModel.isDynamicIsland
+        let bleedX: CGFloat = 48
+        let bleedTop: CGFloat = isDynamicIsland ? 28 : 0
+        let fadeBottom: CGFloat = 56
+        let totalSize = CGSize(
+            width: notchViewModel.presentedNotchSize.width + bleedX * 2,
+            height: notchViewModel.presentedNotchSize.height + bleedTop + fadeBottom
+        )
+        NotchBehindWindowBlurView(
+            notchSize: notchViewModel.presentedNotchSize,
+            totalSize: totalSize,
+            bleedX: bleedX,
+            bleedTop: bleedTop,
+            fadeBottom: fadeBottom,
+            isDynamicIsland: isDynamicIsland,
+            dynamicIslandCornerRadius: notchViewModel.dynamicIslandCornerRadius,
+            topCornerRadius: notchViewModel.interactiveCornerRadius.top,
+            bottomCornerRadius: notchViewModel.interactiveCornerRadius.bottom,
+            blurRadius: 2,
+            edgeFeatherRadius: 30
+        )
+        .frame(width: totalSize.width, height: totalSize.height)
+        .offset(y: (fadeBottom - bleedTop) * 0.5)
+        .opacity(shouldShowBackdropBlur ? 1 : 0)
+        .allowsHitTesting(false)
+    }
+
+    private var shouldShowBackdropBlur: Bool {
+        notchViewModel.notchModel.baseHeight < notchViewModel.presentedNotchSize.height
+    }
+
     private var shouldShowStroke: Bool {
         guard !suppressesStroke else { return false }
         let isStrokeEnabled = settingsViewModel.application.isShowNotchStrokeEnabled || notchViewModel.displayedContent?.id == NotchContentRegistry.NotchSize.strokeOpacity.id

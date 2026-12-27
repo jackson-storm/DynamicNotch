@@ -10,10 +10,12 @@ struct HotkeysSettingsView: View {
     }
 
     private var timerShortcutsCard: some View {
-        SettingsCard(title: "settings.section.timer.title") {
+        SettingsCard() {
             SettingsShortcutRow(
                 title: "settings.timer.shortcut.title",
                 description: "settings.timer.shortcut.desc",
+                systemImage: "timer",
+                color: .orange,
                 keyCode: mediaSettings.localTimerShortcutKeyCode,
                 modifiers: mediaSettings.localTimerShortcutModifiers,
                 keyDisplay: mediaSettings.localTimerShortcutKeyDisplay,

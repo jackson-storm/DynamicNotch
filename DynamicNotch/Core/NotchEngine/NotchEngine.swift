@@ -32,6 +32,7 @@ final class NotchEngine: ObservableObject {
     private var queueTask: Task<Void, Never>?
     private var transitionTask: Task<Void, Never>?
     private(set) var isTransitioning = false
+    private(set) var isRestoringLiveActivity = false
 
     private var suspendedActivity: NotchContentProtocol?
     private var lastDismissedContent: RestorableDismissedContent?
@@ -540,17 +541,54 @@ final class NotchEngine: ObservableObject {
             dismissedLiveActivityIDs.removeAll(where: { $0 == preferredID })
 
             if let content = activeLiveActivities.first(where: { $0.id == preferredID }) {
-                send(.showLiveActivity(content))
+                presentRestoredLiveActivity(content)
                 return
             }
         }
 
         while let nextID = dismissedLiveActivityIDs.popLast() {
             if let content = activeLiveActivities.first(where: { $0.id == nextID }) {
-                send(.showLiveActivity(content))
+                presentRestoredLiveActivity(content)
                 return
             }
         }
+    }
+
+    private func presentRestoredLiveActivity(_ content: NotchContentProtocol) {
+        guard notchModel.isDynamicIsland,
+              notchModel.temporaryNotificationContent == nil,
+              notchModel.liveActivityContent != nil else {
+            send(.showLiveActivity(content))
+            return
+        }
+
+        if let index = activeLiveActivities.firstIndex(where: { $0.stackID == content.stackID }) {
+            activeLiveActivities[index] = content
+        } else {
+            activeLiveActivities.append(content)
+        }
+        sortActiveLiveActivitiesByPriority()
+
+        isRestoringLiveActivity = true
+        performTransition(
+            hide: { [weak self] in
+                guard let self else { return }
+                withAnimation(self.animations.collapseLiveActivity) {
+                    self.notchModel.isExpanded = false
+                    self.notchModel.isLiveActivityExpanded = false
+                    self.notchModel.liveActivityContent = nil
+                    self.notchModel.secondaryLiveActivityContent = nil
+                }
+                self.isRestoringLiveActivity = false
+            },
+            show: { [weak self] in
+                guard let self else { return }
+                withAnimation(self.animations.showContent) {
+                    self.notchModel.liveActivityContent = self.highestPriorityVisibleActivity
+                    self.syncSecondaryLiveActivity()
+                }
+            }
+        )
     }
 
     private func processQueue() {

@@ -9,6 +9,8 @@ internal import AppKit
 struct SettingsShortcutRow: View {
     let title: LocalizedStringKey
     let description: LocalizedStringKey
+    var systemImage: String? = nil
+    var color: Color = .accentColor
     let keyCode: Int
     let modifiers: Int
     let keyDisplay: String
@@ -31,6 +33,16 @@ struct SettingsShortcutRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
+            if let systemImage {
+                SettingsIconBadge(
+                    systemImage: systemImage,
+                    tint: color,
+                    size: 30,
+                    iconSize: 14,
+                    cornerRadius: 9
+                )
+            }
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
 

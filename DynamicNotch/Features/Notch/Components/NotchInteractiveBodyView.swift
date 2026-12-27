@@ -60,6 +60,10 @@ struct NotchInteractiveBodyView: View {
                 metaballBridgeView(circleSize: notchViewModel.notchModel.baseHeight)
             }
         }
+        .background {
+            backdropBlurLayer
+                .opacity(isVisiblyHiddenInFullscreen ? 0 : 1)
+        }
         .offset(
             x: notchViewModel.splitLeadingOffsetX + notchViewModel.horizontalShakeOffset,
             y: notchViewModel.isDynamicIsland ? 9 : 1
@@ -153,6 +157,62 @@ struct NotchInteractiveBodyView: View {
         return SkyLightOperator.shared.isFullscreenSpaceActive(on: screen) && !notchViewModel.hasDisplayedContent
     }
     
+    @ViewBuilder
+    private var backdropBlurLayer: some View {
+        let isDynamicIsland = notchViewModel.isDynamicIsland
+        let isWidthOnly = isBackdropBlurWidthOnly
+        let trailingBubbleWidth = backdropTrailingBubbleWidth
+        let blurAnchorSize = CGSize(
+            width: notchViewModel.presentedNotchSize.width + trailingBubbleWidth,
+            height: notchViewModel.presentedNotchSize.height
+        )
+        let bleedX: CGFloat = 72
+        let bleedTop: CGFloat = isDynamicIsland ? (isWidthOnly ? 9 : 28) : 0
+        let fadeBottom: CGFloat = isWidthOnly ? 16 : 72
+        let totalSize = CGSize(
+            width: blurAnchorSize.width + bleedX * 2,
+            height: blurAnchorSize.height + bleedTop + fadeBottom
+        )
+        NotchBehindWindowBlurView(
+            notchSize: blurAnchorSize,
+            totalSize: totalSize,
+            bleedX: bleedX,
+            bleedTop: bleedTop,
+            fadeBottom: fadeBottom,
+            isDynamicIsland: isDynamicIsland,
+            dynamicIslandCornerRadius: notchViewModel.dynamicIslandCornerRadius,
+            topCornerRadius: notchViewModel.interactiveCornerRadius.top,
+            bottomCornerRadius: notchViewModel.interactiveCornerRadius.bottom,
+            blurRadius: isWidthOnly ? 4 : 2,
+            edgeFeatherRadius: 30,
+            isWidthOnly: isWidthOnly
+        )
+        .frame(width: totalSize.width, height: totalSize.height)
+        .offset(x: trailingBubbleWidth * 0.5, y: (fadeBottom - bleedTop) * 0.5)
+        .opacity(shouldShowBackdropBlur ? 1 : 0)
+        .allowsHitTesting(false)
+    }
+
+    private var backdropTrailingBubbleWidth: CGFloat {
+        guard notchViewModel.isDynamicIsland,
+              isBackdropBlurWidthOnly,
+              notchViewModel.displayedSecondaryLiveActivityContent != nil else {
+            return 0
+        }
+        return notchViewModel.notchModel.baseHeight + 8
+    }
+
+    private var isBackdropBlurWidthOnly: Bool {
+        notchViewModel.notchModel.baseHeight >= notchViewModel.presentedNotchSize.height
+    }
+
+    private var shouldShowBackdropBlur: Bool {
+        if isBackdropBlurWidthOnly {
+            return notchViewModel.notchModel.baseWidth < notchViewModel.presentedNotchSize.width + backdropTrailingBubbleWidth
+        }
+        return true
+    }
+
     private var shouldEnableNotchSwipeGestures: Bool {
         !(
             notchViewModel.isDisplayingExpandedLiveActivity &&

@@ -26,7 +26,7 @@ final class GestureCoordinator: ObservableObject {
     }
 
     func easedProgress(for rawProgress: CGFloat) -> CGFloat {
-        let progress = max(0, rawProgress)
+        let progress = max(0, min(rawProgress, 1))
         return (1.5 * progress) / (0.5 + progress)
     }
 
@@ -230,6 +230,7 @@ final class GestureCoordinator: ObservableObject {
     }
 
     func applySwipeStretchReset(animation: Animation?) {
+        swipeStretchResetWorkItem?.cancel()
         swipeStretchResetWorkItem = nil
         guard swipeStretchProgress > 0 || verticalSwipeStretchProgress > 0 || horizontalSwipeStretchProgress > 0 || swipeInteraction != nil else {
             return

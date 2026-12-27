@@ -12,7 +12,7 @@ struct VpnActiveNotchView: NotchCompactView {
     private static var iconCache: [String: NSImage] = [:]
     private static var missingIconBundleIDs = Set<String>()
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 12 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 12 }
     var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 14 }
 
     var compactLeading: some View {
@@ -20,7 +20,7 @@ struct VpnActiveNotchView: NotchCompactView {
             Image(nsImage: nsImage)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .frame(width: isNotchlessScreen ? 24 : 26, height: isNotchlessScreen ? 24 : 26)
+                .frame(width: isNotchlessScreen ? 22 : 26, height: isNotchlessScreen ? 22 : 26)
                 .cornerRadius(8)
         }
     }
@@ -45,7 +45,6 @@ struct VpnActiveNotchView: NotchCompactView {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 20, height: 20)
-                .clipShape(Circle())
         } else {
             Image(systemName: "network.badge.shield.half.filled")
                 .font(.system(size: 18, weight: .semibold))

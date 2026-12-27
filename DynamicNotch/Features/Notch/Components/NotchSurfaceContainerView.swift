@@ -60,26 +60,28 @@ struct NotchSurfaceContainerView: View {
             contentOverlay
                 .environment(\.isNotchlessScreen, true)
                 .frame(width: presentedSize.width, height: presentedSize.height)
+                .compositingGroup()
                 .mask {
                     DynamicIslandShape(
                         cornerRadius: max(0, notchViewModel.dynamicIslandCornerRadius - 2)
                     )
                     .padding(.horizontal, 2)
                     .padding(.vertical, 2)
-                        .scaleEffect(
-                            x: shouldApplyPressScale ? notchViewModel.pressScale : 1,
-                            y: shouldApplyPressScale ? notchViewModel.pressScale : 1,
-                            anchor: isDynamicIsland ? .center : .top
-                        )
-                        .scaleEffect(
-                            notchViewModel.collapseScale,
-                            anchor: notchViewModel.isDynamicIsland ? .center : .top
-                        )
+                    .scaleEffect(
+                        x: shouldApplyPressScale ? notchViewModel.pressScale : 1,
+                        y: shouldApplyPressScale ? notchViewModel.pressScale : 1,
+                        anchor: isDynamicIsland ? .center : .top
+                    )
+                    .scaleEffect(
+                        notchViewModel.collapseScale,
+                        anchor: notchViewModel.isDynamicIsland ? .center : .top
+                    )
                 }
         } else {
             contentOverlay
                 .environment(\.isNotchlessScreen, false)
                 .frame(width: presentedSize.width, height: presentedSize.height)
+                .compositingGroup()
                 .mask {
                     NotchShape(
                         topCornerRadius: max(0, notchViewModel.interactiveCornerRadius.top - 2),
@@ -113,7 +115,7 @@ struct NotchSurfaceContainerView: View {
                     notchViewModel.collapseScale,
                     anchor: notchViewModel.isDynamicIsland ? .center : .top
                 )
-
+            
                 .resizeAwareBlur(
                     size: notchViewModel.interactiveNotchSize,
                     baseSize: notchViewModel.displayedBaseNotchSize,
@@ -151,7 +153,7 @@ struct NotchSurfaceContainerView: View {
         .id(content.id)
         .environment(
             \.notchCompactPresentationStyle,
-            notchViewModel.isSplitMinimalLeadingActive ? .splitLeading : .compact
+             notchViewModel.isSplitMinimalLeadingActive ? .splitLeading : .compact
         )
         .environment(\.onScrubbingChanged) { [weak notchViewModel] isScrubbing in
             notchViewModel?.isScrubbingContent = isScrubbing

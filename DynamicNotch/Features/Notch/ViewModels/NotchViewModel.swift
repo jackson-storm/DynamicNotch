@@ -653,6 +653,8 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
             .sink { [weak self] newModel in
                 guard let self else { return }
 
+                let hadContent = self.notchModel.content != nil || self.displayedContent != nil
+
                 let wasExpanded = self.isExpandedPresentation ||
                     self.notchModel.isExpanded ||
                     self.notchModel.isLiveActivityExpanded
@@ -663,18 +665,17 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
                     newModel.temporaryNotificationContent == nil &&
                     self.engine.isTransitioning
 
-                let wasTallTemporaryDismiss = self.notchModel.temporaryNotificationContent != nil &&
-                    self.notchModel.size.height > self.notchModel.baseHeight &&
-                    newModel.temporaryNotificationContent == nil
+                let wasTallContentHide = hadContent &&
+                    self.notchModel.baseHeight < self.notchModel.size.height
 
                 let isNowExpanded = newModel.isExpanded ||
                     newModel.isLiveActivityExpanded ||
                     newModel.size.height > newModel.baseHeight + 1
 
-                let hasContentAfter = newModel.content != nil || wasSecondaryDismissTransition || wasTallTemporaryDismiss
+                let hasContentAfter = newModel.content != nil || wasSecondaryDismissTransition || wasTallContentHide
 
                 self.geometryCoordinator.handleCollapseTransition(
-                    wasExpanded: wasExpanded || wasSecondaryDismissTransition || wasTallTemporaryDismiss,
+                    wasExpanded: wasExpanded || wasSecondaryDismissTransition || wasTallContentHide,
                     isNowExpanded: isNowExpanded,
                     hasContentAfterTransition: hasContentAfter,
                     expandedHeight: self.notchModel.size.height,

@@ -668,18 +668,33 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
                 let wasTallContentHide = hadContent &&
                     self.notchModel.baseHeight < self.notchModel.size.height
 
+                let wasRestoreHide = self.engine.isRestoringLiveActivity &&
+                    self.notchModel.liveActivityContent != nil &&
+                    newModel.liveActivityContent == nil
+
                 let isNowExpanded = newModel.isExpanded ||
                     newModel.isLiveActivityExpanded ||
                     newModel.size.height > newModel.baseHeight + 1
 
-                let hasContentAfter = newModel.content != nil || wasSecondaryDismissTransition || wasTallContentHide
+                let hasContentAfter = newModel.content != nil || wasSecondaryDismissTransition || wasTallContentHide || wasRestoreHide
+
+                let restoreHeightBoost: CGFloat? = wasRestoreHide
+                    ? max(
+                        self.geometryCoordinator.calculatedCollapseHeightBoost(
+                            expandedHeight: self.notchModel.size.height,
+                            baseHeight: self.notchModel.baseHeight
+                        ),
+                        3.0
+                    )
+                    : nil
 
                 self.geometryCoordinator.handleCollapseTransition(
-                    wasExpanded: wasExpanded || wasSecondaryDismissTransition || wasTallContentHide,
+                    wasExpanded: wasExpanded || wasSecondaryDismissTransition || wasTallContentHide || wasRestoreHide,
                     isNowExpanded: isNowExpanded,
                     hasContentAfterTransition: hasContentAfter,
                     expandedHeight: self.notchModel.size.height,
                     baseHeight: self.notchModel.baseHeight,
+                    heightBoost: restoreHeightBoost,
                     resetAfter: self.animations.transitionDelay,
                     animation: self.animations.collapseLiveActivity
                 )

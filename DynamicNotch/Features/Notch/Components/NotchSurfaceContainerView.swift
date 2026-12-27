@@ -60,7 +60,6 @@ struct NotchSurfaceContainerView: View {
             contentOverlay
                 .environment(\.isNotchlessScreen, true)
                 .frame(width: presentedSize.width, height: presentedSize.height)
-                .compositingGroup()
                 .mask {
                     DynamicIslandShape(
                         cornerRadius: max(0, notchViewModel.dynamicIslandCornerRadius - 2)
@@ -81,7 +80,6 @@ struct NotchSurfaceContainerView: View {
             contentOverlay
                 .environment(\.isNotchlessScreen, false)
                 .frame(width: presentedSize.width, height: presentedSize.height)
-                .compositingGroup()
                 .mask {
                     NotchShape(
                         topCornerRadius: max(0, notchViewModel.interactiveCornerRadius.top - 2),

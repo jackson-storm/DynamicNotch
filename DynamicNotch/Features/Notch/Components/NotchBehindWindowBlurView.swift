@@ -14,6 +14,7 @@ struct NotchBehindWindowBlurView: NSViewRepresentable {
     let bottomCornerRadius: CGFloat
     let blurRadius: CGFloat
     let edgeFeatherRadius: CGFloat
+    var isWidthOnly: Bool = false
 
     private static let ciContext = CIContext(options: [.useSoftwareRenderer: false])
     private static var lastMaskKey: String?
@@ -26,7 +27,7 @@ struct NotchBehindWindowBlurView: NSViewRepresentable {
     func updateNSView(_ nsView: NotchBackdropHostView, context: Context) {
         guard totalSize.width > 1, totalSize.height > 1 else { return }
 
-        let key = "\(Int(notchSize.width.rounded()))x\(Int(notchSize.height.rounded()))|\(Int(totalSize.width.rounded()))x\(Int(totalSize.height.rounded()))|\(Int(bleedX))|\(Int(bleedTop))|\(Int(fadeBottom))|\(isDynamicIsland)|\(Int(dynamicIslandCornerRadius.rounded()))|\(Int(topCornerRadius.rounded()))|\(Int(bottomCornerRadius.rounded()))|\(Int(edgeFeatherRadius.rounded()))"
+        let key = "\(Int(notchSize.width.rounded()))x\(Int(notchSize.height.rounded()))|\(Int(totalSize.width.rounded()))x\(Int(totalSize.height.rounded()))|\(Int(bleedX))|\(Int(bleedTop))|\(Int(fadeBottom))|\(isDynamicIsland)|\(isWidthOnly)|\(Int(dynamicIslandCornerRadius.rounded()))|\(Int(topCornerRadius.rounded()))|\(Int(bottomCornerRadius.rounded()))|\(Int(edgeFeatherRadius.rounded()))"
         let maskImage: CGImage?
         if Self.lastMaskKey == key, let cached = Self.lastMaskCGImage {
             maskImage = cached
@@ -62,23 +63,24 @@ struct NotchBehindWindowBlurView: NSViewRepresentable {
         ctx.clear(CGRect(x: 0, y: 0, width: width, height: height))
 
         let shapeWidth = notchSize.width + 60
-        let shapeHeight = notchSize.height + 30
+        let shapeHeight = isWidthOnly ? notchSize.height : notchSize.height + 30
         let shapeRect = CGRect(
             x: (totalSize.width - shapeWidth) * 0.5,
-            y: isDynamicIsland ? bleedTop - 6 : 0,
+            y: isDynamicIsland ? (isWidthOnly ? bleedTop : bleedTop - 6) : 0,
             width: shapeWidth,
             height: shapeHeight
         )
 
+        let cornerPadding: CGFloat = isWidthOnly ? 0 : 6
         let cgPath: CGPath
         if isDynamicIsland {
-            cgPath = DynamicIslandShape(cornerRadius: dynamicIslandCornerRadius + 6)
+            cgPath = DynamicIslandShape(cornerRadius: dynamicIslandCornerRadius + cornerPadding)
                 .path(in: shapeRect)
                 .cgPath
         } else {
             cgPath = NotchShape(
-                topCornerRadius: topCornerRadius + 6,
-                bottomCornerRadius: bottomCornerRadius + 6
+                topCornerRadius: topCornerRadius + cornerPadding,
+                bottomCornerRadius: bottomCornerRadius + cornerPadding
             )
             .path(in: shapeRect)
             .cgPath

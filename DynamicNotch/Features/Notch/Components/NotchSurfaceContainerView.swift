@@ -175,9 +175,10 @@ struct NotchSurfaceContainerView: View {
     @ViewBuilder
     private var backdropBlurLayer: some View {
         let isDynamicIsland = notchViewModel.isDynamicIsland
+        let isWidthOnly = isBackdropBlurWidthOnly
         let bleedX: CGFloat = 48
-        let bleedTop: CGFloat = isDynamicIsland ? 28 : 0
-        let fadeBottom: CGFloat = 56
+        let bleedTop: CGFloat = (isDynamicIsland && !isWidthOnly) ? 28 : 0
+        let fadeBottom: CGFloat = isWidthOnly ? 0 : 56
         let totalSize = CGSize(
             width: notchViewModel.presentedNotchSize.width + bleedX * 2,
             height: notchViewModel.presentedNotchSize.height + bleedTop + fadeBottom
@@ -192,8 +193,9 @@ struct NotchSurfaceContainerView: View {
             dynamicIslandCornerRadius: notchViewModel.dynamicIslandCornerRadius,
             topCornerRadius: notchViewModel.interactiveCornerRadius.top,
             bottomCornerRadius: notchViewModel.interactiveCornerRadius.bottom,
-            blurRadius: 2,
-            edgeFeatherRadius: 30
+            blurRadius: isWidthOnly ? 3 : 2,
+            edgeFeatherRadius: 30,
+            isWidthOnly: isWidthOnly
         )
         .frame(width: totalSize.width, height: totalSize.height)
         .offset(y: (fadeBottom - bleedTop) * 0.5)
@@ -201,8 +203,15 @@ struct NotchSurfaceContainerView: View {
         .allowsHitTesting(false)
     }
 
+    private var isBackdropBlurWidthOnly: Bool {
+        notchViewModel.notchModel.baseHeight >= notchViewModel.presentedNotchSize.height
+    }
+
     private var shouldShowBackdropBlur: Bool {
-        notchViewModel.notchModel.baseHeight < notchViewModel.presentedNotchSize.height
+        if isBackdropBlurWidthOnly {
+            return notchViewModel.notchModel.baseWidth < notchViewModel.presentedNotchSize.width
+        }
+        return true
     }
 
     private var shouldShowStroke: Bool {

@@ -42,7 +42,7 @@ struct NotchSurfaceContainerView: View {
         )
         .shadow(
             color: (notchViewModel.presentedNotchSize.height >= notchViewModel.notchModel.baseHeight + 30)
-            ? .black.opacity(0.2) : .clear, radius: 20
+            ? .black.opacity(0.4) : .clear, radius: 30
         )
         .scaleEffect(
             x: shouldApplyPressScale ? notchViewModel.pressScale : 1,

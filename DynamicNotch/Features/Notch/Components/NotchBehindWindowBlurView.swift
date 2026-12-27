@@ -61,8 +61,8 @@ struct NotchBehindWindowBlurView: NSViewRepresentable {
 
         ctx.clear(CGRect(x: 0, y: 0, width: width, height: height))
 
-        let shapeWidth = notchSize.width + 25
-        let shapeHeight = notchSize.height + 15
+        let shapeWidth = notchSize.width + 60
+        let shapeHeight = notchSize.height + 30
         let shapeRect = CGRect(
             x: (totalSize.width - shapeWidth) * 0.5,
             y: isDynamicIsland ? bleedTop - 6 : 0,

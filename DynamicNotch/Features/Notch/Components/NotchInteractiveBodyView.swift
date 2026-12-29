@@ -203,7 +203,7 @@ struct NotchInteractiveBodyView: View {
     }
 
     private var isBackdropBlurWidthOnly: Bool {
-        notchViewModel.notchModel.baseHeight >= notchViewModel.presentedNotchSize.height
+        notchViewModel.notchModel.baseHeight + 10 >= notchViewModel.presentedNotchSize.height
     }
 
     private var shouldShowBackdropBlur: Bool {

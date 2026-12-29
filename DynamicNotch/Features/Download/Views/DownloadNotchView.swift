@@ -64,9 +64,9 @@ struct DownloadNotchView: NotchCompactView {
     private var trailingPadding: CGFloat {
         switch settings.downloadsProgressIndicatorStyle {
         case .percent:
-            6
+            7
         case .circle:
-            5
+            6
         }
     }
 }

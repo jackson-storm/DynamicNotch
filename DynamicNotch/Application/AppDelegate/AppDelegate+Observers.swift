@@ -144,7 +144,7 @@ extension AppDelegate {
 
             if isLocked {
                 suspendPrimaryWindowForLock()
-            } else if isPrimaryWindowSuspendedForLock, !isPreparingLock {
+            } else if isPrimaryWindowSuspendedForLock, !isPreparingLock, isLockIdle {
                 restorePrimaryWindowForUnlockTransition()
             } else if isLockIdle {
                 updateWindowFrame()

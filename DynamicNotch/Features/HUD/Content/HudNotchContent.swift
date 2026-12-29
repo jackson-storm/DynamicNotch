@@ -133,7 +133,7 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
             }
             
         case .expanded:
-            return 150
+            return 160
         }
     }
 }

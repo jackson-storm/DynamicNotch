@@ -26,7 +26,7 @@ struct LocalTimerSetupNotchContent: NotchContentProtocol, DynamicIslandCustomiza
     }
 
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
-        .init(width: baseWidth + 220, height: baseHeight + 135)
+        .init(width: baseWidth + 230, height: baseHeight + 135)
     }
     
     func dynamicIslandCornerRadius(baseHeight: CGFloat) -> CGFloat {

@@ -28,7 +28,7 @@ struct LockScreenNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
         if isCompactFaceIDActive {
-            return .init(width: baseWidth + 95, height: baseHeight + 10)
+            return .init(width: baseWidth + 105, height: baseHeight + 10)
         }
         return .init(width: baseWidth + 55, height: baseHeight)
     }

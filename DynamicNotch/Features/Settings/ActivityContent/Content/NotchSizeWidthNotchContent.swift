@@ -23,6 +23,10 @@ struct NotchSizeWidthNotchContent: NotchContentProtocol, DynamicIslandCustomizab
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
         return .init(width: baseWidth, height: baseHeight + 40)
     }
+
+    func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
+        return .init(width: baseWidth + 10, height: baseHeight + 40)
+    }
     
     func dynamicIslandCornerRadius(baseHeight: CGFloat) -> CGFloat {
         baseHeight * 0.2

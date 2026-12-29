@@ -24,11 +24,11 @@ enum FaceIDEnrollmentStep: Equatable {
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
         switch self {
         case .intro:
-            return CGSize(width: baseWidth + 250, height: baseHeight + 115)
+            return CGSize(width: baseWidth + 260, height: baseHeight + 115)
         case .camera:
-            return CGSize(width: baseWidth + 200, height: baseHeight + 280)
+            return CGSize(width: baseWidth + 210, height: baseHeight + 280)
         case .success:
-            return CGSize(width: baseWidth + 230, height: baseHeight + 75)
+            return CGSize(width: baseWidth + 240, height: baseHeight + 75)
         }
     }
     

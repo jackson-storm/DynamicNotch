@@ -31,18 +31,9 @@ struct DownloadProgressIndicatorView: View {
             case .circle:
                 CircleIndicatorView(
                     progress: clampedProgress,
+                    tint: .accentColor,
                     size: circleSize,
-                    lineWidth: circleLineWidth,
-                    trackStrokeColor: Color.accentColor.opacity(0.3),
-                    fillBackground: .clear,
-                    foregroundStyle: AngularGradient(
-                        colors: [
-                            .accentColor.opacity(0.3),
-                            .accentColor.opacity(0.9),
-                            .accentColor
-                        ],
-                        center: .center
-                    )
+                    lineWidth: circleLineWidth
                 )
             }
         }

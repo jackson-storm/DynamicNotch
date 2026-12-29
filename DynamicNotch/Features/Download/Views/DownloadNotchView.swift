@@ -14,7 +14,7 @@ struct DownloadNotchView: NotchCompactView {
     @ObservedObject var settings: MediaAndFilesSettingsStore
 
     var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 12 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? trailingPadding : 14 }
+    var compactTrailingPadding: CGFloat? { trailingPadding }
     
     @ViewBuilder
     var compactLeading: some View {
@@ -31,8 +31,8 @@ struct DownloadNotchView: NotchCompactView {
                 indicatorStyle: indicatorStyle,
                 barWidth: 34,
                 barHeight: 4,
-                circleSize: isNotchlessScreen && indicatorStyle == .percent ? 16 : 18,
-                circleLineWidth: 3,
+                circleSize: CircleIndicatorMetrics.compactSize(isNotchlessScreen: isNotchlessScreen),
+                circleLineWidth: CircleIndicatorMetrics.compactLineWidth,
                 percentFontSize: 14
             )
         }
@@ -46,8 +46,8 @@ struct DownloadNotchView: NotchCompactView {
                 indicatorStyle: .circle,
                 barWidth: 34,
                 barHeight: 4,
-                circleSize: 18,
-                circleLineWidth: 2.8,
+                circleSize: CircleIndicatorMetrics.compactSize(isNotchlessScreen: true),
+                circleLineWidth: CircleIndicatorMetrics.compactLineWidth,
                 percentFontSize: 12
             )
         }
@@ -64,9 +64,9 @@ struct DownloadNotchView: NotchCompactView {
     private var trailingPadding: CGFloat {
         switch settings.downloadsProgressIndicatorStyle {
         case .percent:
-            6
+            isNotchlessScreen ? 7 : 14
         case .circle:
-            5
+            CircleIndicatorMetrics.compactTrailingPadding(isNotchlessScreen: isNotchlessScreen)
         }
     }
 }

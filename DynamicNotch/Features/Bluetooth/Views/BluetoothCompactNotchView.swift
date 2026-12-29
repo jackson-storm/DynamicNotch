@@ -32,7 +32,7 @@ struct BluetoothCompactNotchView: NotchCompactView {
     }
 
     var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 4 : 13 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? compactTrailingBasePadding : 14 }
+    var compactTrailingPadding: CGFloat? { compactTrailingBasePadding }
     
     var compactLeading: some View {
         Image(systemName: bluetoothViewModel.deviceType.sfSymbol)
@@ -44,8 +44,8 @@ struct BluetoothCompactNotchView: NotchCompactView {
         case .circle:
             BluetoothBatteryIndicatorView(
                 batteryLevel: bluetoothViewModel.batteryLevel,
-                circleSize: 18,
-                circleLineWidth: 3,
+                circleSize: CircleIndicatorMetrics.compactSize(isNotchlessScreen: isNotchlessScreen),
+                circleLineWidth: CircleIndicatorMetrics.compactLineWidth,
                 usesTintedTrackStroke: isBatteryStrokeActive
             )
             
@@ -63,9 +63,9 @@ struct BluetoothCompactNotchView: NotchCompactView {
     private var compactTrailingBasePadding: CGFloat {
         switch settings.bluetoothBatteryIndicatorStyle {
         case .circle:
-            5
+            CircleIndicatorMetrics.compactTrailingPadding(isNotchlessScreen: isNotchlessScreen)
         case .percent:
-            7
+            isNotchlessScreen ? 7 : 14
         }
     }
 }

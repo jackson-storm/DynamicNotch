@@ -40,13 +40,13 @@ enum OnboardingSteps: String, Equatable, CaseIterable {
     func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
         switch self {
         case .first:
-            .init(width: baseWidth + 180, height: baseHeight + 100)
+            .init(width: baseWidth + 190, height: baseHeight + 100)
         case .second:
-            .init(width: baseWidth + 250, height: baseHeight + 130)
+            .init(width: baseWidth + 260, height: baseHeight + 130)
         case .third:
-            .init(width: baseWidth + 250, height: baseHeight + 130)
+            .init(width: baseWidth + 260, height: baseHeight + 130)
         case .fourth:
-            .init(width: baseWidth + 250, height: baseHeight + 130)
+            .init(width: baseWidth + 260, height: baseHeight + 130)
         }
     }
     

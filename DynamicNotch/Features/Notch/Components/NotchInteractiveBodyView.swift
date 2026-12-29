@@ -168,7 +168,7 @@ struct NotchInteractiveBodyView: View {
         )
         let bleedX: CGFloat = 72
         let bleedTop: CGFloat = isDynamicIsland ? (isWidthOnly ? 9 : 28) : 0
-        let fadeBottom: CGFloat = isWidthOnly ? 16 : 72
+        let fadeBottom: CGFloat = isWidthOnly ? 0 : 72
         let totalSize = CGSize(
             width: blurAnchorSize.width + bleedX * 2,
             height: blurAnchorSize.height + bleedTop + fadeBottom
@@ -203,12 +203,12 @@ struct NotchInteractiveBodyView: View {
     }
 
     private var isBackdropBlurWidthOnly: Bool {
-        notchViewModel.notchModel.baseHeight >= notchViewModel.presentedNotchSize.height
+        notchViewModel.notchModel.baseHeight + 10 >= notchViewModel.presentedNotchSize.height
     }
 
     private var shouldShowBackdropBlur: Bool {
         if isBackdropBlurWidthOnly {
-            return notchViewModel.notchModel.baseWidth < notchViewModel.presentedNotchSize.width + backdropTrailingBubbleWidth
+            return notchViewModel.notchModel.baseWidth + 30 < notchViewModel.presentedNotchSize.width + backdropTrailingBubbleWidth
         }
         return true
     }

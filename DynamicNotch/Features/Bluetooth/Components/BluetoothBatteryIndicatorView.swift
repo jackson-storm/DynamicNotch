@@ -35,14 +35,9 @@ struct BluetoothBatteryIndicatorView: View {
         if let clampedLevel {
             CircleIndicatorView(
                 progress: progress(for: clampedLevel),
+                tint: tint(for: clampedLevel),
                 size: circleSize,
-                lineWidth: circleLineWidth,
-                trackStrokeColor: trackStrokeColor(for: clampedLevel),
-                fillBackground: .clear,
-                foregroundStyle: tint(for: clampedLevel).gradient,
-                glowColor: tint(for: clampedLevel).opacity(0.35),
-                glowRadius: 5,
-                glowY: 0
+                lineWidth: circleLineWidth
             )
         } else {
             Text("---")

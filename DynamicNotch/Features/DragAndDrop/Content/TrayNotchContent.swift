@@ -26,6 +26,10 @@ struct TrayNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
         return .init(width: baseWidth + 80, height: baseHeight + 110)
     }
+
+    func dynamicIslandSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
+        return .init(width: baseWidth + 90, height: baseHeight + 110)
+    }
     
     func dynamicIslandCornerRadius(baseHeight: CGFloat) -> CGFloat {
         baseHeight * 0.22

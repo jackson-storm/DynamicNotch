@@ -7,6 +7,18 @@
 
 import SwiftUI
 
+enum CircleIndicatorMetrics {
+    static func compactSize(isNotchlessScreen: Bool) -> CGFloat {
+        isNotchlessScreen ? 18 : 19
+    }
+
+    static let compactLineWidth: CGFloat = 3
+
+    static func compactTrailingPadding(isNotchlessScreen: Bool) -> CGFloat {
+        isNotchlessScreen ? 6 : 15
+    }
+}
+
 struct CircleIndicatorView: View {
     let progress: CGFloat
     let size: CGFloat
@@ -20,8 +32,35 @@ struct CircleIndicatorView: View {
 
     init(
         progress: CGFloat,
-        size: CGFloat = 16,
-        lineWidth: CGFloat = 3,
+        tint: Color,
+        size: CGFloat = CircleIndicatorMetrics.compactSize(isNotchlessScreen: false),
+        lineWidth: CGFloat = CircleIndicatorMetrics.compactLineWidth,
+        showsGlow: Bool = false
+    ) {
+        self.progress = progress
+        self.size = size
+        self.lineWidth = lineWidth
+        self.trackStrokeColor = Color.white.opacity(0.16)
+        self.fillBackground = Color.white.opacity(0.04)
+        self.foregroundStyle = AnyShapeStyle(
+            AngularGradient(
+                colors: [
+                    tint.opacity(0.55),
+                    tint,
+                    tint.opacity(0.8)
+                ],
+                center: .center
+            )
+        )
+        self.glowColor = showsGlow ? tint.opacity(0.8) : .clear
+        self.glowRadius = showsGlow ? 5 : 0
+        self.glowY = 0
+    }
+
+    init(
+        progress: CGFloat,
+        size: CGFloat = CircleIndicatorMetrics.compactSize(isNotchlessScreen: false),
+        lineWidth: CGFloat = CircleIndicatorMetrics.compactLineWidth,
         trackStrokeColor: Color = Color.white.opacity(0.16),
         fillBackground: Color = Color.white.opacity(0.04),
         foregroundStyle: AnyShapeStyle,
@@ -42,8 +81,8 @@ struct CircleIndicatorView: View {
 
     init<S: ShapeStyle>(
         progress: CGFloat,
-        size: CGFloat = 16,
-        lineWidth: CGFloat = 3,
+        size: CGFloat = CircleIndicatorMetrics.compactSize(isNotchlessScreen: false),
+        lineWidth: CGFloat = CircleIndicatorMetrics.compactLineWidth,
         trackStrokeColor: Color = Color.white.opacity(0.16),
         fillBackground: Color = Color.white.opacity(0.04),
         foregroundStyle: S,

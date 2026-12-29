@@ -116,11 +116,10 @@ struct HudLevelIndicatorView: View {
     private var circleIndicator: some View {
         CircleIndicatorView(
             progress: progress,
+            tint: activeLevelTint,
             size: circleSize,
             lineWidth: circleLineWidth,
-            foregroundStyle: circleFill,
-            glowColor: glowColor,
-            glowRadius: glowRadius
+            showsGlow: showsGlow
         )
     }
 }

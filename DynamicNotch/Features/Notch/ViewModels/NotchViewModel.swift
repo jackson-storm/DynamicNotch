@@ -456,7 +456,7 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
 
         resetSwipeStretch()
 
-        withAnimation(animations.notchVisibility) {
+        withAnimation(animations.showContent) {
             isActivityPresentationHidden = isHidden
             hasDisplayedContent = hasRealDisplayedContent
         }

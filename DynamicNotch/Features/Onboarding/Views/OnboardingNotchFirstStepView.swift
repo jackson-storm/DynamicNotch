@@ -13,7 +13,7 @@ struct OnboardingNotchFirstStepView: View {
     var body: some View {
         ZStack {
             AnimateImage(name: "welcome")
-                .frame(width: 180, height: 60)
+                .frame(width: 180, height: 55)
                 .id(imageAppear)
         }
         .onAppear {

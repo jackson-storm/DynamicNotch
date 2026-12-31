@@ -9,13 +9,13 @@ import SwiftUI
 
 enum CircleIndicatorMetrics {
     static func compactSize(isNotchlessScreen: Bool) -> CGFloat {
-        isNotchlessScreen ? 18 : 19
+        isNotchlessScreen ? 16 : 18
     }
 
     static let compactLineWidth: CGFloat = 3
 
     static func compactTrailingPadding(isNotchlessScreen: Bool) -> CGFloat {
-        isNotchlessScreen ? 6 : 17
+        isNotchlessScreen ? 7 : 17
     }
 }
 

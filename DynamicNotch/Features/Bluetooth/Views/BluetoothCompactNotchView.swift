@@ -31,7 +31,7 @@ struct BluetoothCompactNotchView: NotchCompactView {
         return .green
     }
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 4 : 15 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 4 : 14 }
     var compactTrailingPadding: CGFloat? { compactTrailingBasePadding }
     
     var compactLeading: some View {
@@ -65,7 +65,7 @@ struct BluetoothCompactNotchView: NotchCompactView {
         case .circle:
             CircleIndicatorMetrics.compactTrailingPadding(isNotchlessScreen: isNotchlessScreen)
         case .percent:
-            isNotchlessScreen ? 7 : 16
+            isNotchlessScreen ? 7 : 15
         }
     }
 }

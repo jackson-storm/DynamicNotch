@@ -45,7 +45,7 @@ private struct TimerExpandedNotchViewInternal<VM: ObservableObject>: View {
             }
         }
         .padding(.top, isNotchlessScreen ? 0 : 28)
-        .padding(.leading, isNotchlessScreen ? 15 : 32)
+        .padding(.leading, isNotchlessScreen ? 15 : 34)
         .padding(.trailing, isNotchlessScreen ? 18 : 38)
     }
     

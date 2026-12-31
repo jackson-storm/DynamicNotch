@@ -35,7 +35,7 @@ struct HotspotActiveNotchView: NotchCompactView {
         return .green
     }
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 16 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 15 }
     var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
 
     var compactLeading: some View {

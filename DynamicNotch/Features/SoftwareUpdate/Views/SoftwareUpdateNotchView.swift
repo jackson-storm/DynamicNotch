@@ -11,7 +11,7 @@ struct SoftwareUpdateNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
 
     var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 15 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 4 : 13 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 4 : 14 }
     
     var compactLeading: some View {
         Image("logo")
@@ -19,13 +19,13 @@ struct SoftwareUpdateNotchView: NotchCompactView {
             .interpolation(.high)
             .antialiased(true)
             .scaledToFill()
-            .frame(width: isNotchlessScreen ? 20 : 24, height: isNotchlessScreen ? 20 : 24)
+            .frame(width: isNotchlessScreen ? 20 : 22, height: isNotchlessScreen ? 20 : 22)
             .cornerRadius(6)
     }
 
     var compactTrailing: some View {
         Image(systemName: "arrow.down.circle.fill")
-            .font(.system(size: isNotchlessScreen ? 18 : 21, weight: .semibold))
+            .font(.system(size: isNotchlessScreen ? 18 : 18, weight: .semibold))
             .foregroundStyle(.blue)
     }
 

@@ -31,7 +31,7 @@ private struct TimerMinimalNotchViewInternal<VM: ObservableObject>: NotchCompact
     @ObservedObject var viewModel: VM
 
     var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 17 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 17 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
 
     var compactLeading: some View {
         TimerCompactIndicatorView(source: source, size: isNotchlessScreen ? 16 : 18, lineWidth: isNotchlessScreen ? 2.2 : 2.4)

@@ -17,7 +17,7 @@ struct FullPowerNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     
     func compactCornerRadius(baseRadius: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
         if style == .compact {
-            return (top: baseRadius - 4, bottom: baseRadius)
+            return (top: baseRadius - 2, bottom: baseRadius + 2)
         }
         return (top: 18, bottom: 36)
     }

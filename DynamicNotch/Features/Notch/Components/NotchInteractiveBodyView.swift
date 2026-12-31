@@ -183,7 +183,7 @@ struct NotchInteractiveBodyView: View {
             dynamicIslandCornerRadius: notchViewModel.dynamicIslandCornerRadius,
             topCornerRadius: notchViewModel.interactiveCornerRadius.top,
             bottomCornerRadius: notchViewModel.interactiveCornerRadius.bottom,
-            blurRadius: isWidthOnly ? 4 : 2,
+            blurRadius: isWidthOnly ? 5 : 2,
             edgeFeatherRadius: 30,
             isWidthOnly: isWidthOnly
         )

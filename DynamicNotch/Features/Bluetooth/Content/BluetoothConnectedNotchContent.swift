@@ -23,8 +23,8 @@ struct BluetoothConnectedNotchContent: NotchContentProtocol, DynamicIslandCustom
     
     func compactCornerRadius(baseRadius: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
         return (
-            top: settings.bluetoothAppearanceStyle == .compact ? baseRadius - 4 : 20,
-            bottom: settings.bluetoothAppearanceStyle == .compact ? baseRadius : 38
+            top: settings.bluetoothAppearanceStyle == .compact ? baseRadius - 2 : 20,
+            bottom: settings.bluetoothAppearanceStyle == .compact ? baseRadius + 2 : 38
         )
     }
     

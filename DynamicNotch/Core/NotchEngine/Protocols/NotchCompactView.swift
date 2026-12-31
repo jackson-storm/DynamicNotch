@@ -113,12 +113,12 @@ private struct NotchCompactContainerView<Leading: View, Trailing: View, Minimal:
     }
 
     private var resolvedLeadingPadding: CGFloat {
-        let base = leadingPadding ?? (isNotchlessScreen ? 7 : 14)
+        let base = leadingPadding ?? (isNotchlessScreen ? 7 : 16)
         return base.scaled(by: scale)
     }
 
     private var resolvedTrailingPadding: CGFloat {
-        let base = trailingPadding ?? (isNotchlessScreen ? 9 : 16)
+        let base = trailingPadding ?? (isNotchlessScreen ? 9 : 18)
         return base.scaled(by: scale)
     }
 }

@@ -10,8 +10,8 @@ import SwiftUI
 struct SoftwareUpdateNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 13 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 4 : 11 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 15 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 4 : 13 }
     
     var compactLeading: some View {
         Image("logo")

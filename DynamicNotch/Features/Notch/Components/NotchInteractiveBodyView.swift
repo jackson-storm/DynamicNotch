@@ -166,7 +166,7 @@ struct NotchInteractiveBodyView: View {
             width: notchViewModel.presentedNotchSize.width + trailingBubbleWidth,
             height: notchViewModel.presentedNotchSize.height
         )
-        let bleedX: CGFloat = isWidthOnly ? 70 : 160
+        let bleedX: CGFloat = isWidthOnly ? 70 : 170
         let bleedTop: CGFloat = isDynamicIsland ? (isWidthOnly ? 9 : 28) : 0
         let fadeBottom: CGFloat = isWidthOnly ? 0 : 72
         let totalSize = CGSize(
@@ -184,7 +184,7 @@ struct NotchInteractiveBodyView: View {
             topCornerRadius: notchViewModel.interactiveCornerRadius.top,
             bottomCornerRadius: notchViewModel.interactiveCornerRadius.bottom,
             blurRadius: isWidthOnly ? 5 : 2,
-            edgeFeatherRadius: 30,
+            edgeFeatherRadius: 60,
             isWidthOnly: isWidthOnly
         )
         .frame(width: totalSize.width, height: totalSize.height)

@@ -43,6 +43,7 @@ struct NowPlayingMinimalNotchView: NotchCompactView {
                 nowPlayingViewModel.artworkPalette.equalizerHighlightColor,
                 nowPlayingViewModel.artworkPalette.equalizerBaseColor
             ],
+            artworkData: resolvedSnapshot.artworkData,
             barHeight: isNotchlessScreen ? 16 : 18,
             barWidth: 2.1
         )

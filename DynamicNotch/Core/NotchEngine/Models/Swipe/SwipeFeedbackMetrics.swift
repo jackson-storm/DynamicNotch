@@ -26,14 +26,14 @@ enum SwipeFeedbackMetrics {
     static let expandedHorizontalExpandMinimumWidth: CGFloat = 6
     static let expandedHorizontalExpandMaximumWidth: CGFloat = 12
     
-    static let expandedDismissHeightFactor: CGFloat = 0.20
-    static let expandedDismissMinimumHeight: CGFloat = 16
-    static let expandedDismissMaximumHeight: CGFloat = 36
+    static let expandedDismissHeightFactor: CGFloat = 0.22
+    static let expandedDismissMinimumHeight: CGFloat = 34
+    static let expandedDismissMaximumHeight: CGFloat = 56
     
     static let dismissBlurRadius: CGFloat = 10
     static let restoreBlurRadius: CGFloat = 0
     
-    static let dismissOpacityReduction: Double = 0.2
+    static let dismissOpacityReduction: Double = 0.5
     static let restoreOpacityReduction: Double = 0
     
     static let swipeCornerRadiusExpansion: CGFloat = 6

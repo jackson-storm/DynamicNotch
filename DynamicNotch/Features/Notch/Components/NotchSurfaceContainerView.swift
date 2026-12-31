@@ -113,7 +113,6 @@ struct NotchSurfaceContainerView: View {
                     notchViewModel.collapseScale,
                     anchor: notchViewModel.isDynamicIsland ? .center : .top
                 )
-            
                 .resizeAwareBlur(
                     size: notchViewModel.interactiveNotchSize,
                     baseSize: notchViewModel.displayedBaseNotchSize,

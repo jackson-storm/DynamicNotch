@@ -23,8 +23,8 @@ struct FocusStatusNotchView: NotchCompactView {
         return "moon.fill"
     }
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 14 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 14 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 16 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
 
     var compactLeading: some View {
         Image(systemName: resolvedIcon)

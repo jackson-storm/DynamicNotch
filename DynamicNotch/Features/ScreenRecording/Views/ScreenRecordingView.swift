@@ -14,7 +14,7 @@ struct ScreenRecordingView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     @State private var isBlinking = false
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 18 }
     var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
 
     var compactLeading: some View {

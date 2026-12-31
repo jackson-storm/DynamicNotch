@@ -11,8 +11,8 @@ struct AirDropActiveNotchView: NotchCompactView {
     
     @State private var isPulsing = false
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 3 : 13 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 3 : 12 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 3 : 15 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 3 : 14 }
 
     var compactLeading: some View {
         airDropIcon

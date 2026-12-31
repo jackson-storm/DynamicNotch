@@ -48,7 +48,7 @@ struct NotchAnimations {
             showLiveActivtyMinimal: .spring(response: 0.55, dampingFraction: 0.65, blendDuration: 0.3),
             
             expandLiveActivity: .spring(response: 0.46, dampingFraction: 0.76, blendDuration: 0.3),
-            collapseLiveActivity: .spring(response: 0.52, dampingFraction: 0.76, blendDuration: 0.3),
+            collapseLiveActivity: .spring(response: 0.54, dampingFraction: 0.76, blendDuration: 0.3),
             
             updateContent: .spring(response: 0.48),
             stretchReset: .spring(response: 0.42),

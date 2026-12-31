@@ -170,11 +170,32 @@ struct ResizeAwareBlurModifier: AnimatableModifier {
             effectiveAnchor = anchor
         }
 
+        let dismiss3DAngle: Double = {
+            guard !isExceedingBaseHeight, let interaction = swipeInteraction else {
+                return 0
+            }
+            let progress: CGFloat
+            switch interaction {
+            case .dismiss, .horizontalDismiss:
+                progress = animatedProgress
+            case .simultaneousDismiss(let vertical, let horizontal):
+                progress = max(vertical, horizontal)
+            case .combined(let vDir, let vertical, let hDir, let horizontal):
+                let vDismiss = (vDir == .up) ? vertical : 0
+                let hDismiss = (hDir == .inward) ? horizontal : 0
+                progress = max(vDismiss, hDismiss)
+            case .restore, .horizontalExpand:
+                progress = 0
+            }
+            return Double(min(1.0, max(0, progress))) * 26.0
+        }()
+
         return positionedContent(
             content,
             baseWidth: refBaseWidth,
             baseHeight: refBaseHeight
         )
+        .environment(\.compactDismiss3DAngle, dismiss3DAngle)
         .scaleEffect(x: xScale, y: yScale, anchor: effectiveAnchor)
         .blur(radius: blurRadius)
         .opacity(opacity)

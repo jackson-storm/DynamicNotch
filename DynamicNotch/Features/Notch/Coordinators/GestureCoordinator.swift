@@ -26,8 +26,8 @@ final class GestureCoordinator: ObservableObject {
     }
 
     func easedProgress(for rawProgress: CGFloat) -> CGFloat {
-        let progress = max(0, min(rawProgress, 1))
-        return (1.5 * progress) / (0.5 + progress)
+        let progress = max(0, Double(rawProgress))
+        return CGFloat(1.0 - exp(-2.2 * progress))
     }
 
     // MARK: - Gesture Capability Checks
@@ -190,7 +190,7 @@ final class GestureCoordinator: ObservableObject {
         }
 
         if shouldAnimateSwitch {
-            withAnimation(.spring(response: 0.3)) {
+            withAnimation(.spring(response: 0.15)) {
                 applyUpdate()
             }
         } else {
@@ -548,9 +548,9 @@ final class GestureCoordinator: ObservableObject {
     }
 
     func contentResizeOpacity() -> Double {
-        let dismissProgress = Double(activeDismissProgress(for: swipeInteraction))
-        if dismissProgress > 0 {
-            return max(0, 1 - (SwipeFeedbackMetrics.dismissOpacityReduction * dismissProgress))
+        let opacityReduction = combinedDismissOpacityProgress(for: swipeInteraction) * SwipeFeedbackMetrics.dismissOpacityReduction
+        if opacityReduction > 0 {
+            return max(0, 1 - opacityReduction)
         }
 
         let progress = Double(easedSwipeStretchProgress)
@@ -559,6 +559,23 @@ final class GestureCoordinator: ObservableObject {
             return max(0, 1 - (SwipeFeedbackMetrics.restoreOpacityReduction * progress))
         case .dismiss, .horizontalDismiss, .simultaneousDismiss, nil:
             return 1
+        }
+    }
+
+    private func combinedDismissOpacityProgress(for interaction: SwipeInteraction?) -> Double {
+        switch interaction {
+        case .dismiss, .horizontalDismiss:
+            return Double(min(1.0, easedSwipeStretchProgress))
+        case .simultaneousDismiss:
+            let v = Double(min(1.0, easedProgress(for: verticalSwipeStretchProgress)))
+            let h = Double(min(1.0, easedProgress(for: horizontalSwipeStretchProgress)))
+            return v + h
+        case .combined(let vDir, _, let hDir, _):
+            let v = (vDir == .up) ? Double(min(1.0, easedProgress(for: verticalSwipeStretchProgress))) : 0
+            let h = (hDir == .inward) ? Double(min(1.0, easedProgress(for: horizontalSwipeStretchProgress))) : 0
+            return v + h
+        case .restore, .horizontalExpand, nil:
+            return 0
         }
     }
 

@@ -10,8 +10,8 @@ struct LanguageChangedNotchView: NotchCompactView {
     
     let language: DynamicNotchLanguage
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 15 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 8 : 15 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 17 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 8 : 17 }
 
     var compactLeading: some View {
         if let flagName = language.flagAssetName {

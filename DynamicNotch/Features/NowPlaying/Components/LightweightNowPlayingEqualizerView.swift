@@ -1,24 +1,42 @@
 import SwiftUI
 internal import AppKit
+import CoreImage
 
 struct LightweightNowPlayingEqualizerView: NSViewRepresentable {
     let isPlaying: Bool
     let colors: [NSColor]
+    let artworkData: Data?
     let barHeight: CGFloat
     let barWidth: CGFloat
     let cornerRadius: CGFloat?
 
-    init(isPlaying: Bool, colors: [NSColor], barHeight: CGFloat = 16, barWidth: CGFloat = 2, cornerRadius: CGFloat? = nil) {
+    init(
+        isPlaying: Bool,
+        colors: [NSColor],
+        artworkData: Data? = nil,
+        barHeight: CGFloat = 16,
+        barWidth: CGFloat = 2,
+        cornerRadius: CGFloat? = nil
+    ) {
         self.isPlaying = isPlaying
         self.colors = colors
+        self.artworkData = artworkData
         self.barHeight = barHeight
         self.barWidth = barWidth
         self.cornerRadius = cornerRadius
     }
 
-    init(isPlaying: Bool, color: NSColor, barHeight: CGFloat = 16, barWidth: CGFloat = 2, cornerRadius: CGFloat? = nil) {
+    init(
+        isPlaying: Bool,
+        color: NSColor,
+        artworkData: Data? = nil,
+        barHeight: CGFloat = 16,
+        barWidth: CGFloat = 2,
+        cornerRadius: CGFloat? = nil
+    ) {
         self.isPlaying = isPlaying
         self.colors = [color]
+        self.artworkData = artworkData
         self.barHeight = barHeight
         self.barWidth = barWidth
         self.cornerRadius = cornerRadius
@@ -30,6 +48,7 @@ struct LightweightNowPlayingEqualizerView: NSViewRepresentable {
         view.setBarWidth(barWidth)
         view.setCornerRadius(cornerRadius)
         view.setColors(colors)
+        view.setArtworkData(artworkData)
         view.setPlaying(isPlaying)
         return view
     }
@@ -39,6 +58,7 @@ struct LightweightNowPlayingEqualizerView: NSViewRepresentable {
         nsView.setBarWidth(barWidth)
         nsView.setCornerRadius(cornerRadius)
         nsView.setColors(colors)
+        nsView.setArtworkData(artworkData)
         nsView.setPlaying(isPlaying)
     }
     
@@ -57,13 +77,18 @@ final class LightweightNowPlayingEqualizerNSView: NSView {
         static let baseDuration: TimeInterval = 1.2
         static let transitionDuration: TimeInterval = 0.2
     }
+
+    private static let ciContext = CIContext(options: [.useSoftwareRenderer: false])
     
+    private let fillLayer = CALayer()
     private let gradientLayer = CAGradientLayer()
+    private let artworkLayer = CALayer()
     private let maskContainerLayer = CALayer()
     private var barLayers: [CALayer] = []
     private var isAnimating = false
     private var isPlaying = false
     private var barColors: [NSColor] = [.white]
+    private var lastArtworkData: Data?
     private var barHeight = Metrics.defaultHeight
     private var barWidth = Metrics.defaultBarWidth
     private var customCornerRadius: CGFloat?
@@ -96,7 +121,9 @@ final class LightweightNowPlayingEqualizerNSView: NSView {
         
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        fillLayer.frame = bounds
         gradientLayer.frame = bounds
+        artworkLayer.frame = bounds
         maskContainerLayer.frame = bounds
         CATransaction.commit()
         
@@ -137,6 +164,61 @@ final class LightweightNowPlayingEqualizerNSView: NSView {
         CATransaction.setDisableActions(true)
         gradientLayer.colors = cgColors
         CATransaction.commit()
+    }
+
+    func setArtworkData(_ data: Data?) {
+        guard lastArtworkData != data else { return }
+        lastArtworkData = data
+
+        let blurredImage = data.flatMap { Self.makeBlurredArtworkImage(from: $0) }
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if let blurredImage {
+            artworkLayer.contents = blurredImage
+            artworkLayer.isHidden = false
+            gradientLayer.isHidden = true
+        } else {
+            artworkLayer.contents = nil
+            artworkLayer.isHidden = true
+            gradientLayer.isHidden = false
+        }
+        CATransaction.commit()
+    }
+
+    private static func makeBlurredArtworkImage(from data: Data) -> CGImage? {
+        guard let nsImage = NSImage(data: data),
+              let cgImage = nsImage.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+            return nil
+        }
+
+        let inputImage = CIImage(cgImage: cgImage)
+        let extent = inputImage.extent
+        guard !extent.isEmpty else { return nil }
+
+        let clamped = inputImage.clampedToExtent()
+        let blurRadius = max(8, min(extent.width, extent.height) * 0.14)
+
+        guard let blurFilter = CIFilter(name: "CIGaussianBlur") else {
+            return cgImage
+        }
+        blurFilter.setValue(clamped, forKey: kCIInputImageKey)
+        blurFilter.setValue(blurRadius, forKey: kCIInputRadiusKey)
+
+        guard var output = blurFilter.outputImage else {
+            return cgImage
+        }
+
+        if let colorFilter = CIFilter(name: "CIColorControls") {
+            colorFilter.setValue(output, forKey: kCIInputImageKey)
+            colorFilter.setValue(1.35, forKey: kCIInputSaturationKey)
+            colorFilter.setValue(0.08, forKey: kCIInputBrightnessKey)
+            if let enhanced = colorFilter.outputImage {
+                output = enhanced
+            }
+        }
+
+        return ciContext.createCGImage(output, from: extent)
     }
     
     func setBarHeight(_ height: CGFloat) {
@@ -253,12 +335,20 @@ private extension LightweightNowPlayingEqualizerNSView {
         wantsLayer = true
         layer?.masksToBounds = false
         
+        fillLayer.frame = bounds
+        layer?.addSublayer(fillLayer)
+        
         gradientLayer.startPoint = CGPoint(x: 0, y: 0.5)
         gradientLayer.endPoint = CGPoint(x: 1, y: 0.5)
-        layer?.addSublayer(gradientLayer)
+        fillLayer.addSublayer(gradientLayer)
+        
+        artworkLayer.contentsGravity = .resizeAspectFill
+        artworkLayer.masksToBounds = true
+        artworkLayer.isHidden = true
+        fillLayer.addSublayer(artworkLayer)
         
         maskContainerLayer.frame = bounds
-        gradientLayer.mask = maskContainerLayer
+        fillLayer.mask = maskContainerLayer
         
         createBars()
         configureWorkspaceObservers()

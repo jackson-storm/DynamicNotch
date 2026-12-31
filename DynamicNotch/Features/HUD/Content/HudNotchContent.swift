@@ -53,7 +53,7 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
         if style == .expanded {
             return (top: baseRadius + 6, bottom: baseRadius + 10)
         } else {
-            return (top: baseRadius - 4, bottom: baseRadius)
+            return (top: baseRadius - 2, bottom: baseRadius + 2)
         }
     }
     

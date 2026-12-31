@@ -104,7 +104,7 @@ struct NotchModel: Equatable {
     /// Corner radii (top and bottom curves) for current presentation mode and hardware style.
     var cornerRadius: (top: CGFloat, bottom: CGFloat) {
         let baseRadius = baseHeight / 3
-        guard let content else { return (top: baseRadius - 4, bottom: baseRadius) }
+        guard let content else { return (top: baseRadius - 2, bottom: baseRadius + 2) }
 
         if isPresentingExpanded {
             return content.expandedCornerRadius(baseRadius: baseRadius)

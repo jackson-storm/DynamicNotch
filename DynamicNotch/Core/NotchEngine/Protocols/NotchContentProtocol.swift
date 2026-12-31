@@ -130,7 +130,7 @@ extension NotchContentProtocol {
     // MARK: - Geometry & Sizing
 
     func compactCornerRadius(baseRadius: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
-        (top: baseRadius - 4, bottom: baseRadius)
+        (top: baseRadius - 2, bottom: baseRadius + 2)
     }
 
     func expandedSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {

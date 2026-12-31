@@ -10,10 +10,19 @@ private struct NotchCompactPresentationStyleKey: EnvironmentKey {
     static let defaultValue: NotchCompactPresentationStyle = .compact
 }
 
+private struct CompactDismiss3DAngleKey: EnvironmentKey {
+    static let defaultValue: Double = 0
+}
+
 extension EnvironmentValues {
     var notchCompactPresentationStyle: NotchCompactPresentationStyle {
         get { self[NotchCompactPresentationStyleKey.self] }
         set { self[NotchCompactPresentationStyleKey.self] = newValue }
+    }
+
+    var compactDismiss3DAngle: Double {
+        get { self[CompactDismiss3DAngleKey.self] }
+        set { self[CompactDismiss3DAngleKey.self] = newValue }
     }
 }
 
@@ -67,6 +76,7 @@ private struct NotchCompactContainerView<Leading: View, Trailing: View, Minimal:
     @Environment(\.notchScale) private var scale
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     @Environment(\.notchCompactPresentationStyle) private var presentationStyle
+    @Environment(\.compactDismiss3DAngle) private var dismiss3DAngle
 
     let leadingPadding: CGFloat?
     let trailingPadding: CGFloat?
@@ -93,8 +103,20 @@ private struct NotchCompactContainerView<Leading: View, Trailing: View, Minimal:
         case .compact:
             HStack {
                 leading
+                    .rotation3DEffect(
+                        .degrees(dismiss3DAngle),
+                        axis: (x: 0, y: 1, z: 0),
+                        anchor: .center,
+                        perspective: 1.0
+                    )
                 Spacer(minLength: 0)
                 trailing
+                    .rotation3DEffect(
+                        .degrees(-dismiss3DAngle),
+                        axis: (x: 0, y: 1, z: 0),
+                        anchor: .center,
+                        perspective: 1.0
+                    )
             }
             .padding(.leading, resolvedLeadingPadding)
             .padding(.trailing, resolvedTrailingPadding)
@@ -102,6 +124,12 @@ private struct NotchCompactContainerView<Leading: View, Trailing: View, Minimal:
         case .splitLeading:
             HStack {
                 leading
+                    .rotation3DEffect(
+                        .degrees(dismiss3DAngle),
+                        axis: (x: 0, y: 1, z: 0),
+                        anchor: .center,
+                        perspective: 1.0
+                    )
                 Spacer(minLength: 0)
             }
             .padding(.leading, resolvedLeadingPadding)
@@ -113,12 +141,12 @@ private struct NotchCompactContainerView<Leading: View, Trailing: View, Minimal:
     }
 
     private var resolvedLeadingPadding: CGFloat {
-        let base = leadingPadding ?? (isNotchlessScreen ? 7 : 14)
+        let base = leadingPadding ?? (isNotchlessScreen ? 7 : 16)
         return base.scaled(by: scale)
     }
 
     private var resolvedTrailingPadding: CGFloat {
-        let base = trailingPadding ?? (isNotchlessScreen ? 9 : 16)
+        let base = trailingPadding ?? (isNotchlessScreen ? 9 : 18)
         return base.scaled(by: scale)
     }
 }

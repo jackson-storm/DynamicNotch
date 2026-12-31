@@ -139,6 +139,7 @@ struct NowPlayingExpandedNotchView: View {
                         nowPlayingViewModel.artworkPalette.equalizerHighlightColor,
                         nowPlayingViewModel.artworkPalette.equalizerBaseColor
                     ],
+                    artworkData: snapshot.artworkData,
                     barHeight: 23,
                     barWidth: 2.7
                 )

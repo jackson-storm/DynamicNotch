@@ -13,13 +13,17 @@ struct DownloadNotchView: NotchCompactView {
     @ObservedObject var downloadViewModel: DownloadViewModel
     @ObservedObject var settings: MediaAndFilesSettingsStore
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 12 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 15 }
     var compactTrailingPadding: CGFloat? { trailingPadding }
     
     @ViewBuilder
     var compactLeading: some View {
         if let download {
-            DownloadFileThumbnailView(url: download.url, size: isNotchlessScreen ? 20 : 25)
+            DownloadFileThumbnailView(url: download.url, size: isNotchlessScreen ? 20 : 22)
+        } else {
+            Image(systemName: "arrow.down.document.fill")
+                .font(.system(size: isNotchlessScreen ? 16 : 18))
+                .foregroundStyle(.white)
         }
     }
 
@@ -64,7 +68,7 @@ struct DownloadNotchView: NotchCompactView {
     private var trailingPadding: CGFloat {
         switch settings.downloadsProgressIndicatorStyle {
         case .percent:
-            isNotchlessScreen ? 7 : 14
+            isNotchlessScreen ? 7 : 16
         case .circle:
             CircleIndicatorMetrics.compactTrailingPadding(isNotchlessScreen: isNotchlessScreen)
         }

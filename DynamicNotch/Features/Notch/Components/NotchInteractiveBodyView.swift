@@ -166,7 +166,7 @@ struct NotchInteractiveBodyView: View {
             width: notchViewModel.presentedNotchSize.width + trailingBubbleWidth,
             height: notchViewModel.presentedNotchSize.height
         )
-        let bleedX: CGFloat = 70
+        let bleedX: CGFloat = isWidthOnly ? 70 : 160
         let bleedTop: CGFloat = isDynamicIsland ? (isWidthOnly ? 9 : 28) : 0
         let fadeBottom: CGFloat = isWidthOnly ? 0 : 72
         let totalSize = CGSize(

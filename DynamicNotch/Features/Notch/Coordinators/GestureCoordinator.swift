@@ -26,8 +26,8 @@ final class GestureCoordinator: ObservableObject {
     }
 
     func easedProgress(for rawProgress: CGFloat) -> CGFloat {
-        let progress = max(0, min(rawProgress, 1))
-        return (1.5 * progress) / (0.5 + progress)
+        let progress = max(0, Double(rawProgress))
+        return CGFloat(1.0 - exp(-2.2 * progress))
     }
 
     // MARK: - Gesture Capability Checks
@@ -190,7 +190,7 @@ final class GestureCoordinator: ObservableObject {
         }
 
         if shouldAnimateSwitch {
-            withAnimation(.spring(response: 0.3)) {
+            withAnimation(.spring(response: 0.15)) {
                 applyUpdate()
             }
         } else {

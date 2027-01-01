@@ -12,6 +12,40 @@ struct LockScreenNotchView: NotchCompactView {
     @ObservedObject var lockScreenManager: LockScreenManager
     @ObservedObject var faceIDService: FaceIDService = .shared
     @ObservedObject var settings: FaceIDSettingsStore
+        
+    var compactLeadingPadding: CGFloat? {
+        isNotchlessScreen ? isNotchlessLeadingPadding : leadingPadding
+    }
+
+    var compactTrailingPadding: CGFloat? {
+        isNotchlessScreen ? 7 : 15
+    }
+
+    var compactLeading: some View {
+        Image(systemName: image)
+            .font(.system(size: fontSize, weight: .medium))
+            .foregroundStyle(.white)
+            .id(isCompactFaceIDActive)
+            .transition(.blurAndFade.animation(.spring(response: 0.6)))
+    }
+
+    var compactTrailing: some View {
+        if isCompactFaceIDActive {
+            ScanAnimationView(media: scanMedia, tintColor: headlineColor)
+                .frame(width: 30, height: 30)
+        }
+    }
+
+    var minimal: some View {
+        if isCompactFaceIDActive {
+            ScanAnimationView(media: scanMedia, tintColor: headlineColor)
+                .frame(width: 22, height: 22)
+        } else {
+            Image(systemName: image)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(.white)
+        }
+    }
     
     private var isCompactFaceIDActive: Bool {
         settings.presentationStyle == .compact
@@ -54,54 +88,21 @@ struct LockScreenNotchView: NotchCompactView {
         }
     }
     
+    private var image: String {
+        isUnlocked ? "lock.open.fill" : "lock.fill"
+    }
+    
+    private var fontSize: CGFloat {
+        isNotchlessScreen ?
+        (isCompactFaceIDActive ? 20 : 14) :
+        (isCompactFaceIDActive ? 22 : 16)
+    }
+    
     private var isNotchlessLeadingPadding: CGFloat {
-        isCompactFaceIDActive ? 12 : 8
+        isCompactFaceIDActive ? 10 : 8
     }
     
     private var leadingPadding: CGFloat {
-        isCompactFaceIDActive ? 21 : 16
-    }
-    
-    var compactLeadingPadding: CGFloat? {
-        isNotchlessScreen ? isNotchlessLeadingPadding : leadingPadding
-    }
-
-    var compactTrailingPadding: CGFloat? {
-        isNotchlessScreen ? 6 : 16
-    }
-
-    var compactLeading: some View {
-        Image(systemName: isUnlocked ? "lock.open.fill" : "lock.fill")
-            .font(.system(size: isNotchlessScreen ? 14 : 16, weight: .medium))
-            .foregroundStyle(.white)
-            .scaleEffect(isCompactFaceIDActive ? 1.4 : 1.0)
-            .id(isCompactFaceIDActive)
-            .transition(.blurAndFade.animation(.spring(response: 0.6)))
-    }
-
-    var compactTrailing: some View {
-        if isCompactFaceIDActive {
-            ScanAnimationView(media: scanMedia, tintColor: headlineColor)
-                .frame(width: isNotchlessScreen ? 28 : 32, height: isNotchlessScreen ? 28 : 32)
-                .transition(.blurAndFade.combined(with: .opacity).animation(.spring(response: 0.6)))
-        }
-    }
-
-    @ViewBuilder
-    var minimal: some View {
-        if isCompactFaceIDActive {
-            ScanAnimationView(media: scanMedia, tintColor: headlineColor)
-                .frame(width: 22, height: 22)
-                .transition(.blurAndFade.combined(with: .opacity).animation(.spring(response: 0.6)))
-        } else {
-            Image(systemName: isUnlocked ? "lock.open.fill" : "lock.fill")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.white)
-                .transition(.blurAndFade.combined(with: .opacity).animation(.spring(response: 0.6)))
-        }
-    }
-
-    var body: some View {
-        compactBody
+        isCompactFaceIDActive ? 18 : 16
     }
 }

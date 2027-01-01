@@ -706,8 +706,20 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
                     isSwipeInteractionActive: self.isSwipeInteractionActive,
                     animation: self.surfaceSizeAnimation
                 )
-                self.notchModel = newModel
-                self.hasDisplayedContent = self.hasRealDisplayedContent
+                let isSameContentResize = !self.isSwipeInteractionActive &&
+                    self.notchModel.content?.id != nil &&
+                    self.notchModel.content?.id == newModel.content?.id &&
+                    self.notchModel.size != newModel.size
+
+                if isSameContentResize {
+                    withAnimation(self.animations.updateContent) {
+                        self.notchModel = newModel
+                        self.hasDisplayedContent = self.hasRealDisplayedContent
+                    }
+                } else {
+                    self.notchModel = newModel
+                    self.hasDisplayedContent = self.hasRealDisplayedContent
+                }
             }
             .store(in: &cancellables)
 

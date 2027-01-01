@@ -12,14 +12,6 @@ struct HudContentView: View {
     
     var body: some View {
         switch style {
-        case .standard:
-            HudStandardContentView(
-                kind: kind,
-                level: level,
-                indicatorStyle: indicatorStyle,
-                indicatorTintStyle: indicatorTintStyle,
-                showsIndicatorGlow: showsIndicatorGlow
-            )
         case .compact:
             HudCompactContentView(
                 image: image,

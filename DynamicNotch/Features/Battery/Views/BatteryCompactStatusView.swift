@@ -7,8 +7,8 @@ struct BatteryCompactStatusView: NotchCompactView {
     let batteryLevel: Int
     let tint: Color
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 9 : 18 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 6 : 18 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 9 : 21 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 6 : 19 }
 
     var compactLeading: some View {
         Text(verbatim: title)

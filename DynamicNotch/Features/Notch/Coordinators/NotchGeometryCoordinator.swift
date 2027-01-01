@@ -92,10 +92,15 @@ final class NotchGeometryCoordinator: ObservableObject {
         let topInset = screenMetrics.topInset
         let screenWidth = screenMetrics.width
         let baseScreenWidth: CGFloat = 1440.0
-        let scale = max(0.35, screenWidth / baseScreenWidth)
-        let widthScale = scale > 1.0 ? 1.0 + (scale - 1.0) * 0.35 : scale
-
         let isDynamicIsland = topInset == 0
+        let referenceNotchWidth: CGFloat = 1710.0
+        let scale: CGFloat = isDynamicIsland
+            ? max(0.35, screenWidth / baseScreenWidth)
+            : max(0.5, min(2.0, screenWidth / referenceNotchWidth))
+        let widthScale = isDynamicIsland
+            ? (scale > 1.0 ? 1.0 + (scale - 1.0) * 0.35 : scale)
+            : scale
+
         let widthOffset = CGFloat(notchWidthSetting) + 2
         let heightOffset = CGFloat(notchHeightSetting)
         let baseWidthAdjustment: CGFloat = isDynamicIsland ? -10 : 0
@@ -105,14 +110,14 @@ final class NotchGeometryCoordinator: ObservableObject {
         let finalHeight: CGFloat
 
         if let notchSize = screenMetrics.notchSize {
-            let baseWidth = notchSize.width + 14.scaled(by: widthScale) + widthOffset
+            let baseWidth = notchSize.width + 14.scaled(by: widthScale) + (isDynamicIsland ? widthOffset : widthOffset * scale)
             finalWidth = (isDynamicIsland ? baseWidth * 0.85 : baseWidth) + baseWidthAdjustment
-            finalHeight = notchSize.height + heightOffset + baseHeightAdjustment
+            finalHeight = notchSize.height + (isDynamicIsland ? heightOffset : heightOffset * scale) + baseHeightAdjustment
         } else {
             let baseWidthValue: CGFloat = isDynamicIsland ? 90 : 190
-            let baseWidth = (baseWidthValue * widthScale) + widthOffset
+            let baseWidth = (baseWidthValue * widthScale) + (isDynamicIsland ? widthOffset : widthOffset * scale)
             finalWidth = (isDynamicIsland ? baseWidth * 0.85 : baseWidth) + baseWidthAdjustment
-            finalHeight = 26 + heightOffset + baseHeightAdjustment
+            finalHeight = 26 + (isDynamicIsland ? heightOffset : heightOffset * scale) + baseHeightAdjustment
         }
 
         return CalculatedNotchGeometry(

@@ -18,7 +18,7 @@ struct LockScreenNotchView: NotchCompactView {
     }
 
     var compactTrailingPadding: CGFloat? {
-        isNotchlessScreen ? 7 : 15
+        isNotchlessScreen ? 7 : 17
     }
 
     var compactLeading: some View {
@@ -103,6 +103,6 @@ struct LockScreenNotchView: NotchCompactView {
     }
     
     private var leadingPadding: CGFloat {
-        isCompactFaceIDActive ? 18 : 16
+        isCompactFaceIDActive ? 21 : 20
     }
 }

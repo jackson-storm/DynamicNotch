@@ -26,7 +26,7 @@ struct NotchSizeWidthNotchView: View {
         }
         .font(.system(size: isNotchlessScreen ? 16 : 18))
         .foregroundColor(.white)
-        .padding(.horizontal, isNotchlessScreen ? 5.scaled(by: scale) : 16.scaled(by: scale))
+        .padding(.horizontal, isNotchlessScreen ? 5 : 20)
         .padding(.bottom, 10)
     }
 }

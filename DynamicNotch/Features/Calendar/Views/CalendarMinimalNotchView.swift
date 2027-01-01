@@ -5,8 +5,8 @@ struct CalendarMinimalNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     @ObservedObject var calendarViewModel: CalendarViewModel
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 15 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 18 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 19 }
     
     var compactLeading: some View {
         Image(systemName: "calendar")

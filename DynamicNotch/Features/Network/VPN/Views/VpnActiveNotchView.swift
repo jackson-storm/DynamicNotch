@@ -12,8 +12,8 @@ struct VpnActiveNotchView: NotchCompactView {
     private static var iconCache: [String: NSImage] = [:]
     private static var missingIconBundleIDs = Set<String>()
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 14 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 17 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 19 }
 
     var compactLeading: some View {
         if let bandleVpn = vpnViewModel.vpnBundleID, let nsImage = getAppIcon(for: bandleVpn) {

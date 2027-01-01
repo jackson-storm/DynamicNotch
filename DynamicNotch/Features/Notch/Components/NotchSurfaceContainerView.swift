@@ -57,7 +57,7 @@ struct NotchSurfaceContainerView: View {
         let isDynamicIsland = notchViewModel.isDynamicIsland
         let presentedSize = notchViewModel.presentedNotchSize
         if notchViewModel.isDynamicIsland {
-            contentOverlay
+            contentOverlay()
                 .environment(\.isNotchlessScreen, true)
                 .frame(width: presentedSize.width, height: presentedSize.height)
                 .mask {
@@ -77,8 +77,15 @@ struct NotchSurfaceContainerView: View {
                     )
                 }
         } else {
-            contentOverlay
+            let contentScale = max(0.5, notchViewModel.notchModel.scale)
+            contentOverlay(contentScale: contentScale)
                 .environment(\.isNotchlessScreen, false)
+                .environment(\.notchScale, 1.0)
+                .frame(
+                    width: presentedSize.width / contentScale,
+                    height: presentedSize.height / contentScale
+                )
+                .scaleEffect(contentScale, anchor: .center)
                 .frame(width: presentedSize.width, height: presentedSize.height)
                 .mask {
                     NotchShape(
@@ -101,8 +108,10 @@ struct NotchSurfaceContainerView: View {
     }
     
     @ViewBuilder
-    private var contentOverlay: some View {
+    private func contentOverlay(contentScale: CGFloat = 1.0) -> some View {
         if let content = notchViewModel.displayedContent {
+            let interactiveSize = notchViewModel.interactiveNotchSize
+            let baseNotchSize = notchViewModel.displayedBaseNotchSize
             renderedContentView(for: content)
                 .scaleEffect(
                     x: shouldApplyPressScale ? notchViewModel.pressScale : 1,
@@ -114,9 +123,15 @@ struct NotchSurfaceContainerView: View {
                     anchor: notchViewModel.isDynamicIsland ? .center : .top
                 )
                 .resizeAwareBlur(
-                    size: notchViewModel.interactiveNotchSize,
-                    baseSize: notchViewModel.displayedBaseNotchSize,
-                    baseHeight: notchViewModel.notchModel.baseHeight,
+                    size: CGSize(
+                        width: interactiveSize.width / contentScale,
+                        height: interactiveSize.height / contentScale
+                    ),
+                    baseSize: CGSize(
+                        width: baseNotchSize.width / contentScale,
+                        height: baseNotchSize.height / contentScale
+                    ),
+                    baseHeight: notchViewModel.notchModel.baseHeight / contentScale,
                     anchor: .center,
                     isResizeEffectEnabled: content.usesContentResizeEffect,
                     interactiveBlur: notchViewModel.contentResizeBlurRadius,
@@ -127,10 +142,10 @@ struct NotchSurfaceContainerView: View {
                 .id(notchViewModel.displayedPresentationID)
                 .transition(
                     notchViewModel.contentTransition(
-                        notchWidth: notchViewModel.presentedNotchSize.width,
-                        notchHeight: notchViewModel.presentedNotchSize.height,
-                        baseWidth: notchViewModel.notchModel.baseWidth,
-                        baseHeight: notchViewModel.notchModel.baseHeight,
+                        notchWidth: notchViewModel.presentedNotchSize.width / contentScale,
+                        notchHeight: notchViewModel.presentedNotchSize.height / contentScale,
+                        baseWidth: notchViewModel.notchModel.baseWidth / contentScale,
+                        baseHeight: notchViewModel.notchModel.baseHeight / contentScale,
                         isExpandedPresentation: notchViewModel.isDisplayingExpandedLiveActivity
                     )
                 )

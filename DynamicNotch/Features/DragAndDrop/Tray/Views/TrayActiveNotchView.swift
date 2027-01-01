@@ -11,8 +11,8 @@ struct TrayActiveNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
     @ObservedObject var fileTrayViewModel: FileTrayViewModel
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 16 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 8 : 17 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 5 : 18 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 8 : 20 }
     
     var compactLeading: some View {
         Image(systemName: "tray.full.fill")

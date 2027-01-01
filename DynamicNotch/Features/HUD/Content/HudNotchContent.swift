@@ -93,14 +93,6 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     
     private var widthOffset: CGFloat {
         switch style {
-        case .standard:
-            switch indicatorStyle {
-            case .bar:
-                return kind == .keyboard ? 150 : 140
-            case .circle:
-                return 140
-            }
-            
         case .compact:
             switch indicatorStyle {
             case .bar:
@@ -116,14 +108,6 @@ struct HudNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     
     private var dynamicIslandWidthOffset: CGFloat {
         switch style {
-        case .standard:
-            switch indicatorStyle {
-            case .bar:
-                return kind == .keyboard ? 140 : 130
-            case .circle:
-                return 125
-            }
-            
         case .compact:
             switch indicatorStyle {
             case .bar:

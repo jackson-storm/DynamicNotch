@@ -4,7 +4,7 @@ internal import AppKit
 struct NotchInteractiveBodyView: View {
     @ObservedObject var notchViewModel: NotchViewModel
     @ObservedObject var settingsViewModel: SettingsViewModel
-
+    
     @State private var minimalBubbleExtraWidth: CGFloat = 0
     @State private var minimalBubbleShiftX: CGFloat = 0
     @State private var minimalBubblePressScale: CGFloat = 1.0
@@ -50,7 +50,12 @@ struct NotchInteractiveBodyView: View {
                         }
                     )
                     .offset(x: circleSize + 8)
-                    .transition(.scale.combined(with: .opacity).animation(notchViewModel.animations.showLiveActivtyMinimal))
+                    .transition(
+                        .offset(x: -50)
+                        .combined(with: .scale)
+                        .combined(with: .opacity)
+                        .animation(notchViewModel.animations.showLiveActivtyMinimal)
+                    )
                 }
             }
         }
@@ -88,7 +93,7 @@ struct NotchInteractiveBodyView: View {
             width: mainWidth,
             height: mainHeight
         )
-
+        
         let bubbleW = circleSize + minimalBubbleExtraWidth
         let bubbleH = circleSize
         let bubbleCenterX = bleed + mainWidth + circleSize + 8 + minimalBubbleShiftX - (bubbleW * 0.5)
@@ -100,22 +105,22 @@ struct NotchInteractiveBodyView: View {
             height: bubbleH
         )
         let bubbleCorner = min(bubbleW, bubbleH) * 0.5
-
+        
         let gap = bubbleRect.minX - mainRect.maxX
         let mergeRange: CGFloat = 8.0
         let proximity = max(0, min(1, (mergeRange - gap) / mergeRange))
-
+        
         if proximity > 0 {
             let blurRadius = 10.0 * pow(proximity, 0.45)
             let mainPath: Path = notchViewModel.isDynamicIsland
-                ? DynamicIslandShape(cornerRadius: notchViewModel.dynamicIslandCornerRadius)
-                    .path(in: mainRect)
-                : NotchShape(
-                    topCornerRadius: notchViewModel.interactiveCornerRadius.top,
-                    bottomCornerRadius: notchViewModel.interactiveCornerRadius.bottom
-                )
-                    .path(in: mainRect)
-
+            ? DynamicIslandShape(cornerRadius: notchViewModel.dynamicIslandCornerRadius)
+                .path(in: mainRect)
+            : NotchShape(
+                topCornerRadius: notchViewModel.interactiveCornerRadius.top,
+                bottomCornerRadius: notchViewModel.interactiveCornerRadius.bottom
+            )
+            .path(in: mainRect)
+            
             Canvas { context, _ in
                 context.addFilter(.alphaThreshold(min: 0.5, color: .black))
                 context.addFilter(.blur(radius: blurRadius))
@@ -132,7 +137,7 @@ struct NotchInteractiveBodyView: View {
             .allowsHitTesting(false)
         }
     }
-
+    
     private var isMetaballBridgeActive: Bool {
         guard notchViewModel.presentedNotchSize.height <= notchViewModel.notchModel.baseHeight,
               notchViewModel.displayedSecondaryLiveActivityContent != nil else {
@@ -141,7 +146,7 @@ struct NotchInteractiveBodyView: View {
         let gap = 8 + minimalBubbleShiftX - minimalBubbleExtraWidth
         return gap < 8.0
     }
-
+    
     private func minimalStrokeColor(for content: NotchContentProtocol) -> Color {
         guard !isMetaballBridgeActive,
               settingsViewModel.application.isShowNotchStrokeEnabled else {
@@ -192,7 +197,7 @@ struct NotchInteractiveBodyView: View {
         .opacity(shouldShowBackdropBlur ? 1 : 0)
         .allowsHitTesting(false)
     }
-
+    
     private var backdropTrailingBubbleWidth: CGFloat {
         guard notchViewModel.isDynamicIsland,
               isBackdropBlurWidthOnly,
@@ -201,18 +206,18 @@ struct NotchInteractiveBodyView: View {
         }
         return notchViewModel.notchModel.baseHeight + 8
     }
-
+    
     private var isBackdropBlurWidthOnly: Bool {
         notchViewModel.notchModel.baseHeight + 10 >= notchViewModel.presentedNotchSize.height
     }
-
+    
     private var shouldShowBackdropBlur: Bool {
         if isBackdropBlurWidthOnly {
             return notchViewModel.notchModel.baseWidth + 30 < notchViewModel.presentedNotchSize.width + backdropTrailingBubbleWidth
         }
         return true
     }
-
+    
     private var shouldEnableNotchSwipeGestures: Bool {
         !(
             notchViewModel.isDisplayingExpandedLiveActivity &&

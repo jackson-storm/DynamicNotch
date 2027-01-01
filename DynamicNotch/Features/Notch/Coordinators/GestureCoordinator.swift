@@ -190,7 +190,7 @@ final class GestureCoordinator: ObservableObject {
         }
 
         if shouldAnimateSwitch {
-            withAnimation(.spring(response: 0.15)) {
+            withAnimation(.spring(duration: 0.1)) {
                 applyUpdate()
             }
         } else {

@@ -42,7 +42,7 @@ struct NotchAnimations {
             showTemporary: .bouncy(duration: 0.45),
             hideTemporary: .bouncy(duration: 0.50),
 
-            expandLiveActivity: .bouncy(duration: 0.40),
+            expandLiveActivity: .bouncy(duration: 0.50),
             expandFromMinimalBubble: .bouncy(duration: 0.50),
             collapseLiveActivity: .bouncy(duration: 0.50),
             collapseToMinimalBubble: .bouncy(duration: 0.50),

@@ -471,7 +471,8 @@ final class NotchEngine: ObservableObject {
             cancelTemporary()
         }
 
-        if notchModel.temporaryNotificationContent == nil,
+        if notchModel.isDynamicIsland,
+           notchModel.temporaryNotificationContent == nil,
            notchModel.secondaryLiveActivityContent != nil,
            let primary = notchModel.liveActivityContent {
             let primaryID = primary.id

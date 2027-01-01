@@ -33,7 +33,7 @@ struct BluetoothConnectedNotchContent: NotchContentProtocol, DynamicIslandCustom
 
         switch settings.bluetoothAppearanceStyle {
         case .compact:
-            width = settings.bluetoothBatteryIndicatorStyle == .circle ? 65 : 95
+            width = settings.bluetoothBatteryIndicatorStyle == .circle ? 70 : 95
         case .detailed:
             width = 145
         }

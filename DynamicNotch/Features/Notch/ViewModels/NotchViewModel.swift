@@ -456,7 +456,7 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
 
         resetSwipeStretch()
 
-        withAnimation(animations.notchVisibility) {
+        withAnimation(animations.showContent) {
             isActivityPresentationHidden = isHidden
             hasDisplayedContent = hasRealDisplayedContent
         }
@@ -688,16 +688,18 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
                     )
                     : nil
 
-                self.geometryCoordinator.handleCollapseTransition(
-                    wasExpanded: wasExpanded || wasSecondaryDismissTransition || wasTallContentHide || wasRestoreHide,
-                    isNowExpanded: isNowExpanded,
-                    hasContentAfterTransition: hasContentAfter,
-                    expandedHeight: self.notchModel.size.height,
-                    baseHeight: self.notchModel.baseHeight,
-                    heightBoost: restoreHeightBoost,
-                    resetAfter: self.animations.transitionDelay,
-                    animation: self.animations.collapseLiveActivity
-                )
+                if !self.engine.isExpandingFromMinimalBubble {
+                    self.geometryCoordinator.handleCollapseTransition(
+                        wasExpanded: wasExpanded || wasSecondaryDismissTransition || wasTallContentHide || wasRestoreHide,
+                        isNowExpanded: isNowExpanded,
+                        hasContentAfterTransition: hasContentAfter,
+                        expandedHeight: self.notchModel.size.height,
+                        baseHeight: self.notchModel.baseHeight,
+                        heightBoost: restoreHeightBoost,
+                        resetAfter: self.animations.transitionDelay,
+                        animation: self.animations.collapseLiveActivity
+                    )
+                }
 
                 self.geometryCoordinator.scheduleStagedHeightUpdate(
                     to: newModel.size.height,

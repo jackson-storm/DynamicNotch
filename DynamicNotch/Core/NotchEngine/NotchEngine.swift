@@ -33,6 +33,7 @@ final class NotchEngine: ObservableObject {
     private var transitionTask: Task<Void, Never>?
     private(set) var isTransitioning = false
     private(set) var isRestoringLiveActivity = false
+    private(set) var isExpandingFromMinimalBubble = false
 
     private var suspendedActivity: NotchContentProtocol?
     private var lastDismissedContent: RestorableDismissedContent?
@@ -70,6 +71,7 @@ final class NotchEngine: ObservableObject {
 
             if isExpandingFromSecondaryOrHidden {
                 let hasVisibleContent = notchModel.content != nil || notchModel.secondaryLiveActivityContent != nil
+                isExpandingFromMinimalBubble = true
                 performTransition(
                     customDelay: hasVisibleContent ? nil : 0.0,
                     hide: { [weak self] in
@@ -86,6 +88,7 @@ final class NotchEngine: ObservableObject {
                             self.notchModel.liveActivityContent = nil
                             self.notchModel.secondaryLiveActivityContent = nil
                         }
+                        self.isExpandingFromMinimalBubble = false
                     },
                     show: { [weak self] in
                         guard let self else { return }

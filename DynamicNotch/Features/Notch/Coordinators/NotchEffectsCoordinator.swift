@@ -55,13 +55,13 @@ final class NotchEffectsCoordinator: ObservableObject {
         let compressWidth = -max(20, currentWidth * 0.2)
         let stretchHeight = max(40, currentHeight * 0.2)
 
-        withAnimation(animations.focusDismissBounce) {
+        withAnimation(animations.hideContent) {
             self.focusCloseStretchWidth = compressWidth
             self.focusCloseStretchHeight = stretchHeight
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            withAnimation(animations.focusDismissBounce) {
+            withAnimation(animations.hideContent) {
                 self.focusCloseStretchWidth = 0
                 self.focusCloseStretchHeight = 0
             }

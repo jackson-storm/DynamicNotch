@@ -94,11 +94,11 @@ struct LockScreenNowPlayingView: View {
                     
                     LightweightNowPlayingEqualizerView(
                         isPlaying: snapshot.isPlaying,
-                        color: NSColor.white.withAlphaComponent(0.7),
-                        barHeight: 20,
-                        barWidth: 2.2
+                        color: NSColor.white.withAlphaComponent(0.5),
+                        barHeight: 23,
+                        barWidth: 2.7
                     )
-                    .frame(width: 13, height: 15)
+                    .frame(width: 23, height: 18)
                 }
                 .padding(.trailing, 5)
             }

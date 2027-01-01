@@ -34,6 +34,8 @@ final class NotchEngine: ObservableObject {
     private(set) var isTransitioning = false
     private(set) var isRestoringLiveActivity = false
     private(set) var isExpandingFromMinimalBubble = false
+    private(set) var activeShowAnimation: Animation?
+    private(set) var activeHideAnimation: Animation?
 
     private var suspendedActivity: NotchContentProtocol?
     private var lastDismissedContent: RestorableDismissedContent?
@@ -79,8 +81,9 @@ final class NotchEngine: ObservableObject {
                         self.cancelTemporary()
                         let anim = self.notchModel.isLiveActivityExpanded
                             ? self.animations.collapseLiveActivity
-                            : self.animations.hideContent
-                        withAnimation(anim) {
+                            : (self.notchModel.temporaryNotificationContent != nil ? self.animations.hideTemporary : self.animations.hideLiveActivity)
+                        self.activeHideAnimation = anim
+                    withAnimation(anim) {
                             self.notchModel.isExpanded = false
                             self.notchModel.isLiveActivityExpanded = false
                             self.notchModel.temporaryNotificationContent = nil
@@ -93,7 +96,8 @@ final class NotchEngine: ObservableObject {
                     show: { [weak self] in
                         guard let self else { return }
                         guard let resolvedTarget = self.visibleActivity(id: id) else { return }
-                        withAnimation(self.animations.expandLiveActivity) {
+                        self.activeShowAnimation = self.animations.expandFromMinimalBubble
+                        withAnimation(self.animations.expandFromMinimalBubble) {
                             self.notchModel.liveActivityContent = resolvedTarget
                             self.notchModel.isExpanded = true
                             self.syncSecondaryLiveActivity()
@@ -103,7 +107,8 @@ final class NotchEngine: ObservableObject {
                 return
             }
 
-            withAnimation(animations.expandLiveActivity) {
+            activeShowAnimation = animations.expandLiveActivity
+        withAnimation(animations.expandLiveActivity) {
                 notchModel.isExpanded = true
             }
         } else {
@@ -122,7 +127,8 @@ final class NotchEngine: ObservableObject {
             performTransition(
                 hide: { [weak self] in
                     guard let self else { return }
-                    withAnimation(self.animations.collapseLiveActivity) {
+                    self.activeHideAnimation = self.animations.collapseToMinimalBubble
+                    withAnimation(self.animations.collapseToMinimalBubble) {
                         self.notchModel.isExpanded = false
                         self.notchModel.isLiveActivityExpanded = false
                         self.notchModel.liveActivityContent = nil
@@ -132,7 +138,8 @@ final class NotchEngine: ObservableObject {
                 },
                 show: { [weak self] in
                     guard let self else { return }
-                    withAnimation(self.animations.showContent) {
+                    self.activeShowAnimation = self.animations.showLiveActivity
+                    withAnimation(self.animations.showLiveActivity) {
                         if let previousTemp = snapshot.previousTemporaryNotification {
                             self.notchModel.temporaryNotificationContent = previousTemp
                             self.currentTemporaryNotificationDuration = snapshot.previousTemporaryDuration
@@ -155,6 +162,7 @@ final class NotchEngine: ObservableObject {
             performTransition(
                 hide: { [weak self] in
                     guard let self else { return }
+                    self.activeHideAnimation = self.animations.collapseLiveActivity
                     withAnimation(self.animations.collapseLiveActivity) {
                         self.notchModel.isExpanded = false
                         self.notchModel.isLiveActivityExpanded = false
@@ -163,7 +171,8 @@ final class NotchEngine: ObservableObject {
                 },
                 show: { [weak self] in
                     guard let self else { return }
-                    withAnimation(self.animations.showContent) {
+                    self.activeShowAnimation = self.animations.showLiveActivity
+                    withAnimation(self.animations.showLiveActivity) {
                         self.notchModel.temporaryNotificationContent = temporaryContent
                     }
                     if let duration, !duration.isInfinite {
@@ -186,7 +195,8 @@ final class NotchEngine: ObservableObject {
         performTransition(
             hide: { [weak self] in
                 guard let self else { return }
-                withAnimation(self.animations.collapseLiveActivity) {
+                self.activeHideAnimation = self.animations.collapseLiveActivity
+                    withAnimation(self.animations.collapseLiveActivity) {
                     self.notchModel.isExpanded = false
                     self.notchModel.isLiveActivityExpanded = false
                     self.notchModel.liveActivityContent = nil
@@ -195,7 +205,8 @@ final class NotchEngine: ObservableObject {
             },
             show: { [weak self] in
                 guard let self else { return }
-                withAnimation(self.animations.showContent) {
+                self.activeShowAnimation = self.animations.showLiveActivity
+                    withAnimation(self.animations.showLiveActivity) {
                     self.notchModel.liveActivityContent = self.visibleActivity(id: liveID)
                         ?? self.highestPriorityVisibleActivity
                     self.syncSecondaryLiveActivity()
@@ -223,7 +234,7 @@ final class NotchEngine: ObservableObject {
     }
 
     private var queueDelay: TimeInterval {
-        max(0, configuredQueueDelay ?? animations.queuePacingDelay)
+        max(0, configuredQueueDelay ?? 0.5)
     }
 
     private var strokeHideDelay: TimeInterval {
@@ -365,14 +376,16 @@ final class NotchEngine: ObservableObject {
         performTransition(
             hide: { [weak self] in
                 guard let self else { return }
-                withAnimation(self.animations.hideContent) {
+                self.activeHideAnimation = self.animations.hideTemporary
+                withAnimation(self.animations.hideTemporary) {
                     self.notchModel.temporaryNotificationContent = nil
                     self.currentTemporaryNotificationDuration = nil
                 }
             },
             show: { [weak self] in
                 guard let self else { return }
-                withAnimation(self.animations.showContent) {
+                self.activeShowAnimation = self.animations.showLiveActivity
+                withAnimation(self.animations.showLiveActivity) {
                     self.notchModel.liveActivityContent = self.highestPriorityVisibleActivity
                     self.suspendedActivity = nil
                     self.syncSecondaryLiveActivity()
@@ -458,6 +471,48 @@ final class NotchEngine: ObservableObject {
             cancelTemporary()
         }
 
+        if notchModel.temporaryNotificationContent == nil,
+           notchModel.secondaryLiveActivityContent != nil,
+           let primary = notchModel.liveActivityContent {
+            let primaryID = primary.id
+
+            if minimalBubbleExpansionSnapshot == nil {
+                minimalBubbleExpansionSnapshot = MinimalBubbleExpansionSnapshot(
+                    previousLiveActivityID: primaryID,
+                    previousPreferredLiveActivityID: preferredLiveActivityID,
+                    previousTemporaryNotification: nil,
+                    previousTemporaryDuration: nil
+                )
+            }
+
+            isExpandingFromMinimalBubble = true
+            performTransition(
+                hide: { [weak self] in
+                    guard let self else { return }
+                    self.activeHideAnimation = self.animations.hideLiveActivity
+                    withAnimation(self.animations.hideLiveActivity) {
+                        self.notchModel.isExpanded = false
+                        self.notchModel.isLiveActivityExpanded = false
+                        self.notchModel.liveActivityContent = nil
+                        self.notchModel.secondaryLiveActivityContent = nil
+                    }
+                    self.isExpandingFromMinimalBubble = false
+                },
+                show: { [weak self] in
+                    guard let self else { return }
+                    guard let resolvedTarget = self.visibleActivity(id: primaryID) else { return }
+                    self.activeShowAnimation = self.animations.expandFromMinimalBubble
+                    withAnimation(self.animations.expandFromMinimalBubble) {
+                        self.notchModel.liveActivityContent = resolvedTarget
+                        self.notchModel.isExpanded = true
+                        self.syncSecondaryLiveActivity()
+                    }
+                }
+            )
+            return
+        }
+
+        activeShowAnimation = animations.expandLiveActivity
         withAnimation(animations.expandLiveActivity) {
             notchModel.isExpanded = true
         }
@@ -485,6 +540,7 @@ final class NotchEngine: ObservableObject {
             performTransition(
                 hide: { [weak self] in
                     guard let self else { return }
+                    self.activeHideAnimation = self.animations.collapseLiveActivity
                     withAnimation(self.animations.collapseLiveActivity) {
                         self.notchModel.isLiveActivityExpanded = false
                         self.notchModel.temporaryNotificationContent = nil
@@ -492,7 +548,8 @@ final class NotchEngine: ObservableObject {
                 },
                 show: { [weak self] in
                     guard let self else { return }
-                    withAnimation(self.animations.showContent) {
+                    self.activeShowAnimation = self.animations.showLiveActivity
+                withAnimation(self.animations.showLiveActivity) {
                         self.notchModel.temporaryNotificationContent = temporaryContent
                     }
                     if let duration, !duration.isInfinite {
@@ -576,7 +633,8 @@ final class NotchEngine: ObservableObject {
         performTransition(
             hide: { [weak self] in
                 guard let self else { return }
-                withAnimation(self.animations.collapseLiveActivity) {
+                self.activeHideAnimation = self.animations.collapseLiveActivity
+                    withAnimation(self.animations.collapseLiveActivity) {
                     self.notchModel.isExpanded = false
                     self.notchModel.isLiveActivityExpanded = false
                     self.notchModel.liveActivityContent = nil
@@ -586,7 +644,8 @@ final class NotchEngine: ObservableObject {
             },
             show: { [weak self] in
                 guard let self else { return }
-                withAnimation(self.animations.showContent) {
+                self.activeShowAnimation = self.animations.showLiveActivity
+                withAnimation(self.animations.showLiveActivity) {
                     self.notchModel.liveActivityContent = self.highestPriorityVisibleActivity
                     self.syncSecondaryLiveActivity()
                 }
@@ -666,7 +725,8 @@ final class NotchEngine: ObservableObject {
                     performTransition(
                         hide: { [weak self] in
                             guard let self else { return }
-                            withAnimation(self.animations.collapseLiveActivity) {
+                            self.activeHideAnimation = self.animations.collapseLiveActivity
+                    withAnimation(self.animations.collapseLiveActivity) {
                                 self.notchModel.isLiveActivityExpanded = false
                                 self.notchModel.liveActivityContent = nil
                                 self.notchModel.secondaryLiveActivityContent = nil
@@ -674,7 +734,8 @@ final class NotchEngine: ObservableObject {
                         },
                         show: { [weak self] in
                             guard let self else { return }
-                            withAnimation(self.animations.showContent) {
+                            self.activeShowAnimation = self.animations.showLiveActivity
+                withAnimation(self.animations.showLiveActivity) {
                                 self.notchModel.liveActivityContent = self.highestPriorityVisibleActivity
                                 self.syncSecondaryLiveActivity()
                             }
@@ -682,7 +743,7 @@ final class NotchEngine: ObservableObject {
                     )
                     await transitionTask?.value
                 } else {
-                    withAnimation(animations.hideContent) {
+                    withAnimation(animations.hideLiveActivity) {
                         syncSecondaryLiveActivity()
                     }
                 }
@@ -744,11 +805,13 @@ final class NotchEngine: ObservableObject {
             return
         }
 
+        let wasEmpty = notchModel.content == nil
         performTransition(
-            customDelay: (notchModel.content == nil) ? 0.0 : nil,
+            customDelay: wasEmpty ? 0.0 : nil,
             hide: { [weak self] in
                 guard let self else { return }
-                withAnimation(self.animations.collapseLiveActivity) {
+                self.activeHideAnimation = self.animations.collapseLiveActivity
+                    withAnimation(self.animations.collapseLiveActivity) {
                     self.notchModel.isLiveActivityExpanded = false
                     self.notchModel.liveActivityContent = nil
                     self.notchModel.secondaryLiveActivityContent = nil
@@ -756,7 +819,9 @@ final class NotchEngine: ObservableObject {
             },
             show: { [weak self] in
                 guard let self else { return }
-                withAnimation(self.animations.showContent) {
+                let showAnim = self.animations.showLiveActivity
+                self.activeShowAnimation = showAnim
+                withAnimation(showAnim) {
                     self.notchModel.liveActivityContent = self.highestPriorityVisibleActivity
                     self.syncSecondaryLiveActivity()
                 }
@@ -766,17 +831,19 @@ final class NotchEngine: ObservableObject {
     }
 
     private func showTemporaryTransition(_ content: NotchContentProtocol, duration: TimeInterval) async {
+        let wasEmpty = notchModel.content == nil
         performTransition(
-            customDelay: (notchModel.content == nil) ? 0.0 : nil,
+            customDelay: wasEmpty ? 0.0 : nil,
             hide: { [weak self] in
                 guard let self else { return }
                 self.cancelTemporary()
 
                 let anim = self.notchModel.isLiveActivityExpanded
                     ? self.animations.collapseLiveActivity
-                    : self.animations.hideContent
+                    : (self.notchModel.temporaryNotificationContent != nil ? self.animations.hideTemporary : self.animations.hideLiveActivity)
 
-                withAnimation(anim) {
+                self.activeHideAnimation = anim
+                    withAnimation(anim) {
                     if self.notchModel.liveActivityContent != nil {
                         self.suspendedActivity = self.notchModel.liveActivityContent
                         self.notchModel.isLiveActivityExpanded = false
@@ -788,7 +855,9 @@ final class NotchEngine: ObservableObject {
             },
             show: { [weak self] in
                 guard let self else { return }
-                withAnimation(self.animations.showContent) {
+                let showAnim = self.animations.showTemporary
+                self.activeShowAnimation = showAnim
+                withAnimation(showAnim) {
                     self.notchModel.temporaryNotificationContent = content
                 }
                 self.currentTemporaryNotificationDuration = duration
@@ -807,9 +876,10 @@ final class NotchEngine: ObservableObject {
                 guard let self else { return }
                 let anim = self.notchModel.isLiveActivityExpanded
                     ? self.animations.collapseLiveActivity
-                    : self.animations.hideContent
+                    : (self.notchModel.temporaryNotificationContent != nil ? self.animations.hideTemporary : self.animations.hideLiveActivity)
 
-                withAnimation(anim) {
+                self.activeHideAnimation = anim
+                    withAnimation(anim) {
                     self.notchModel.isLiveActivityExpanded = false
                     self.notchModel.temporaryNotificationContent = nil
                     self.notchModel.liveActivityContent = nil

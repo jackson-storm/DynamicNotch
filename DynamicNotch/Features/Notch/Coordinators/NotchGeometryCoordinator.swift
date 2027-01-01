@@ -198,6 +198,12 @@ final class NotchGeometryCoordinator: ObservableObject {
             return
         }
 
+        guard targetHeight < currentHeight else {
+            isClosingHeightStaged = false
+            stagedNotchHeight = targetHeight
+            return
+        }
+
         isClosingHeightStaged = false
         applyStagedHeight(targetHeight, animation: animation)
     }

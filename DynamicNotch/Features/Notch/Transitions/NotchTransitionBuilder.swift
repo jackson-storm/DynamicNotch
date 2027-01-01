@@ -15,7 +15,9 @@ enum NotchTransitionBuilder {
         baseHeight: CGFloat,
         isDynamicIsland: Bool,
         isExpandedPresentation: Bool,
-        animations: NotchAnimations
+        animations: NotchAnimations,
+        showAnimation: Animation? = nil,
+        hideAnimation: Animation? = nil
     ) -> AnyTransition {
         let expandedTransition = AnyTransition.notchExpanded(
             notchHeight: notchHeight,
@@ -32,13 +34,13 @@ enum NotchTransitionBuilder {
 
         if isExpandedPresentation {
             return .asymmetric(
-                insertion: expandedTransition.animation(animations.expandLiveActivity),
-                removal: expandedTransition.animation(animations.collapseLiveActivity)
+                insertion: expandedTransition.animation(showAnimation ?? animations.expandLiveActivity),
+                removal: expandedTransition.animation(hideAnimation ?? animations.collapseLiveActivity)
             )
         } else {
             return .asymmetric(
-                insertion: compactTransition.animation(animations.showContent),
-                removal: compactTransition.animation(animations.hideContent)
+                insertion: compactTransition.animation(showAnimation ?? animations.showLiveActivity),
+                removal: compactTransition.animation(hideAnimation ?? animations.hideLiveActivity)
             )
         }
     }

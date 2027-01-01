@@ -446,7 +446,9 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
             baseHeight: baseHeight,
             isDynamicIsland: isDynamicIsland,
             isExpandedPresentation: isExpandedPresentation,
-            animations: animations
+            animations: animations,
+            showAnimation: engine.activeShowAnimation,
+            hideAnimation: engine.activeHideAnimation
         )
     }
 
@@ -456,7 +458,7 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
 
         resetSwipeStretch()
 
-        withAnimation(animations.showContent) {
+        withAnimation(animations.showLiveActivity) {
             isActivityPresentationHidden = isHidden
             hasDisplayedContent = hasRealDisplayedContent
         }
@@ -701,15 +703,17 @@ final class NotchViewModel: ObservableObject, NotchCommandDispatching {
                     )
                 }
 
+                let isSameContentResize = !self.isSwipeInteractionActive &&
+                    self.notchModel.content?.id != nil &&
+                    self.notchModel.presentationID == newModel.presentationID &&
+                    self.notchModel.isExpanded == newModel.isExpanded &&
+                    self.notchModel.size != newModel.size
+
                 self.geometryCoordinator.scheduleStagedHeightUpdate(
                     to: newModel.size.height,
                     isSwipeInteractionActive: self.isSwipeInteractionActive,
-                    animation: self.surfaceSizeAnimation
+                    animation: isSameContentResize ? self.surfaceSizeAnimation : nil
                 )
-                let isSameContentResize = !self.isSwipeInteractionActive &&
-                    self.notchModel.content?.id != nil &&
-                    self.notchModel.content?.id == newModel.content?.id &&
-                    self.notchModel.size != newModel.size
 
                 if isSameContentResize {
                     withAnimation(self.animations.updateContent) {

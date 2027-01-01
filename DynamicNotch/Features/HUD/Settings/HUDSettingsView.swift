@@ -118,7 +118,7 @@ struct HUDSettingsView: View {
         SettingsCard(title: "settings.hud.card.appearance") {
             CustomPicker(
                 selection: $settings.hudStyle,
-                options: [.standard, .compact, .expanded],
+                options: [.compact, .expanded],
                 title: { $0.title },
                 itemHeight: 80,
                 lightBackgroundImage: Image("backgroundLight"),
@@ -184,28 +184,6 @@ struct HUDSettingsView: View {
         let strokeColor = pickerStrokeColor
         
         switch style {
-        case .standard:
-            ZStack {
-                Capsule()
-                    .fill(.black)
-                    .overlay {
-                        Capsule()
-                            .stroke(strokeColor, lineWidth: 1)
-                    }
-                
-                HStack(spacing: 8) {
-                    Text(locale.dn("notch.hud.volume", fallback: "Volume"))
-                        .lineLimit(1)
-                    
-                    Spacer()
-                    
-                    pickerIndicator(for: .standard)
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 8)
-            }
-            .frame(width: 130, height: 30)
-            
         case .compact:
             ZStack {
                 Capsule()

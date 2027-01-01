@@ -108,11 +108,13 @@ final class LockScreenFaceIDWindowManager {
                             self.notchViewModel.send(.hideLiveActivity(id: NotchContentRegistry.LockScreen.activity.id))
                         }
                     } else {
+                        let isActive = state.isActivelyEvaluating || state.isSuccess || self.lockScreenManager.didUnlockWithFaceID
                         self.notchViewModel.send(.showLiveActivity(
                             LockScreenNotchContent(
                                 lockScreenManager: self.lockScreenManager,
                                 faceIDSettings: self.faceIDSettings,
-                                faceIDService: self.faceIDService
+                                faceIDService: self.faceIDService,
+                                isCompactFaceIDActiveOverride: isActive
                             )
                         ))
                     }
@@ -280,19 +282,12 @@ final class LockScreenFaceIDWindowManager {
         let requireEyes = faceIDSettings.requireOpenEyes
         let liveness = faceIDSettings.livenessCheck
 
-        // In expanded style, show FaceIDNotchContent view as temporary notification
+        // In expanded style, show FaceIDNotchContent view as temporary notification.
+        // In compact style, faceIDService.$state updates LockScreenNotchContent once scanning starts so the notch animates smoothly.
         if faceIDSettings.presentationStyle == .expanded {
             notchViewModel.send(.showTemporaryNotification(
                 FaceIDNotchContent(service: faceIDService, style: faceIDSettings.presentationStyle),
                 duration: 8.0
-            ))
-        } else {
-            notchViewModel.send(.showLiveActivity(
-                LockScreenNotchContent(
-                    lockScreenManager: lockScreenManager,
-                    faceIDSettings: faceIDSettings,
-                    faceIDService: faceIDService
-                )
             ))
         }
 
@@ -304,6 +299,16 @@ final class LockScreenFaceIDWindowManager {
             if success {
                 self.hideButton()
                 self.lockScreenManager.handleFaceIDUnlock()
+                if self.faceIDSettings.presentationStyle == .compact {
+                    self.notchViewModel.send(.showLiveActivity(
+                        LockScreenNotchContent(
+                            lockScreenManager: self.lockScreenManager,
+                            faceIDSettings: self.faceIDSettings,
+                            faceIDService: self.faceIDService,
+                            isCompactFaceIDActiveOverride: true
+                        )
+                    ))
+                }
                 NSApp.deactivate()
                 FaceIDService.shared.unlockWithSavedPassword()
 

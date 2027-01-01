@@ -95,6 +95,15 @@ struct NotchModel: Equatable {
             resolvedSize = content.compactSize(baseWidth: baseWidth, baseHeight: baseHeight)
         }
 
+        if !isDynamicIsland {
+            let extraWidth = max(0, resolvedSize.width - baseWidth)
+            let extraHeight = max(0, resolvedSize.height - baseHeight)
+            return CGSize(
+                width: baseWidth + extraWidth * scale,
+                height: baseHeight + extraHeight * scale
+            )
+        }
+
         return CGSize(
             width: max(baseWidth, resolvedSize.width),
             height: resolvedSize.height
@@ -103,14 +112,25 @@ struct NotchModel: Equatable {
 
     /// Corner radii (top and bottom curves) for current presentation mode and hardware style.
     var cornerRadius: (top: CGFloat, bottom: CGFloat) {
-        let baseRadius = baseHeight / 3
-        guard let content else { return (top: baseRadius - 2, bottom: baseRadius + 2) }
-
-        if isPresentingExpanded {
-            return content.expandedCornerRadius(baseRadius: baseRadius)
+        let effectiveScale = isDynamicIsland ? 1.0 : max(0.5, scale)
+        let baseRadius = (baseHeight / effectiveScale) / 3
+        let resolvedRadius: (top: CGFloat, bottom: CGFloat)
+        if let content {
+            resolvedRadius = isPresentingExpanded
+                ? content.expandedCornerRadius(baseRadius: baseRadius)
+                : content.compactCornerRadius(baseRadius: baseRadius)
+        } else {
+            resolvedRadius = (top: baseRadius - 2, bottom: baseRadius + 2)
         }
 
-        return content.compactCornerRadius(baseRadius: baseRadius)
+        if !isDynamicIsland {
+            return (
+                top: resolvedRadius.top * effectiveScale,
+                bottom: resolvedRadius.bottom * effectiveScale
+            )
+        }
+
+        return resolvedRadius
     }
 
     /// Outline stroke color matching the current activity theme or status.

@@ -8,35 +8,56 @@
 import SwiftUI
 
 struct NotchAnimations {
-    let hideContent: Animation
-    let showContent: Animation
-    
-    let showLiveActivtyMinimal: Animation
-    let expandLiveActivity: Animation
-    let collapseLiveActivity: Animation
+    // Live Activity
+    let showLiveActivity: Animation
+    let hideLiveActivity: Animation
 
+    // Temporary notifications
+    let showTemporary: Animation
+    let hideTemporary: Animation
+
+    // Expanded / compact / minimal
+    let expandLiveActivity: Animation
+    let expandFromMinimalBubble: Animation
+    let collapseLiveActivity: Animation
+    let collapseToMinimalBubble: Animation
+    let showLiveActivtyMinimal: Animation
+
+    // Fullscreen visibility
+    let showFromFullscreen: Animation
+    let hideInFullscreen: Animation
+
+    // In-place & chrome
     let updateContent: Animation
     let stretchReset: Animation
     let strokeVisibility: Animation
 
     let transitionDelay: TimeInterval
-    let queuePacingDelay: TimeInterval
 
     static let animations: Self = {
         return Self(
-            hideContent: .spring(duration: 0.50, bounce: 0.25),
-            showContent: .spring(duration: 0.45, bounce: 0.25),
+            showLiveActivity: .bouncy(duration: 0.50),
+            hideLiveActivity: .bouncy(duration: 0.50),
+
+            showTemporary: .bouncy(duration: 0.50),
+            hideTemporary: .bouncy(duration: 0.50),
+
+            expandLiveActivity: .bouncy(duration: 0.45),
+            expandFromMinimalBubble: .bouncy(duration: 0.50),
             
-            showLiveActivtyMinimal: .spring(duration: 0.6, bounce: 0.4),
-            expandLiveActivity: .spring(duration: 0.45, bounce: 0.25),
-            collapseLiveActivity: .spring(duration: 0.35),
+            collapseLiveActivity: .bouncy(duration: 0.50),
+            collapseToMinimalBubble: .bouncy(duration: 0.50),
             
-            updateContent: .spring(duration: 0.40),
-            stretchReset: .spring(duration: 0.40),
-            strokeVisibility: .spring(duration: 0.40),
-            
-            transitionDelay:  0.33,
-            queuePacingDelay: 0.3
+            showLiveActivtyMinimal: .spring(duration: 0.70, bounce: 0.3),
+
+            showFromFullscreen: .bouncy(duration: 0.40),
+            hideInFullscreen: .bouncy(duration: 0.50),
+
+            updateContent: .bouncy(duration: 0.45),
+            stretchReset: .bouncy(duration: 0.50),
+            strokeVisibility: .bouncy(duration: 0.45),
+
+            transitionDelay: 0.3
         )
     }()
 }

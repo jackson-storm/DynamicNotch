@@ -11,8 +11,8 @@ struct NotchSizeHeightNotchView: NotchCompactView {
     @ObservedObject var settingsViewModel: SettingsViewModel
     @Environment(\.isNotchlessScreen) private var isNotchlessScreen
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 16 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 6 : 16 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 19 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 6 : 19 }
 
     var compactLeading: some View {
         Image(systemName: "chevron.up.chevron.down")

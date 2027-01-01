@@ -56,6 +56,10 @@ final class HUDSettingsStore: SettingsStoreBase {
     var isColoredLevelStrokeEnabled: Bool
 
     override init(defaults: UserDefaults) {
+        if defaults.string(forKey: GeneralSettingsStorage.Keys.hudStyle) == "standard" {
+            defaults.set(HudStyle.compact.rawValue, forKey: GeneralSettingsStorage.Keys.hudStyle)
+        }
+
         if defaults.string(forKey: GeneralSettingsStorage.Keys.hudIndicatorTintStyle) == nil,
            let legacyColoredLevel = defaults.object(forKey: GeneralSettingsStorage.Keys.hudColoredLevelEnabled) as? Bool {
             defaults.set(

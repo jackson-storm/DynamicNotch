@@ -13,8 +13,8 @@ struct NotchStrokeOpacityNotchView: NotchCompactView {
         Int(((settingsViewModel.application.notchStrokeOpacity / ApplicationSettingsStore.maxNotchStrokeOpacity) * 100).rounded())
     }
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 16 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 16 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 6 : 18 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 7 : 19 }
 
     var compactLeading: some View {
         Image(systemName: "inset.filled.capsule")

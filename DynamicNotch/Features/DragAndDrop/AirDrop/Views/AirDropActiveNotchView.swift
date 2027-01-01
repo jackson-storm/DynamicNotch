@@ -11,8 +11,8 @@ struct AirDropActiveNotchView: NotchCompactView {
     
     @State private var isPulsing = false
 
-    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 3 : 15 }
-    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 3 : 14 }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 3 : 18 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 3 : 17 }
 
     var compactLeading: some View {
         airDropIcon
@@ -54,7 +54,7 @@ struct AirDropActiveNotchView: NotchCompactView {
     
     private var airDropIcon: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: isNotchlessScreen ? 20 : 6)
+            RoundedRectangle(cornerRadius: isNotchlessScreen ? 24 : 6)
                 .fill(Color.blue.opacity(0.3))
                 .opacity(isPulsing ? 1.2 : 0.7)
                 .frame(width: 25, height: 25)

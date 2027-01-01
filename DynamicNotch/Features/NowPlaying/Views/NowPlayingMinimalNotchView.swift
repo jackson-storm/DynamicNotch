@@ -9,22 +9,11 @@ import SwiftUI
 
 struct NowPlayingMinimalNotchView: NotchCompactView {
     @Environment(\.isNotchlessScreen) var isNotchlessScreen
-    
     @ObservedObject var nowPlayingViewModel: NowPlayingViewModel
     @ObservedObject var settings: MediaAndFilesSettingsStore
     
-    private var resolvedSnapshot: NowPlayingSnapshot {
-        nowPlayingViewModel.snapshot ?? NowPlayingSnapshot(
-            title: "Nothing Playing",
-            artist: "Nothing artists",
-            album: "",
-            duration: 0,
-            elapsedTime: 0,
-            playbackRate: 0,
-            artworkData: nil,
-            refreshedAt: .now
-        )
-    }
+    var compactLeadingPadding: CGFloat? { isNotchlessScreen ? 7 : 19 }
+    var compactTrailingPadding: CGFloat? { isNotchlessScreen ? 9 : 21 }
     
     var compactLeading: some View {
         ArtworkView(
@@ -57,6 +46,19 @@ struct NowPlayingMinimalNotchView: NotchCompactView {
             height: 18,
             cornerRadius: 5,
             usesFlipAnimation: true
+        )
+    }
+    
+    private var resolvedSnapshot: NowPlayingSnapshot {
+        nowPlayingViewModel.snapshot ?? NowPlayingSnapshot(
+            title: "Nothing Playing",
+            artist: "Nothing artists",
+            album: "",
+            duration: 0,
+            elapsedTime: 0,
+            playbackRate: 0,
+            artworkData: nil,
+            refreshedAt: .now
         )
     }
 }

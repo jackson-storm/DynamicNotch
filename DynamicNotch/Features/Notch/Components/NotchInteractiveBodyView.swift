@@ -79,6 +79,12 @@ struct NotchInteractiveBodyView: View {
         .environment(\.colorScheme, .dark)
         .animation(notchViewModel.animations.strokeVisibility, value: notchViewModel.shouldRenderStroke)
         .animation(notchViewModel.animations.strokeVisibility, value: settingsViewModel.isShowNotchStrokeEnabled)
+        .animation(
+            isVisiblyHiddenInFullscreen
+                ? notchViewModel.animations.hideInFullscreen
+                : notchViewModel.animations.showFromFullscreen,
+            value: isVisiblyHiddenInFullscreen
+        )
         .animation(.easeOut(duration: 0.15), value: isMetaballBridgeActive)
     }
     

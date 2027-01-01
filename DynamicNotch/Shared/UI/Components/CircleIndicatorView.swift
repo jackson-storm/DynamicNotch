@@ -15,7 +15,7 @@ enum CircleIndicatorMetrics {
     static let compactLineWidth: CGFloat = 3
 
     static func compactTrailingPadding(isNotchlessScreen: Bool) -> CGFloat {
-        isNotchlessScreen ? 7 : 17
+        isNotchlessScreen ? 7 : 20
     }
 }
 

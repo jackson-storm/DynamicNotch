@@ -4,7 +4,9 @@ import Combine
 extension AppDelegate {
     func observeOutsideClickDismissal() {
         notchViewModel.$notchModel
-            .map(\.isLiveActivityExpanded)
+            .map { model in
+                model.isLiveActivityExpanded || Self.isShortcutContent(id: model.temporaryNotificationContent?.id)
+            }
             .removeDuplicates()
             .sink { [weak self] isEnabled in
                 guard let self else { return }
@@ -81,9 +83,15 @@ extension AppDelegate {
 
     @MainActor
     var shouldHandleOutsideClick: Bool {
-        guard notchViewModel.notchModel.isLiveActivityExpanded else { return false }
+        let isShortcutVisible = Self.isShortcutContent(id: notchViewModel.notchModel.temporaryNotificationContent?.id)
+        guard notchViewModel.notchModel.isLiveActivityExpanded || isShortcutVisible else { return false }
         guard Date().timeIntervalSince(expansionTime) > 0.15 else { return false }
         return true
+    }
+
+    private static func isShortcutContent(id: String?) -> Bool {
+        id == NotchContentRegistry.Media.localTimerSetup.id ||
+        id == VpnShortcutNotchContent.contentID
     }
 
     @MainActor

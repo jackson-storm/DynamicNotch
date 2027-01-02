@@ -2,14 +2,15 @@ import SwiftUI
 
 struct HotkeysSettingsView: View {
     @ObservedObject var mediaSettings: MediaAndFilesSettingsStore
+    @ObservedObject var connectivitySettings: ConnectivitySettingsStore
 
     var body: some View {
         SettingsPageScrollView {
-            timerShortcutsCard
+            shortcutsCard
         }
     }
 
-    private var timerShortcutsCard: some View {
+    private var shortcutsCard: some View {
         SettingsCard() {
             SettingsShortcutRow(
                 title: "settings.timer.shortcut.title",
@@ -28,6 +29,31 @@ struct HotkeysSettingsView: View {
                     mediaSettings.localTimerShortcutKeyCode = 17
                     mediaSettings.localTimerShortcutModifiers = 786432
                     mediaSettings.localTimerShortcutKeyDisplay = "T"
+                }
+            )
+            
+            Divider()
+                .opacity(0.6)
+                .padding(.leading, 43)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            
+            SettingsShortcutRow(
+                title: "settings.vpn.shortcut.title",
+                description: "settings.vpn.shortcut.desc",
+                systemImage: "network",
+                color: .blue,
+                keyCode: connectivitySettings.vpnShortcutKeyCode,
+                modifiers: connectivitySettings.vpnShortcutModifiers,
+                keyDisplay: connectivitySettings.vpnShortcutKeyDisplay,
+                onSave: { newKey, newMods, newDisplay in
+                    connectivitySettings.vpnShortcutKeyCode = newKey
+                    connectivitySettings.vpnShortcutModifiers = newMods
+                    connectivitySettings.vpnShortcutKeyDisplay = newDisplay
+                },
+                onReset: {
+                    connectivitySettings.vpnShortcutKeyCode = 9
+                    connectivitySettings.vpnShortcutModifiers = 786432
+                    connectivitySettings.vpnShortcutKeyDisplay = "V"
                 }
             )
         }

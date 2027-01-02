@@ -27,12 +27,6 @@ struct VpnActiveNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
         }
     }
 
-    private var formattedConnectedTime: String {
-        guard let startDate = vpnViewModel.vpnConnectedAt else { return "0:00" }
-        let elapsed = max(0, Int(Date.now.timeIntervalSince(startDate)))
-        return VpnActiveNotchView.formattedTime(elapsed)
-    }
-
     func compactSize(baseWidth: CGFloat, baseHeight: CGFloat) -> CGSize {
         .init(width: baseWidth + minimalTimerSize, height: baseHeight)
     }
@@ -50,7 +44,7 @@ struct VpnActiveNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
     }
 
     func expandedCornerRadius(baseRadius: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
-        (top: 20, bottom: 38)
+        (top: 28, bottom: 38)
     }
     
     func expandedDynamicIslandCornerRadius(baseHeight: CGFloat) -> CGFloat {
@@ -61,6 +55,23 @@ struct VpnActiveNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
         return {
             Self.openSystemVpnSettings()
         }
+    }
+    
+    @MainActor
+    func compactView() -> AnyView {
+        AnyView(
+            VpnActiveNotchView(vpnViewModel: vpnViewModel)
+        )
+    }
+
+    @MainActor
+    func expandedView() -> AnyView {
+        AnyView(
+            VpnExpandedNotchView(
+                notchViewModel: notchViewModel,
+                viewModel: vpnViewModel
+            )
+        )
     }
 
     @MainActor
@@ -78,21 +89,10 @@ struct VpnActiveNotchContent: NotchContentProtocol, DynamicIslandCustomizable {
             }
         }
     }
-
-    @MainActor
-    func compactView() -> AnyView {
-        AnyView(
-            VpnActiveNotchView(vpnViewModel: vpnViewModel)
-        )
-    }
-
-    @MainActor
-    func expandedView() -> AnyView {
-        AnyView(
-            VpnExpandedNotchView(
-                notchViewModel: notchViewModel,
-                viewModel: vpnViewModel
-            )
-        )
+    
+    private var formattedConnectedTime: String {
+        guard let startDate = vpnViewModel.vpnConnectedAt else { return "0:00" }
+        let elapsed = max(0, Int(Date.now.timeIntervalSince(startDate)))
+        return VpnActiveNotchView.formattedTime(elapsed)
     }
 }

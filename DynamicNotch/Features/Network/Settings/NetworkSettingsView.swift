@@ -3,6 +3,7 @@ import SwiftUI
 struct NetworkSettingsView: View {
     @ObservedObject var connectivitySettings: ConnectivitySettingsStore
     @ObservedObject var appearanceSettings: ApplicationSettingsStore
+    @ObservedObject var vpnViewModel: VpnViewModel
     @Environment(\.locale) private var locale
     
     private var hotspotPreviewStrokeColor: Color {
@@ -12,7 +13,11 @@ struct NetworkSettingsView: View {
     var body: some View {
         SettingsPageScrollView {
             networkActivity
+            vpnSelection
             hotspotAppearance
+        }
+        .onAppear {
+            vpnViewModel.refresh()
         }
     }
     
@@ -55,6 +60,27 @@ struct NetworkSettingsView: View {
                 accessibilityIdentifier: "settings.activities.live.vpn"
             )
         }
+    }
+    
+    private var vpnSelection: some View {
+        SettingsCard {
+            SettingsMenuRow(
+                title: "settings.vpn.shortcut.selected.title",
+                description: "settings.vpn.shortcut.selected.desc",
+                options: [""] + vpnViewModel.vpns.map(\.id),
+                optionTitle: { vpnOptionTitle(for: $0) },
+                accessibilityIdentifier: "settings.network.vpn.selected",
+                selection: $connectivitySettings.selectedVpnID
+            )
+        }
+    }
+    
+    private func vpnOptionTitle(for id: String) -> LocalizedStringKey {
+        guard !id.isEmpty,
+              let vpn = vpnViewModel.vpns.first(where: { $0.id == id }) else {
+            return "Auto"
+        }
+        return LocalizedStringKey(stringLiteral: vpn.name)
     }
     
     private var hotspotAppearance: some View {
@@ -151,4 +177,3 @@ struct NetworkSettingsView: View {
         }
     }
 }
-

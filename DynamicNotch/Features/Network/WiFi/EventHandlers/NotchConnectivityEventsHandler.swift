@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 @MainActor
 final class NotchConnectivityEventsHandler {
@@ -9,6 +10,7 @@ final class NotchConnectivityEventsHandler {
     private let settingsViewModel: SettingsViewModel
 
     private var wifiTask: Task<Void, Never>?
+    private var cancellables = Set<AnyCancellable>()
     var wifiEventDelay: TimeInterval
 
     init(
@@ -25,6 +27,53 @@ final class NotchConnectivityEventsHandler {
         self.vpnViewModel = vpnViewModel
         self.settingsViewModel = settingsViewModel
         self.wifiEventDelay = wifiEventDelay
+        setupVpnHotkeyObservation()
+    }
+
+    private func setupVpnHotkeyObservation() {
+        Publishers.CombineLatest(
+            settingsViewModel.connectivity.$vpnShortcutKeyCode,
+            settingsViewModel.connectivity.$vpnShortcutModifiers
+        )
+        .sink { [weak self] keyCode, modifiers in
+            guard let self else { return }
+            self.registerVpnHotkey(keyCode: keyCode, modifiers: modifiers)
+        }
+        .store(in: &cancellables)
+    }
+
+    private func registerVpnHotkey(keyCode: Int, modifiers: Int) {
+        guard keyCode >= 0 else {
+            GlobalHotkeyManager.shared.unregister(id: 2)
+            return
+        }
+
+        let modifierFlags = NSEvent.ModifierFlags(rawValue: UInt(modifiers))
+        GlobalHotkeyManager.shared.register(id: 2, keyCode: UInt32(keyCode), modifiers: modifierFlags) { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.toggleVpnShortcut()
+            }
+        }
+    }
+
+    func toggleVpnShortcut() {
+        if notchViewModel.notchModel.temporaryNotificationContent?.id == VpnShortcutNotchContent.contentID {
+            notchViewModel.hideTemporaryNotification()
+            return
+        }
+
+        vpnViewModel.refresh()
+        let selectedID = settingsViewModel.connectivity.selectedVpnID
+        notchViewModel.send(
+            .showTemporaryNotification(
+                VpnShortcutNotchContent(
+                    vpnViewModel: vpnViewModel,
+                    notchViewModel: notchViewModel,
+                    preferredVpnID: selectedID.isEmpty ? nil : selectedID
+                ),
+                duration: .infinity
+            )
+        )
     }
 
     func cancelPendingWifiEvents() {

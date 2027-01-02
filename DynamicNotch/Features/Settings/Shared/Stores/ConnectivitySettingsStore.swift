@@ -78,6 +78,18 @@ final class ConnectivitySettingsStore: SettingsStoreBase {
     @StoredDefault(key: GeneralSettingsStorage.Keys.networkShowVPNTimer, defaultValue: true)
     var isVPNTimerVisible: Bool
 
+    @StoredDefault(key: GeneralSettingsStorage.Keys.vpnShortcutKeyCode, defaultValue: 9)
+    var vpnShortcutKeyCode: Int
+
+    @StoredDefault(key: GeneralSettingsStorage.Keys.vpnShortcutModifiers, defaultValue: 786432)
+    var vpnShortcutModifiers: Int
+
+    @StoredDefault(key: GeneralSettingsStorage.Keys.vpnShortcutKeyDisplay, defaultValue: "V")
+    var vpnShortcutKeyDisplay: String
+
+    @StoredDefault(key: GeneralSettingsStorage.Keys.selectedVpnID, defaultValue: "")
+    var selectedVpnID: String
+
     @StoredDefault(key: GeneralSettingsStorage.Keys.focusOffTemporaryActivityEnabled, defaultValue: true)
     var isFocusOffTemporaryActivityEnabled: Bool
 
@@ -114,6 +126,10 @@ final class ConnectivitySettingsStore: SettingsStoreBase {
         vpnDisconnectedTemporaryActivityDuration = defaultInt(for: GeneralSettingsStorage.Keys.vpnDisconnectedTemporaryActivityDuration)
         isVPNDetailVisible = defaultBool(for: GeneralSettingsStorage.Keys.networkShowVPNDetail)
         isVPNTimerVisible = defaultBool(for: GeneralSettingsStorage.Keys.networkShowVPNTimer)
+        vpnShortcutKeyCode = 9
+        vpnShortcutModifiers = 786432
+        vpnShortcutKeyDisplay = "V"
+        selectedVpnID = ""
     }
 
     func resetFocus() {

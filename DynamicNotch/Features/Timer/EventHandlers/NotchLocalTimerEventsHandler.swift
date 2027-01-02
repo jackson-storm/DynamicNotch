@@ -73,7 +73,7 @@ final class NotchLocalTimerEventsHandler {
     }
 
     func toggleTimerSetup() {
-        if notchViewModel.notchModel.liveActivityContent?.id == NotchContentRegistry.Media.localTimerSetup.id {
+        if notchViewModel.notchModel.temporaryNotificationContent?.id == NotchContentRegistry.Media.localTimerSetup.id {
             hideTimerSetup()
         } else {
             showTimerSetup()
@@ -82,24 +82,28 @@ final class NotchLocalTimerEventsHandler {
 
     func showTimerSetup() {
         notchViewModel.send(
-            .showLiveActivity(
+            .showTemporaryNotification(
                 LocalTimerSetupNotchContent(
                     localTimerViewModel: localTimerViewModel,
                     onStart: { [weak self] in
                         guard let self else { return }
                         self.notchViewModel.setPreferredLiveActivity(id: NotchContentRegistry.Media.localTimer.id)
+                        self.hideTimerSetup()
                     },
                     onClose: { [weak self] in
                         guard let self else { return }
                         self.hideTimerSetup()
                     }
-                )
+                ),
+                duration: .infinity
             )
         )
     }
 
     func hideTimerSetup() {
-        notchViewModel.send(.hideLiveActivity(id: NotchContentRegistry.Media.localTimerSetup.id))
+        if notchViewModel.notchModel.temporaryNotificationContent?.id == NotchContentRegistry.Media.localTimerSetup.id {
+            notchViewModel.hideTemporaryNotification()
+        }
     }
 
     func handleLocalTimerStateChanged(_ state: LocalTimerState) {

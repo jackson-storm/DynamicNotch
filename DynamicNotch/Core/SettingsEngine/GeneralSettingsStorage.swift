@@ -107,6 +107,10 @@ enum GeneralSettingsStorage {
         static let localTimerShortcutKeyCode = "settings.timer.shortcut.keyCode"
         static let localTimerShortcutModifiers = "settings.timer.shortcut.modifiers"
         static let localTimerShortcutKeyDisplay = "settings.timer.shortcut.keyDisplay"
+        static let vpnShortcutKeyCode = "settings.vpn.shortcut.keyCode"
+        static let vpnShortcutModifiers = "settings.vpn.shortcut.modifiers"
+        static let vpnShortcutKeyDisplay = "settings.vpn.shortcut.keyDisplay"
+        static let selectedVpnID = "settings.vpn.selectedID"
         static let calendarLiveActivity = "settings.calendar.liveActivity"
         static let calendarHideWhenFocused = "settings.calendar.hideWhenFocused"
         static let calendarShowAllDay = "settings.calendar.showAllDay"
@@ -240,6 +244,10 @@ enum GeneralSettingsStorage {
         Keys.localTimerShortcutKeyCode: 17,
         Keys.localTimerShortcutModifiers: 786432,
         Keys.localTimerShortcutKeyDisplay: "T",
+        Keys.vpnShortcutKeyCode: 9,
+        Keys.vpnShortcutModifiers: 786432,
+        Keys.vpnShortcutKeyDisplay: "V",
+        Keys.selectedVpnID: "",
         Keys.calendarLiveActivity: true,
         Keys.calendarHideWhenFocused: true,
         Keys.calendarShowAllDay: true,

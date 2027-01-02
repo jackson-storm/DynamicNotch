@@ -529,6 +529,12 @@ final class NotchEngine: ObservableObject {
             return
         }
 
+        if let tempID = notchModel.temporaryNotificationContent?.id,
+           tempID == NotchContentRegistry.Media.localTimerSetup.id || tempID == VpnShortcutNotchContent.contentID {
+            hideTemporaryNotification()
+            return
+        }
+
         guard notchModel.isLiveActivityExpanded else { return }
 
         if minimalBubbleExpansionSnapshot != nil {

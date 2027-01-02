@@ -28,6 +28,7 @@ final class VpnViewModel: ObservableObject {
     // Configurations & Details
     @Published var vpns: [VPNConfiguration] = []
     @Published var isLoading: Bool = false
+    @Published var connectingVpnID: String? = nil
     @Published var connectionError: String? = nil
     @Published var currentIP: String? = nil
     @Published var currentCountryCode: String? = nil
@@ -45,6 +46,7 @@ final class VpnViewModel: ObservableObject {
     private var connectedVPNID: String? = nil
     private var isFetchingLocation: Bool = false
     private var refreshTimer: Timer?
+    private var connectingPollTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
     
     init(
@@ -223,6 +225,11 @@ final class VpnViewModel: ObservableObject {
                 self.vpns = finalVPNList
                 self.isLoading = false
                 
+                if let connectingID = self.connectingVpnID,
+                   finalActiveUuid == connectingID || finalVPNList.first(where: { $0.id == connectingID })?.isConnected == true {
+                    self.clearConnectingState()
+                }
+                
                 if finalActiveUuid != nil || self.vpnConnected {
                     if let finalConnDate {
                         if let current = self.vpnConnectedAt {
@@ -303,10 +310,19 @@ final class VpnViewModel: ObservableObject {
     }
     
     func toggleVPN(_ vpn: VPNConfiguration) {
-        let action = vpn.isConnected ? "stop" : "start"
+        let isConnectingAction = !vpn.isConnected
+        let action = isConnectingAction ? "start" : "stop"
         let uuid = vpn.id
         
+        if isConnectingAction {
+            guard connectingVpnID != uuid else { return }
+            startConnectingState(for: uuid)
+        } else if connectingVpnID == uuid {
+            clearConnectingState()
+        }
+        
         isLoading = true
+        connectionError = nil
         
         Task.detached(priority: .userInitiated) { [weak self] in
             guard let self = self else { return }
@@ -328,6 +344,9 @@ final class VpnViewModel: ObservableObject {
                 await MainActor.run {
                     if let err = errorStr, !err.isEmpty {
                         self.connectionError = err
+                        if isConnectingAction && self.connectingVpnID == uuid {
+                            self.clearConnectingState()
+                        }
                     } else {
                         self.connectionError = nil
                     }
@@ -336,9 +355,33 @@ final class VpnViewModel: ObservableObject {
             } catch {
                 await MainActor.run {
                     self.connectionError = error.localizedDescription
+                    if isConnectingAction && self.connectingVpnID == uuid {
+                        self.clearConnectingState()
+                    }
                     self.refresh()
                 }
             }
         }
+    }
+    
+    private func startConnectingState(for uuid: String) {
+        connectingPollTask?.cancel()
+        connectingVpnID = uuid
+        connectingPollTask = Task { @MainActor [weak self] in
+            for _ in 0..<30 {
+                try? await Task.sleep(for: .milliseconds(500))
+                guard !Task.isCancelled, let self, self.connectingVpnID == uuid else { return }
+                self.refresh()
+            }
+            if let self, self.connectingVpnID == uuid {
+                self.clearConnectingState()
+            }
+        }
+    }
+    
+    private func clearConnectingState() {
+        connectingPollTask?.cancel()
+        connectingPollTask = nil
+        connectingVpnID = nil
     }
 }

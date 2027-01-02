@@ -10,17 +10,21 @@ internal import AppKit
 final class GlobalHotkeyManager {
     static let shared = GlobalHotkeyManager()
 
-    private var hotKeyRef: EventHotKeyRef?
+    private var hotKeyRefs: [UInt32: EventHotKeyRef] = [:]
     private var eventHandlerRef: EventHandlerRef?
-    private var action: (() -> Void)?
+    private var actions: [UInt32: () -> Void] = [:]
 
     private init() {
         installCarbonEventHandler()
     }
 
     func register(keyCode: UInt32, modifiers: NSEvent.ModifierFlags, action: @escaping () -> Void) {
-        unregister()
-        self.action = action
+        register(id: 1, keyCode: keyCode, modifiers: modifiers, action: action)
+    }
+
+    func register(id: UInt32, keyCode: UInt32, modifiers: NSEvent.ModifierFlags, action: @escaping () -> Void) {
+        unregister(id: id)
+        actions[id] = action
 
         var carbonModifiers: UInt32 = 0
         if modifiers.contains(.command) { carbonModifiers |= UInt32(cmdKey) }
@@ -28,33 +32,53 @@ final class GlobalHotkeyManager {
         if modifiers.contains(.control) { carbonModifiers |= UInt32(controlKey) }
         if modifiers.contains(.shift) { carbonModifiers |= UInt32(shiftKey) }
 
-        let hotKeyID = EventHotKeyID(signature: OSType(0x444E544D), id: 1) // "DNTM"
+        let hotKeyID = EventHotKeyID(signature: OSType(0x444E544D), id: id) // "DNTM"
+        var ref: EventHotKeyRef?
         RegisterEventHotKey(
             keyCode,
             carbonModifiers,
             hotKeyID,
             GetEventDispatcherTarget(),
             0,
-            &hotKeyRef
+            &ref
         )
+        if let ref {
+            hotKeyRefs[id] = ref
+        }
     }
 
     func unregister() {
-        if let hotKeyRef {
-            UnregisterEventHotKey(hotKeyRef)
-            self.hotKeyRef = nil
+        unregister(id: 1)
+    }
+
+    func unregister(id: UInt32) {
+        if let ref = hotKeyRefs.removeValue(forKey: id) {
+            UnregisterEventHotKey(ref)
         }
+        actions.removeValue(forKey: id)
     }
 
     private func installCarbonEventHandler() {
         var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(
             GetEventDispatcherTarget(),
-            { (_, _, userData) -> OSStatus in
-                guard let userData else { return noErr }
+            { (_, event, userData) -> OSStatus in
+                guard let userData, let event else { return noErr }
+                var hotKeyID = EventHotKeyID()
+                let status = GetEventParameter(
+                    event,
+                    EventParamName(kEventParamDirectObject),
+                    EventParamType(typeEventHotKeyID),
+                    nil,
+                    MemoryLayout<EventHotKeyID>.size,
+                    nil,
+                    &hotKeyID
+                )
+                guard status == noErr else { return noErr }
                 let manager = Unmanaged<GlobalHotkeyManager>.fromOpaque(userData).takeUnretainedValue()
+                let id = hotKeyID.id
                 DispatchQueue.main.async {
-                    manager.action?()
+                    manager.actions[id]?()
                 }
                 return noErr
             },

@@ -22,6 +22,10 @@ final class NotchBackdropHostView: NSView {
         configureBackdropProperties()
     }
 
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
+    }
+
     override func layout() {
         super.layout()
         CATransaction.begin()

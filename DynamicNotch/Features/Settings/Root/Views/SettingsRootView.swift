@@ -373,7 +373,8 @@ struct SettingsRootView: View {
         case .hotkeys:
             detailContainer(for: section) {
                 HotkeysSettingsView(
-                    mediaSettings: settingsViewModel.mediaAndFiles
+                    mediaSettings: settingsViewModel.mediaAndFiles,
+                    connectivitySettings: settingsViewModel.connectivity
                 )
             }
 
@@ -451,7 +452,8 @@ struct SettingsRootView: View {
             detailContainer(for: section) {
                 NetworkSettingsView(
                     connectivitySettings: settingsViewModel.connectivity,
-                    appearanceSettings: settingsViewModel.application
+                    appearanceSettings: settingsViewModel.application,
+                    vpnViewModel: vpnViewModel
                 )
             }
 
